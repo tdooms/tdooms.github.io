@@ -4,10 +4,8 @@ test.describe('homepage', () => {
   test('profile card renders', async ({ page }) => {
     await page.goto('/')
     await expect(page.locator('h1', { hasText: 'Thomas Dooms' })).toBeVisible()
-    // Tagline text is owner-editable; assert presence of "PhD" + "interpretability"
-    // separately so future copy tweaks don't break this.
-    await expect(page.getByText(/PhD/i).first()).toBeVisible()
-    await expect(page.getByText(/interpretability/i).first()).toBeVisible()
+    await expect(page.locator('.biography')).toContainText(/interpretability/i)
+    await expect(page.locator('#learning p')).toContainText('PhD')
   })
 
   test('social links have correct targets', async ({ page }) => {

@@ -8,7 +8,7 @@ const grip = atlas.querySelector<SVGPathElement>('.grip')!
 const gondola = atlas.querySelector<SVGGElement>('.gondola')!
 const islands = Array.from(map.querySelectorAll<HTMLAnchorElement>('.island'))
 const summit = islands.findIndex((a) => a.hash === '#weights')
-const routes = Array.from(map.querySelectorAll<SVGPathElement>('.sailed path'))
+const routes = Array.from(map.querySelectorAll<SVGPathElement>('.course'))
 const lengths = routes.map((leg) => leg.getTotalLength())
 const boat = map.querySelector<SVGGElement>('.boat')!
 const sections = Array.from(page.querySelectorAll<HTMLElement>('.journal section'))
@@ -94,9 +94,6 @@ function draw(now: number, snap = false) {
   gondola.setAttribute('transform', `translate(${cabin.x} ${cabin.y})`)
   const p = routes[leg]!.getPointAtLength(t * lengths[leg]!)
   boat.setAttribute('transform', `translate(${p.x} ${p.y})`)
-  routes.forEach((route, i) =>
-    route.setAttribute('stroke-dashoffset', String(Math.max(0, Math.min(1, i - leg + 1 - t)))),
-  )
 }
 function schedule() {
   if (!frame) frame = requestAnimationFrame(draw)

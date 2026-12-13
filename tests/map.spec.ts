@@ -117,7 +117,13 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(primer).toHaveText(/Primer with Basecamp/)
   await expect(primer.locator('time')).toHaveAttribute('datetime', '2026-12-10')
   await expect(primer).toHaveAttribute('href', 'https://www.goodfire.com/research/primer-steering')
-  await expect(page.locator('#life-sciences p a')).toHaveCount(0)
+  await expect(page.locator('#life-sciences p a[href*="primer"]')).toHaveCount(0)
+  await expect(page.locator('.journal .updates')).toHaveCount(0)
+  await expect(page.locator('.journal section > p')).toHaveCount(7)
+  await expect(page.locator('.journal')).not.toContainText(/\bwe\b/i)
+  await expect(page.locator('#geometry .record[href="/research/bae"] .detail')).toHaveText(
+    "NeurIPS'25 workshop",
+  )
   await expect(page.locator('#life-sciences .record-title')).toHaveText([
     'Sequence pooling',
     'ClinVar predictions',
@@ -143,16 +149,22 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(questions).toBeInViewport()
   expect((await map.boundingBox())!.y).toBeCloseTo(start!.y, 0)
   await expect(questions).toHaveAttribute('href', '/blog/questions')
-  await expect(page.locator('#weights .record-title')).toHaveText([
+  await expect(page.locator('#learning .record-title')).toHaveText([
+    'The Trifecta',
+    'Deep learning questions',
+    'AI and the human body',
+    'Tokenized autoencoders',
     'Token-based SAEs',
+    'SimpleStories',
+  ])
+  await expect(page.locator('#weights .record-title')).toHaveText([
     'Bilinear layers',
     'Interpretable models',
-    'Tokenized autoencoders',
     'Tensor networks',
     'Tensor similarity',
   ])
   await expect(page.locator('#weights .record[href="/research/bilinear"]')).toHaveCount(1)
-  await expect(page.locator('#weights .record[href="/research/tokenized"]')).toHaveCount(1)
+  await expect(page.locator('#learning .record[href="/research/tokenized"]')).toHaveCount(1)
   await expect(page.locator('#geometry a[href="/bae"]')).toHaveCount(1)
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
 })
@@ -203,6 +215,16 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
   expect(await frame()).toEqual(initial)
   for (const width of [320, 390, 405, 568, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width === 568 ? 320 : 825 })
+    await page.locator('#safety').evaluate((section) => section.scrollIntoView())
+    const wake = page.locator('.boat .wake')
+    await expect(wake).toBeInViewport()
+    await expect
+      .poll(async () => {
+        const map = (await sea.boundingBox())!
+        const boat = (await ship.boundingBox())!
+        return boat.y + boat.height <= map.y + map.height + 0.5
+      })
+      .toBe(true)
     const wraps = await page
       .locator('.record-title, .journal h2, .journal .demo')
       .evaluateAll((items) =>
@@ -233,11 +255,10 @@ test('every publication and update has an island and a newest-first index', asyn
     expect(await rows.count()).toBeGreaterThan(0)
     for (const row of await rows.all()) {
       const stop = page.locator('.journal #' + (await row.getAttribute('data-stop')))
-      if (collection === 'news')
-        await expect(
-          stop.getByText(await row.locator('h3').innerText(), { exact: true }),
-        ).toHaveCount(1)
-      else
+      if (collection === 'news') {
+        const href = await row.locator('a').getAttribute('href')
+        await expect(stop.locator('a[href="' + href + '"]').first()).toHaveCount(1)
+      } else
         await expect(
           stop.locator('.record[href="' + (await row.locator('a').getAttribute('href')) + '"]'),
         ).toHaveCount(1)

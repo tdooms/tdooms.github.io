@@ -26,3 +26,14 @@ export const formatFullDate = (date: string): string =>
 
 export const formatMonthYear = (date: string): string =>
   new Date(date).toLocaleDateString(LOCALE, { month: 'short', year: 'numeric', timeZone: 'UTC' })
+
+// Keep workshop submissions distinct from main-conference papers.
+export function venue({
+  conference,
+  labels,
+}: {
+  conference: string
+  labels?: string[] | undefined
+}) {
+  return labels?.includes('workshop') ? conference + ' workshop' : conference
+}

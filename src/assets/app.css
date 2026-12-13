@@ -225,9 +225,6 @@ html[data-theme='dark'] {
   .site-home:hover {
     color: var(--color-primary);
   }
-  .news-link:hover {
-    background-color: color-mix(in oklab, var(--color-primary) 4%, var(--color-base-100));
-  }
   .contact-link:hover span {
     text-decoration: underline;
     text-underline-offset: 0.2em;
@@ -250,8 +247,7 @@ html[data-theme='dark'] {
       translate 180ms ease-out,
       border-color 180ms ease-out;
   }
-  .publication-card h3,
-  .news-link {
+  .publication-card h3 {
     transition:
       color 180ms ease-out,
       background-color 180ms ease-out;

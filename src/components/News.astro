@@ -1,57 +1,22 @@
 ---
-import Icon from '@/components/Icon.svelte'
-import {
-  faBriefcase,
-  faCompass,
-  faFire,
-  faFlask,
-  faGraduationCap,
-  faNewspaper,
-  faStar,
-} from '@fortawesome/free-solid-svg-icons'
-import { formatMonthYear } from '../lib/format'
+import { formatMonthYear } from '@/lib/format'
 import type { CollectionEntry } from 'astro:content'
 
-const newsIcons = {
-  briefcase: faBriefcase,
-  compass: faCompass,
-  fire: faFire,
-  flask: faFlask,
-  'graduation-cap': faGraduationCap,
-  newspaper: faNewspaper,
-  star: faStar,
-}
-
 type Props = CollectionEntry<'news'>['data']
-
-const { title, date, icon = 'newspaper', link, external = false } = Astro.props
-
-const formattedDate = formatMonthYear(date)
-
-// Title supports **bold** markdown for emphasis (rendered in the primary accent).
-const renderedTitle = title.replace(
-  /\*\*(.+?)\*\*/g,
-  '<strong class="font-semibold text-primary">$1</strong>',
-)
-
+const { title, date, link, external } = Astro.props
 const Tag = link ? 'a' : 'div'
-const tagProps = link
-  ? {
-      href: link,
-      target: external ? '_blank' : undefined,
-      rel: external ? 'noopener noreferrer' : undefined,
-    }
-  : {}
 ---
 
-<Tag class:list={['flex items-baseline gap-3 py-4', link && 'news-link']} {...tagProps}>
-  <div class="flex w-6 shrink-0 self-center items-center justify-center">
-    <Icon icon={newsIcons[icon]} class="text-primary text-sm" />
-  </div>
-  <div class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-    <h3 class="text-base-content/85 text-base" set:html={renderedTitle} />
-    <time datetime={date} class="text-base-content/75 shrink-0 font-mono text-xs">
-      {formattedDate}
-    </time>
-  </div>
+<Tag
+  class="record"
+  href={link}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
+  <time datetime={date}>{formatMonthYear(date)}</time>
+  <h3 class="record-title">
+    {title
+      .split('**')
+      .map((part, i) => (i % 2 ? <strong class="font-semibold">{part}</strong> : part))}
+  </h3>
 </Tag>

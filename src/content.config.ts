@@ -100,12 +100,9 @@ const awards = defineCollection({
 const news = defineCollection({
   loader: glob({ pattern: '**/[^_]*.toml', base: './src/content/news' }),
   schema: z.object({
-    // `title` supports **bold** markdown — rendered in the primary accent to emphasize key words.
+    // `title` supports **bold** markdown — for optional emphasis.
     title: z.string(),
     date: z.string(),
-    icon: z
-      .enum(['briefcase', 'compass', 'fire', 'flask', 'graduation-cap', 'newspaper', 'star'])
-      .optional(),
     link: z.string().optional(),
     external: z.boolean().optional(),
   }),

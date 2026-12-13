@@ -12,9 +12,9 @@ if (!frontmatter) throw new Error(`Missing frontmatter for ${slug}`)
 const { imagePrompt, nightDetail } = Bun.YAML.parse(frontmatter[1])
 if (!imagePrompt?.trim()) throw new Error(`Missing imagePrompt for ${slug}`)
 
-const common = `A full-bleed 5:3 landscape editorial photograph of a precise miniature installation for a Scandinavian design annual. Layered wood veneer, paper, glass and machined brass. A bold graphic silhouette readable at thumbnail size, tactile imperfections, crisp edges, breathing room. No text, labels, borders or panels.`
-const day = `Bright Nordic day. Warm white paper, pale honey birch plywood with fine grain, muted sage and a hint of persimmon. Soft directional morning sun and precise long shadows.`
-const night = `Use the daylight cover as the reference. Preserve its framing, scale and subject. Reimagine it as a futuristic solarpunk garden at midnight. Deep emerald shadows, dark timber, living ferns, opalescent solar glass and warm amber lights. Delicate mint fiber optics built into the architecture. Moonlight on floating precision instruments. Keep it tactile and restrained.`
+const common = `A full-bleed 5:3 landscape editorial illustration. Blend a Nordic miniature in layered birch, folded paper, brass and glass with a wilderness travel poster. Cut distinct planes of colour, atmospheric silhouettes, sharp long shadows, intricate details and fine wood grain. Leave breathing room. No lettering, borders or panels.`
+const day = `Bright morning light on warm ivory paper. Honey birch and persimmon, dark petrol pine and sage silhouettes against pale apricot mist.`
+const night = `Recolour the daylight reference as a quiet solarpunk evening. Keep the same framing, shapes and level of detail. Deep emerald shadows, jade mist, mint moonlight, amber lamps and delicate luminous seams in wood and glass.`
 
 if (sources.length === 0) {
   console.log(
@@ -24,7 +24,11 @@ if (sources.length === 0) {
   // Decode both sources before replacing either cover.
   const images = await Promise.all(
     sources.map((file) =>
-      sharp(file).autoOrient().resize(950, 570).webp({ quality: 84 }).toBuffer(),
+      sharp(file)
+        .autoOrient()
+        .resize(950, 570, { withoutEnlargement: true })
+        .webp({ quality: 84 })
+        .toBuffer(),
     ),
   )
   for (const [index, theme] of ['light', 'dark'].entries()) {

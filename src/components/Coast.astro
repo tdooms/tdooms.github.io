@@ -1,9 +1,7 @@
 ---
 import { getImage } from 'astro:assets'
-import north from '@/assets/map/north.avif'
-import northNight from '@/assets/map/northNight.avif'
-import south from '@/assets/map/south.avif'
-import southNight from '@/assets/map/southNight.avif'
+import headlands from '@/assets/map/headlands.avif'
+import headlandsNight from '@/assets/map/headlandsNight.avif'
 import banks from '@/assets/map/banks.avif'
 import banksNight from '@/assets/map/banksNight.avif'
 
@@ -18,23 +16,21 @@ async function sheet(src: ImageMetadata, width: number) {
   const small = await getImage({ src, width, format: 'avif', quality: 54 })
   return `image-set(url("${small.src}") 1x, url("${src.src}") 2x)`
 }
-const [town, townNight, peaks, peaksNight, coast, coastNight] = await Promise.all([
-  sheet(north, 544),
-  sheet(northNight, 544),
-  sheet(south, 592),
-  sheet(southNight, 592),
+const [land, landNight, coast, coastNight] = await Promise.all([
+  sheet(headlands, 592),
+  sheet(headlandsNight, 592),
   sheet(banks, 496),
   sheet(banksNight, 496),
 ])
 
 // Source sheet bounds, centre, waterline and width on the 1280 × 1600 chart.
-// Only the current theme's three sprite sheets are requested.
+// Only the current theme's two sprite sheets are requested.
 const scenes = [
-  [north, town, townNight, 0, 576, 360, 361, 594],
+  [headlands, land, landNight, 0, 522, 360, 361, 624],
   [banks, coast, coastNight, 0, 500, 990, 488, 466],
   [banks, coast, coastNight, 500, 903, 300, 738, 492],
-  [south, peaks, peaksNight, 0, 484, 875, 955, 680],
-  [south, peaks, peaksNight, 484, 894, 298, 1170, 514],
+  [headlands, land, landNight, 522, 1056, 875, 955, 680],
+  [headlands, land, landNight, 1056, 1536, 298, 1170, 514],
   [banks, coast, coastNight, 903, 1370, 956, 1330, 524],
   [banks, coast, coastNight, 1370, 1774, 410, 1510, 570],
 ] as const

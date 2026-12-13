@@ -20,11 +20,12 @@ let width = 0,
   height = 0,
   scale = 0
 let frame = 0
-let controlsTop = 0
 let halfWidths: number[] = []
 
 function activate(index: number) {
+  sections[current]?.removeAttribute('data-current')
   current = index
+  sections[index]!.setAttribute('data-current', '')
   for (const entries of [islands, progress]) {
     entries.forEach((link, i) => {
       if (i === index) link.setAttribute('aria-current', 'step')
@@ -37,8 +38,6 @@ function activate(index: number) {
   next.href = islands[index + 1]?.hash ?? '/'
   next.setAttribute('aria-label', index === islands.length - 1 ? 'Back to homepage' : 'Next topic')
   next.style.transform = index === islands.length - 1 ? 'rotate(90deg)' : ''
-  nav.querySelector('.hint')!.textContent =
-    index === 0 ? 'Scroll to explore' : index === islands.length - 1 ? 'Back home' : ''
 }
 
 // Measure the actual text flow. Long entries and large fonts can take more
@@ -49,11 +48,10 @@ function measure() {
   height = sea.clientHeight
   scale = map.getBoundingClientRect().width / 887
   halfWidths = islands.map((el) => el.offsetWidth / 2 + 4)
-  controlsTop = Math.max(
-    0,
-    page.querySelector('header')!.getBoundingClientRect().bottom - sea.getBoundingClientRect().top,
+  const offset = parseFloat(getComputedStyle(sections[0]!).scrollMarginTop)
+  starts = sections.map((section) =>
+    Math.round(section.getBoundingClientRect().top + window.scrollY - offset),
   )
-  starts = sections.map((section) => section.offsetTop)
   draw()
 }
 function draw() {
@@ -67,7 +65,7 @@ function draw() {
       starts.findLastIndex((start) => start <= y),
     ),
   )
-  const fraction = Math.min(1, (y - starts[leg]!) / (starts[leg + 1]! - starts[leg]!))
+  const fraction = Math.max(0, Math.min(1, (y - starts[leg]!) / (starts[leg + 1]! - starts[leg]!)))
   const t = reduce.matches ? Math.round(fraction) : fraction
   const index = leg + Math.round(t)
   if (index !== current) activate(index)
@@ -96,8 +94,8 @@ function draw() {
     // A shore label should disappear at the frame rather than get cropped.
     const margin = halfWidths[i]!
     const clipped =
-      pos < (x > width * 0.5 ? controlsTop + 16 : 22) ||
-      pos > height - 22 ||
+      pos < Math.max(22, height * 0.105) ||
+      pos > height - Math.max(28, height * 0.09) ||
       x < margin ||
       x > width - margin
     if (a.inert !== clipped) a.inert = clipped
@@ -148,6 +146,7 @@ page.addEventListener('click', (event) => {
 })
 window.addEventListener('scroll', schedule, { passive: true })
 window.addEventListener('pageshow', measure)
+window.addEventListener('resize', measure)
 reduce.addEventListener('change', schedule)
 const observer = new ResizeObserver(measure)
 observer.observe(sea)

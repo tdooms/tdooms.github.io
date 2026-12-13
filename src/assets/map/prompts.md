@@ -1,6 +1,8 @@
 # Research map
 
-The built-in image generator produced the daylight artwork for `light.webp`. Use that image as the edit reference for `dark.webp`. Both illustrations share a 1:2 aspect ratio. When regenerating, verify the labels and sailing route in `src/pages/map.astro` against both maps.
+The built-in image generator produced the daylight artwork for `light.webp`. Use that image as the edit reference for `dark.webp`. Both illustrations share a 1:2 aspect ratio. When regenerating, verify the SVG landmarks in `src/components/Landmarks.astro` and the labels and sailing route in `src/pages/map.astro` against both maps.
+
+The prompts below are for future backgrounds. The current source painting includes an earlier lookout under the opaque workshop. Leave that part of the landscape empty when regenerating. The workshop, kite, bicycle, ski lift, bridge, helix, buoys and sailboat are all separate vector drawings.
 
 ## Sunset
 
@@ -9,7 +11,7 @@ Crucial layout: it is clearly a MAP seen from very high overhead like an illustr
 Follow THIS ORDER from top to bottom, total SEVEN destinations alternating across the navigation channel. Give each a strong silhouette:
 
 1. upper left (x=30%, y=11%) a low wide wooded island with a distinctive Gothic Belgian cathedral with ONE very tall intricate spire, a few orange roofs in silhouette and copperlit mountains rising behind.
-2. upper right (x=74%, y=22%) a long forested peninsula, a tiny ranger lookout tower on the crag above the pines.
+2. upper right (x=74%, y=22%) a long forested peninsula, a bare rocky ledge above the trees. Leave the ledge unoccupied for the illustrated Antwerp workshop added in SVG.
 3. left (x=23%, y=34%) a little rocky islet with a single bright red A-frame cabin near its waterline.
 4. mid right (x=69%, y=46%) an impressive expansive craggy alpine massif, dramatically lit glacier peaks and a domed astronomical observatory.
 5. mid left (x=31%, y=60%) a crescent island with a giant natural rock arch, hills and deep blue pines.
@@ -19,4 +21,4 @@ Follow THIS ORDER from top to bottom, total SEVEN destinations alternating acros
 
 ## Night
 
-Edit this exact map into its matching MOONLIT NIGHT colourway. Keep the same tall 1:2 portrait aspect ratio. Use the existing image as a precise shape template. Every coast, channel, building, island, forest and mountain MUST align in the exact same pixel position. The sunlight is replaced by emerald shadows and jade/cyan moonlight. Majestic, graphic minimalism of a night time wilderness park poster, flat layered angular silhouettes and cinematic atmospheric depth, misty slightly lighter layers in the distance. Luminous deep teal water, near-black blue-green pine forests. Golden-orange glowing windows in cathedral, lookout, small cabin, research observatory, luminous glass botanical conservatory and lighthouse. Dark solarpunk with a few elegant glowing amber arcs subtly on the shape of the observatory and greenhouse glass roof, keep it simple. Strong shaft of gold from the lighthouse across the water. Keep the same subtle grain and no outlines. Do NOT add new objects, land, route markings, typography, sky, stars, or boats. The image is going behind an interactive route which must stay in exactly the same place. No text.
+Edit this exact map into its matching MOONLIT NIGHT colourway. Keep the same tall 1:2 portrait aspect ratio. Use the existing image as a precise shape template. Every coast, channel, building, island, forest and mountain MUST align in the exact same pixel position. The sunlight is replaced by emerald shadows and jade/cyan moonlight. Majestic, graphic minimalism of a night time wilderness park poster, flat layered angular silhouettes and cinematic atmospheric depth, misty slightly lighter layers in the distance. Luminous deep teal water, near-black blue-green pine forests. Golden-orange glowing windows in cathedral, small cabin, research observatory, luminous glass botanical conservatory and lighthouse. Dark solarpunk with a few elegant glowing amber arcs subtly on the shape of the observatory and greenhouse glass roof, keep it simple. Strong shaft of gold from the lighthouse across the water. Keep the same subtle grain and no outlines. Do NOT add new objects, land, route markings, typography, sky, stars, or boats. The image is going behind an interactive route which must stay in exactly the same place. No text.

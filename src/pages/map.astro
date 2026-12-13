@@ -1,5 +1,6 @@
 ---
-import { getEntry } from 'astro:content'
+import { getCollection } from 'astro:content'
+import { Image } from 'astro:assets'
 import {
   faArrowDown,
   faArrowUp,
@@ -11,114 +12,136 @@ import Layout from '@/layouts/Layout.astro'
 import Mark from '@/components/Mark.astro'
 import ThemeToggle from '@/components/ThemeToggle.svelte'
 import Icon from '@/components/Icon.svelte'
+import BlogCover from '@/components/BlogCover.astro'
+import Landmarks from '@/components/Landmarks.astro'
+import young from '@/assets/profile/young.jpg'
+import older from '@/assets/profile/old.jpg'
 import day from '@/assets/map/light.webp'
 import night from '@/assets/map/dark.webp'
+import { formatMonthYear } from '@/lib/format'
 import '../assets/journey.css'
 
-const kimi = await getEntry('blogs', 'kimi')
-if (!kimi?.data.external) throw new Error('Missing Goodfire article')
+const [papers, blogs, news] = await Promise.all([
+  getCollection('papers'),
+  getCollection('blogs'),
+  getCollection('news'),
+])
+function find<T extends { id: string }>(entries: T[], id: string) {
+  const entry = entries.find((entry) => entry.id === id)
+  if (!entry) throw new Error(`Missing timeline entry: ${id}`)
+  return entry
+}
 
-// Positions locate the topic labels on the 887 × 1774 chart. The path ends at the next harbour.
+function paper(id: string, milestone?: string) {
+  const { data } = find(papers, id)
+  return {
+    title: data.shortTitle ?? data.title,
+    date: milestone ? find(news, milestone).data.date : data.date,
+    detail: [data.conference, ...(data.labels ?? [])].join(' · '),
+    href: `/research/${id}`,
+    external: false,
+  }
+}
+function post(id: string) {
+  const { data } = find(blogs, id)
+  return {
+    title: data.title,
+    date: data.date,
+    detail: 'Blog',
+    href: data.external ?? `/blog/${id}`,
+    external: !!data.external,
+    cover: id,
+  }
+}
+function project(id: string, title: string, date: string) {
+  return { title, date, href: `https://github.com/tdooms/${id}`, external: true, detail: 'Code' }
+}
+
+// Dates for the early projects are the creation months of their public repositories.
+// Each course ends at the next harbour on the 887 × 1774 chart.
 const topics = [
   {
-    id: 'graphics',
+    id: 'gaming',
+    label: 'Gaming',
+    era: 'Growing up',
+    text: 'I grew up playing video games. I still play with friends, apparently with exactly the same expression.',
+    work: [],
     x: 258,
     y: 291,
-    label: 'Graphics',
-    title: 'It started with video games.',
-    text: 'As a kid I loved getting lost in those worlds. By high school I wanted to know how to draw them, so I taught myself computer graphics.',
-    note: 'In my first year at uni I wrote a ray tracer. In one scene I put a blue sphere behind the camera. You can still see it in the reflection of a shiny red one.',
-    link: 'Explore my graphics engine',
-    href: 'https://github.com/tdooms/cg_engine#uitbreiding-ray-tracing',
-    external: true,
-    year: '2019',
     course: 'M 374 355 C 425 337 580 289 552 349',
   },
   {
     id: 'cpp',
+    label: 'Tinkering',
+    era: '2019–2022',
+    text: 'I wanted to know how games worked. At uni I wrote a ray tracer and got a little carried away with C++. At one point I knew the entire standard library by heart.',
+    work: [
+      project('cg_engine', 'A ray tracer in C++', '2019-02'),
+      project('ini-parser', 'An INI parser with template metaprogramming', '2019-06'),
+      project('space-invaders', 'Space Invaders', '2019-11'),
+      project('o4-compiler', 'A C compiler with Ward Gauderis', '2020-02'),
+      project('meme.ir', 'A search engine for memes', '2022-11'),
+    ],
     x: 731,
     y: 363,
-    label: 'Tinkering',
-    title: 'A slight detour into C++',
-    text: 'I used INI files to tell the ray tracer where to put the light and how shiny to make the sphere. Then I got interested in the parser.',
-    note: 'At one point in uni I knew the entire C++ standard library by heart. Naturally, I used template metaprogramming so the same call could return a number, a vector or even a tuple.',
-    link: 'Browse the INI parser',
-    href: 'https://github.com/tdooms/ini-parser',
-    external: true,
-    year: '2019',
     course: 'M 552 349 C 520 394 315 363 329 489 S 488 575 385 678',
   },
   {
     id: 'learning',
+    label: 'Learning',
+    era: '2023–2024',
+    text: 'I could follow a ray all the way to a pixel. I started a PhD hoping to understand neural networks just as well.',
+    work: [paper('trifecta'), post('questions'), post('medicine')],
     x: 165,
     y: 692,
-    label: 'Learning',
-    title: 'Why does any of this work?',
-    text: 'With a ray tracer I could follow a single ray all the way to a pixel. In my first neural networks course I could follow the maths, but I had no idea why it worked.',
-    note: 'Around the start of my PhD, we tried training a network one layer at a time. Could each layer tell how well it was doing on its own?',
-    link: 'The Trifecta',
-    href: '/research/trifecta',
-    year: '2023',
     course: 'M 385 678 C 352 708 213 735 210 816 S 402 869 487 950',
   },
   {
     id: 'weights',
+    label: 'Weights',
+    era: '2024–2025',
+    text: 'What does a five look like to a neural network? At MATS we found we could read the strokes straight out of its weights.',
+    work: [paper('bilinear'), paper('xnets')],
     x: 721,
     y: 853,
-    label: 'Weights',
-    title: 'What does a five look like?',
-    text: 'I soon got more interested in what a network had learned. Say you train one to recognise handwritten digits. Could you tell what it thinks a five looks like just by reading its weights?',
-    note: 'During MATS, we worked on networks with bilinear layers. We could actually turn the weights back into pictures of strokes. The paper became a spotlight at ICLR in 2025.',
-    link: 'Explore the eigenvectors',
-    href: '/research/bilinear',
-    year: '2024',
     course: 'M 487 950 C 557 1019 670 985 581 1089 S 446 1068 439 1131',
   },
   {
     id: 'geometry',
+    label: 'Geometry',
+    era: '2025',
+    text: 'Ward and I went from building a compiler together to studying the shapes inside language models. Somehow I was doing 3D graphics again.',
+    work: [post('tensors'), paper('bae', 'neurips25')],
+    demo: true,
     x: 197,
     y: 1063,
-    label: 'Geometry',
-    title: 'What shape is a concept?',
-    text: 'With a handwritten five, I knew what to look for. What would I see if I used similar maths to look inside a language model?',
-    note: 'Somehow I was writing 3D graphics code again. This time you can rotate a cloud of points and read the snippets of text that landed next to each other.',
-    link: 'Open the interactive viewer',
-    href: '/bae',
-    year: '2025',
     course: 'M 439 1131 C 432 1194 390 1194 313 1234 S 239 1348 374 1383',
   },
   {
     id: 'life-sciences',
+    label: 'Life sciences',
+    era: 'Spring 2026',
+    text: 'I joined Goodfire and spent some time on the life sciences team. We looked inside a DNA model to see what changing a single letter might do.',
+    work: [post('covariance'), paper('evee')],
     x: 692,
     y: 1349,
-    label: 'Life sciences',
-    title: 'What does a model learn from DNA?',
-    text: 'I spent part of my time at Goodfire working in life sciences. We looked inside Evo 2, a model trained on DNA, to see what it could tell us about the effect of changing a single letter.',
-    note: 'We built a viewer with predictions for 4.2 million genetic variants. You can look up a variant and explore what the model thinks it might disrupt.',
-    link: 'Read the genetics paper',
-    href: '/research/evee',
-    year: '2026',
     course: 'M 374 1383 C 487 1412 678 1399 577 1504 S 440 1481 365 1517',
   },
   {
     id: 'safety',
+    label: 'Safety',
+    era: 'Late 2026',
+    text: 'There’s a lot more going on inside a model than we see in its answers. How can we use that to keep AI safe?',
+    work: [post('biosecurity'), post('kimi')],
     x: 258,
     y: 1568,
-    label: 'Safety',
-    title: 'Can we see trouble coming?',
-    text: 'A model’s answer is only a small part of what’s going on inside it. Can we use that extra information to spot behaviour we’d otherwise miss?',
-    note: 'That’s a question behind our work on safety monitors for Kimi K3.1 Pro at Goodfire.',
-    link: 'Read the Goodfire post',
-    href: kimi.data.external,
-    external: true,
-    year: '2026',
   },
 ]
 ---
 
 <Layout
   fullWidth
-  title="Research map"
+  title="Research timeline"
   description="An illustrated journey from playing video games and writing ray tracers to studying neural networks, genetics and AI safety."
 >
   <div class="voyage" style={`--day:url("${day.src}");--night:url("${night.src}")`}>
@@ -135,88 +158,134 @@ const topics = [
       </div>
     </header>
 
-    <h1 class="sr-only">Research map</h1>
-    <div
-      class="sea"
-      role="group"
-      aria-label="An archipelago of research topics, starting at Antwerp’s Cathedral of Our Lady"
-    >
-      <div class="terrain">
-        <svg class="atlas-art" viewBox="0 0 887 1774" fill="none" aria-hidden="true">
-          <g class="shipping">{topics.map(({ course }) => course && <path d={course} />)}</g>
-          <g class="sailed">
-            {topics.map(
-              ({ course }) =>
-                course && (
-                  <path d={course} pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
-                ),
-            )}
-          </g>
-          <g class="boat" transform="translate(374 355)">
-            <path d="M-24 8h47l-10 10h-27Z" fill="#12323b" />
-            <path d="M-16 11h30" stroke="#fff7d6" stroke-width="2" />
-            <path d="M-2 5V-34L-22 5Z" fill="#d6471c" />
-            <path d="M2 5V-23L20 5Z" fill="#fff9de" />
-            <path d="M-2-35V8" stroke="#142e31" stroke-width="2" />
-            <path d="M-28 21h47m-33 5H8" stroke="#fff2ce" stroke-width="2" stroke-linecap="round" />
-          </g>
-        </svg>
-        {topics.map(({ id, x, y, label }) => (
-          <a
-            href={`#${id}`}
-            class="island"
-            data-x={x}
-            data-y={y}
-            style={`left:${(x / 887) * 100}%;top:${(y / 1774) * 100}%`}
-          >
-            <span>{label}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-
-    <div class="journal">
-      {topics.map(({ id, label, title, text, note, link, href, external, year }, i) => (
-        <section id={id} tabindex="-1" aria-labelledby={id + '-title'}>
-          <div class="entry">
-            <div class="topic">
-              <span>0{i + 1}</span>
-              <i></i>
-              {label}
-            </div>
-            <h2 id={id + '-title'}>{title}</h2>
-            <p>{text}</p>
-            <p>{note}</p>
+    <h1 class="sr-only">Research timeline</h1>
+    <aside class="sidecar" aria-label="Research map">
+      <div
+        class="sea"
+        role="group"
+        aria-label="An archipelago of research topics, starting at Antwerp’s Cathedral of Our Lady"
+      >
+        <div class="terrain">
+          <svg class="atlas-art" viewBox="0 0 887 1774" fill="none" aria-hidden="true">
+            <Landmarks />
+            <g class="shipping">{topics.map(({ course }) => course && <path d={course} />)}</g>
+            <g class="sailed">
+              {topics.map(
+                ({ course }) =>
+                  course && (
+                    <path d={course} pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+                  ),
+              )}
+            </g>
+            <g class="boat" transform="translate(374 355)">
+              <path d="M-24 8h47l-10 10h-27Z" fill="#12323b" />
+              <path d="M-16 11h30" stroke="#fff7d6" stroke-width="2" />
+              <path d="M-2 5V-34L-22 5Z" fill="#d6471c" />
+              <path d="M2 5V-23L20 5Z" fill="#fff9de" />
+              <path d="M-2-35V8" stroke="#142e31" stroke-width="2" />
+              <path
+                d="M-28 21h47m-33 5H8"
+                stroke="#fff2ce"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </g>
+          </svg>
+          {topics.map(({ id, x, y, label }) => (
             <a
-              class="read"
-              href={href}
-              target={external ? '_blank' : undefined}
-              rel={external ? 'noopener noreferrer' : undefined}
+              href={`#${id}`}
+              class="island"
+              data-x={x}
+              data-y={y}
+              style={`left:${(x / 887) * 100}%;top:${(y / 1774) * 100}%`}
             >
-              {link}
-              <Icon icon={faArrowRight} class={external ? '-rotate-45' : ''} />
+              <span>{label}</span>
             </a>
-            <time>{year}</time>
-          </div>
+          ))}
+        </div>
+      </div>
+
+      <nav aria-label="Navigate research topics" hidden>
+        <a role="link" class="previous step" aria-label="Previous topic" aria-disabled="true">
+          <Icon icon={faArrowUp} />
+        </a>
+        <div class="progress">
+          {topics.map(({ id, label }) => (
+            <a href={`#${id}`} title={label} aria-label={`Go to ${label}`}></a>
+          ))}
+        </div>
+        <a class="next step" href={`#${topics[1]!.id}`} aria-label="Next topic">
+          <Icon icon={faArrowDown} />
+        </a>
+      </nav>
+    </aside>
+    <div class="journal">
+      {topics.map(({ id, label, era, text, work, demo }) => (
+        <section id={id} tabindex="-1" aria-labelledby={id + '-title'}>
+          <div class="era">{era}</div>
+          <h2 id={id + '-title'}>
+            <a href={`#${id}`}>{label}</a>
+          </h2>
+          <p>{text}</p>
+          {id === 'gaming' && (
+            <div class="snapshots">
+              <Image
+                src={young}
+                width={320}
+                height={320}
+                alt="Me as a kid, frowning at a computer screen"
+                loading="eager"
+              />
+              <Image
+                src={older}
+                width={320}
+                height={320}
+                alt="Years later, making the same face at my laptop"
+                loading="eager"
+              />
+            </div>
+          )}
+          {work.length > 0 && (
+            <ul>
+              {work.map((item) => (
+                <li>
+                  <a
+                    class="record"
+                    href={item.href}
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noopener noreferrer' : undefined}
+                  >
+                    {'cover' in item && (
+                      <span class="cover">
+                        <BlogCover slug={item.cover} />
+                      </span>
+                    )}
+                    <span class="record-body">
+                      <span class="meta">
+                        <time datetime={item.date}>{formatMonthYear(item.date)}</time> ·{' '}
+                        {item.detail}
+                      </span>
+                      <span class="record-title">{item.title}</span>
+                    </span>
+                    <Icon icon={faArrowRight} class={item.external ? '-rotate-45' : ''} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {demo && (
+            <a class="demo" href="/bae">
+              Explore the shapes in 3D <Icon icon={faArrowRight} />
+            </a>
+          )}
+          {id === 'safety' && (
+            <a class="demo" href="/">
+              Back to Thomas Dooms <Icon icon={faArrowRight} />
+            </a>
+          )}
         </section>
       ))}
     </div>
-
-    <nav aria-label="Navigate research topics" hidden>
-      <a role="link" class="previous step" aria-label="Previous topic" aria-disabled="true">
-        <Icon icon={faArrowUp} />
-      </a>
-      <div class="progress">
-        {topics.map(({ id, label }) => (
-          <a href={`#${id}`} title={label} aria-label={`Go to ${label}`}></a>
-        ))}
-      </div>
-      <a class="next step" href={`#${topics[1]!.id}`} aria-label="Next topic">
-        <Icon icon={faArrowDown} />
-      </a>
-      <span class="hint">Scroll to explore</span>
-    </nav>
-
     <dialog aria-labelledby="overview-title">
       <form method="dialog">
         <button aria-label="Close map" class="icon-button">

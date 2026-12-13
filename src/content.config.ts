@@ -40,15 +40,15 @@ const papersContent = defineCollection({
 
 const blogs = defineCollection({
   loader: glob({ pattern: '**/[^_]*.mdx', base: './src/content/blogs' }),
-  schema: ({ image }) =>
-    z.object({
-      title: z.string(),
-      date: z.string(),
-      description: z.string().optional(),
-      image: image(),
-      // When set, the blog card links out to this URL and no local page is generated.
-      external: z.url().optional(),
-    }),
+  schema: z.object({
+    title: z.string(),
+    date: z.string(),
+    description: z.string().optional(),
+    imagePrompt: z.string().trim().min(1),
+    nightDetail: z.string().optional(),
+    // When set, the blog card links out to this URL and no local page is generated.
+    external: z.url().optional(),
+  }),
 })
 
 const education = defineCollection({

@@ -46,8 +46,8 @@ const readTheme = (): Theme => {
     baseContent,
     error: cssVar('error'),
     warning: cssVar('warning'),
-    // Pale tint of the brand orange — the low end of the sequential rank ramp,
-    // so the UMAP fades pale-orange → orange instead of the old pink → orange.
+    // Pale tint of the primary colour — the low end of the sequential rank ramp,
+    // so the UMAP follows the chosen palette.
     // Mix from already-resolved hexes: canvas fillStyle can't resolve `var()`,
     // so a var()-based color-mix here would silently fall back to white.
     primarySoft: toHex(`color-mix(in oklch, ${primary} 18%, ${base100})`),

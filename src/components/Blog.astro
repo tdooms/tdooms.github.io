@@ -1,5 +1,5 @@
 ---
-import { Image } from 'astro:assets'
+import BlogCover from './BlogCover.astro'
 import { Icon } from 'astro-icon/components'
 import { formatDate } from '../lib/format'
 
@@ -7,11 +7,11 @@ interface Props {
   title: string
   date: string
   link: string
-  image?: ImageMetadata | undefined
+  slug: string
   external?: boolean | undefined
 }
 
-const { title, date, link, image, external = false } = Astro.props
+const { title, date, link, slug, external = false } = Astro.props
 
 const formattedDate = formatDate(date)
 ---
@@ -20,27 +20,12 @@ const formattedDate = formatDate(date)
   href={link}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
-  class="publication-card card card-border bg-base-100 border-base-300/60 h-full overflow-hidden shadow-sm"
+  class="publication-card card h-full rounded-lg"
 >
-  {
-    image && (
-      <figure class="bg-base-200 relative aspect-[5/3] overflow-hidden">
-        {/* Serve card-sized images at 2× resolution for sharpness on retina screens. */}
-        <Image
-          src={image}
-          alt={title}
-          layout="none"
-          width={700}
-          height={420}
-          quality={60}
-          class="absolute inset-0 h-full w-full object-cover"
-        />
-      </figure>
-    )
-  }
-  <div class="card-body flex-1 gap-2 p-4">
+  <BlogCover {slug} />
+  <div class="card-body flex-1 gap-1 p-0 pt-3">
     <div class="flex items-center justify-between gap-3">
-      <time class="text-base-content/70 text-xs font-semibold tracking-wider uppercase">
+      <time datetime={date} class="text-base-content/75 font-mono text-xs">
         {formattedDate}
       </time>
       {
@@ -49,6 +34,10 @@ const formattedDate = formatDate(date)
         )
       }
     </div>
-    <h3 class="card-title text-base">{title}</h3>
+    <h3
+      class="card-title font-serif text-[1.35rem] leading-tight font-medium tracking-tight text-balance"
+    >
+      {title}
+    </h3>
   </div>
 </a>

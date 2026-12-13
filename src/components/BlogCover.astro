@@ -1,0 +1,26 @@
+---
+interface Props {
+  slug: string
+}
+
+const { slug } = Astro.props
+const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/thumbnails/*.webp', {
+  eager: true,
+})
+const light = covers[`../assets/thumbnails/${slug}-light.webp`]?.default
+const dark = covers[`../assets/thumbnails/${slug}-dark.webp`]?.default
+if (!light || !dark)
+  throw new Error(`Missing artwork for ${slug}. Run bun run cover ${slug} for prompts.`)
+---
+
+<img
+  src={light.src}
+  data-light={light.src}
+  data-dark={dark.src}
+  alt=""
+  width={light.width}
+  height={light.height}
+  class="bg-base-200 block aspect-[5/3] w-full rounded-lg object-cover"
+  loading="lazy"
+  decoding="async"
+/>

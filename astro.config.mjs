@@ -30,6 +30,13 @@ export default defineConfig({
   },
   fonts: [
     {
+      name: 'Spectral',
+      cssVariable: '--font-spectral',
+      provider: fontProviders.google(),
+      weights: [500],
+      styles: ['normal'],
+    },
+    {
       name: 'Fira Sans',
       cssVariable: '--font-fira-sans',
       provider: fontProviders.google(),

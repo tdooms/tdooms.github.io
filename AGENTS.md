@@ -17,7 +17,7 @@ Keep project guidance in this file. Do not commit review logs, local agent setti
 
 ## Styling and content
 
-`src/assets/app.css` owns the Clay + Teal palette through DaisyUI semantic tokens. Use `base-*`, `base-content`, `primary`, and `secondary`; avoid hardcoded surface/text grays that break dark mode. Override the existing tokens instead of adding a parallel palette.
+`src/assets/app.css` owns the birch and solarpunk palettes through DaisyUI semantic tokens. Use `base-*`, `base-content`, `primary`, and `secondary`; avoid hardcoded surface/text grays that break dark mode. Override the existing tokens instead of adding a parallel palette.
 
 Light is the default. The manual toggle persists to localStorage, restores before paint, and resynchronizes on native `pageshow`. Atlas canvas renderers subscribe to the shared theme store because CSS cannot repaint a canvas.
 
@@ -31,7 +31,7 @@ Explanation cards open on desktop hover as well as touch and keyboard activation
 
 Overview dot tooltips use a consistent width and stay above their point, constrained at plot edges. Avoid automatic side switching and animated movement between unrelated marks.
 
-Personal styling belongs in the existing photos, writing and Clay + Teal details. Keep figures still and hover movements small. Do not add an animation library for decorative effects.
+Personal styling belongs in the existing photos, writing and birch and solarpunk details. Keep figures still and hover movements small. Do not add an animation library for decorative effects.
 
 The Zalgo in `/blog/bazinga` deliberately spills into the navigation. Keep article overflow visible; the apparent corruption is part of the joke.
 
@@ -40,6 +40,7 @@ Keep the introduction conversational and curious; avoid forceful metaphors such 
 Keep Google Analytics and its deferred loading; Thomas uses it.
 
 - Blogs: `src/content/blogs/*.mdx`; an initial underscore excludes drafts. Slugs are single words.
+- Each post's `imagePrompt` describes the scene. Optional `nightDetail` describes its technology. When asked to generate or revise artwork, run `bun run cover <slug>` to print both prompts. Generate the light cover with ImageGen, then use it as the reference image for the dark prompt. Inspect both, then run `bun run cover <slug> light.png dark.png` with the two output paths. Check the pair in both themes and include both WebPs in the change. Builds and page views use these static files.
 - Papers: `src/content/papers/<id>/metadata.toml` plus `content.mdx`. Derive local page URLs from the ID; paper cards show text only. Paper bodies start at h2; the page supplies h1.
 - Titles and headings use sentence case. Paper `shortTitle` uses title case for cards and page headings. Descriptions are one sentence ending in a period, 80–91 characters.
 - Preserve published BibTeX and author forms. Use one display name per author; BibTeX may differ.

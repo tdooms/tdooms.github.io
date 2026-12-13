@@ -14,7 +14,7 @@ const { title, date, icon = 'fa6-solid:newspaper', link, external = false } = As
 
 const formattedDate = formatMonthYear(date)
 
-// Title supports **bold** markdown for emphasis (rendered in primary orange).
+// Title supports **bold** markdown for emphasis (rendered in the primary accent).
 const renderedTitle = title.replace(
   /\*\*(.+?)\*\*/g,
   '<strong class="font-semibold text-primary">$1</strong>',
@@ -30,14 +30,8 @@ const tagProps = link
   : {}
 ---
 
-<Tag
-  class:list={[
-    'bg-base-100 border-base-300/60 flex items-center gap-3 rounded-lg border px-4 py-3',
-    link && 'news-link',
-  ]}
-  {...tagProps}
->
-  <div class="bg-primary/10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full">
+<Tag class:list={['flex items-center gap-3 py-3', link && 'news-link']} {...tagProps}>
+  <div class="flex h-8 w-8 shrink-0 items-center justify-center">
     <Icon name={icon} class="text-primary text-sm" />
   </div>
   <div

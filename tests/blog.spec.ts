@@ -12,6 +12,35 @@ test.describe('blog', () => {
     await expect(cards.first().locator('time')).toBeVisible()
   })
 
+  test('the same posts switch covers and restore the saved art on article pages', async ({
+    page,
+  }) => {
+    await page.goto('/#blog')
+    const covers = page.locator('#blog img[data-light][data-dark]')
+    const count = await page.locator('#blog a:has(h3)').count()
+    await expect(covers).toHaveCount(count)
+    for (const mode of ['light', 'dark']) {
+      if (mode === 'dark') await page.locator('label[aria-label="Toggle dark mode"]').click()
+      for (const cover of await covers.all()) {
+        await cover.scrollIntoViewIfNeeded()
+        const src = await cover.getAttribute('data-' + mode)
+        await expect(cover).toHaveAttribute('src', src!)
+        await cover.evaluate((image: HTMLImageElement) => image.decode())
+      }
+    }
+    const local = page.locator('#blog a[href^="/blog/"]').first()
+    const night = await local.locator('img').getAttribute('data-dark')
+    const day = await local.locator('img').getAttribute('data-light')
+    expect(night).not.toBe(day)
+    await local.click()
+    const art = page.locator('header img[data-dark]')
+    await expect(art).toHaveAttribute('src', night!)
+    await page.reload()
+    await expect(art).toHaveAttribute('src', night!)
+    await page.locator('label[aria-label="Toggle dark mode"]').click()
+    await expect(art).toHaveAttribute('src', day!)
+  })
+
   test('external blog posts open in new tab with a visible indicator', async ({ page }) => {
     await page.goto('/#blog')
 

@@ -1,18 +1,13 @@
 // @ts-check
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { access, readFile, writeFile } from 'node:fs/promises'
 import manifest from '../src/components/bae/lib/manifest.json' with { type: 'json' }
 import indexFiles from '../src/components/bae/lib/index-files.json' with { type: 'json' }
 
 export const dataOrigin =
   process.env.VITE_DATA_URL ?? 'https://pub-d5f674c4bd644b7d93b17b2b68f31a22.r2.dev'
 
-// Serve the small, versioned overview alongside the site. Individual latents
-// and vocabulary stay on R2. Offline builds fall back to the original URLs.
 /** @returns {import('astro').AstroIntegration} */
 export function atlas() {
-  const prefix = `${manifest.base}/${manifest.name}/`
-  /** @type {{file: string, bytes: ArrayBuffer}[]} */
-  let files = []
   // Start the viewer and its static dependencies alongside the index on
   // larger screens. Leave chart and composite code on demand.
   /** @type {string[]} */
@@ -35,24 +30,14 @@ export function atlas() {
   return {
     name: 'atlas-index',
     hooks: {
-      'astro:config:setup': async ({ command, updateConfig, logger }) => {
-        if (command !== 'build') return
-        updateConfig({ vite: { plugins: [preload] } })
+      'astro:config:setup': async ({ command, updateConfig }) => {
+        if (command === 'build') updateConfig({ vite: { plugins: [preload] } })
         if (process.env.VITE_DATA_URL !== undefined) return
-        try {
-          files = await Promise.all(
-            indexFiles.map(async (file) => {
-              const response = await fetch(`${dataOrigin}/${prefix}${file}`, {
-                signal: AbortSignal.timeout(8000),
-              })
-              if (!response.ok) throw new Error(`${file}: ${response.status}`)
-              return { file, bytes: await response.arrayBuffer() }
-            }),
-          )
-          updateConfig({ vite: { define: { 'import.meta.env.VITE_LOCAL_INDEX': 'true' } } })
-        } catch (error) {
-          logger.warn(`Using remote Atlas index: ${error}`)
+        // Fail early if the selected model has no checked-in overview.
+        for (const file of indexFiles) {
+          await access(`public/${manifest.base}/${manifest.name}/${file}`)
         }
+        updateConfig({ vite: { define: { 'import.meta.env.VITE_LOCAL_INDEX': 'true' } } })
       },
       'astro:build:done': async ({ dir }) => {
         const page = new URL('bae/index.html', dir)
@@ -64,13 +49,6 @@ export function atlas() {
             .join('')
           await writeFile(page, html.replace('</head>', links + '</head>'))
         }
-
-        if (!files.length) return
-        const folder = new URL(prefix, dir)
-        await mkdir(folder, { recursive: true })
-        await Promise.all(
-          files.map(({ file, bytes }) => writeFile(new URL(file, folder), new Uint8Array(bytes))),
-        )
       },
     },
   }

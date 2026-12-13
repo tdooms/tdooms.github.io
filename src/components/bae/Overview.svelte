@@ -1,17 +1,17 @@
 <script lang="ts">
   import { onMount } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
-  import { route } from '$lib/navigation.svelte'
-  import { NAME_DISPLAY } from '$lib/manifest'
-  import CompositeList from '$lib/components/CompositeList.svelte'
-  import StatTip from '$lib/components/StatTip.svelte'
-  import PanelPicker from '$lib/components/PanelPicker.svelte'
+  import { route } from './lib/navigation.svelte'
+  import { NAME_DISPLAY } from './lib/manifest'
+  import CompositeList from './CompositeList.svelte'
+  import StatTip from './StatTip.svelte'
+  import PanelPicker from './PanelPicker.svelte'
 
-  import type { AtlasIndex } from '$lib/types'
+  import type { Index } from './lib/types'
 
-  let { data }: { data: AtlasIndex } = $props()
-  let composites = $derived(data.index.composites)
-  let labelOf = $derived(data.curated.labels)
+  let { data }: { data: Index } = $props()
+  let composites = $derived(data.composites)
+  let labels = $derived(data.labels)
 
   // Each sidebar row carries the latent's Hoyer density alongside its label —
   // 0 = highly selective, 1 = uniform firing. Same column slot the neighbours
@@ -19,13 +19,13 @@
   const withDensity = (id: number, label: string) => ({
     id,
     label,
-    value: data.index.byId.get(id)?.density,
+    value: data.byId.get(id)?.density,
   })
 
   // Search query lives in the URL (?q=…), set by the navbar input. Empty → the
   // top-20 latents with cluster annotations by importance. Any text → live
   // substring filter, capped at 200 so the DOM stays small.
-  let query = $derived(route.url.searchParams.get('q') ?? '')
+  const query = $derived(route.query.trim().toLowerCase())
   const wide = new MediaQuery('(min-width: 1024px)')
   let panel = $state('overview-plot')
   // Let search and the list paint before the chart renderer starts work.
@@ -38,32 +38,28 @@
     return () => cancelAnimationFrame(frame)
   })
   $effect(() => {
-    if (query.trim()) panel = 'overview-results'
+    if (query) panel = 'overview-results'
   })
-  let sidebar = $derived.by(() => {
-    const q = query.trim().toLowerCase()
-    if (!q) {
+  let items = $derived.by(() => {
+    if (!query) {
       return data.clustered
-        .filter((id) => labelOf[id])
-        .sort(
-          (a, b) =>
-            (data.index.byId.get(b)?.importance ?? 0) - (data.index.byId.get(a)?.importance ?? 0),
-        )
+        .filter((id) => labels[id])
+        .sort((a, b) => (data.byId.get(b)?.importance ?? 0) - (data.byId.get(a)?.importance ?? 0))
         .slice(0, 20)
-        .map((id) => withDensity(id, labelOf[id]!))
+        .map((id) => withDensity(id, labels[id]!))
     }
     const matches = []
-    for (const [id, label] of Object.entries(labelOf)) {
-      if (label.toLowerCase().includes(q)) {
+    for (const [id, label] of Object.entries(labels)) {
+      if (label.toLowerCase().includes(query)) {
         matches.push(withDensity(+id, label))
         if (matches.length >= 200) break
       }
     }
     return matches
   })
-  const resultTitle = $derived(
-    query.trim()
-      ? `${sidebar.length}${sidebar.length >= 200 ? '+' : ''} ${sidebar.length === 1 ? 'match' : 'matches'}`
+  const title = $derived(
+    query
+      ? `${items.length}${items.length >= 200 ? '+' : ''} ${items.length === 1 ? 'match' : 'matches'}`
       : 'Curated latents',
   )
 </script>
@@ -80,7 +76,7 @@
 
 <div class="flex h-full min-h-0 flex-col">
   <!-- Keep the live region mounted even while a tablet shows the plot. -->
-  <p role="status" class="sr-only">{query.trim() ? resultTitle : ''}</p>
+  <p role="status" class="sr-only">{query ? title : ''}</p>
   <div class="lg:hidden">
     <PanelPicker
       panels={[
@@ -101,10 +97,10 @@
         : 'hidden'}"
     >
       {#if ready && (wide.current || panel === 'overview-plot')}
-        {#await import('$lib/components/Overview.svelte')}
+        {#await import('./Scatter.svelte')}
           <p role="status">Loading the plot…</p>
-        {:then { default: Overview }}
-          <Overview {composites} {labelOf} />
+        {:then { default: Scatter }}
+          <Scatter {composites} {labels} />
         {:catch}
           <p role="alert">The plot couldn’t load. Reload the page to try again.</p>
         {/await}
@@ -115,12 +111,7 @@
       class="min-h-0 flex-col {wide.current || panel === 'overview-results' ? 'flex' : 'hidden'}"
     >
       {#if wide.current || panel === 'overview-results'}
-        <CompositeList
-          items={sidebar}
-          title={resultTitle}
-          valueLabel="density"
-          valueTip={densityTip}
-        />
+        <CompositeList {items} {title} label="density" tip={densityTip} />
       {/if}
     </div>
   </div>

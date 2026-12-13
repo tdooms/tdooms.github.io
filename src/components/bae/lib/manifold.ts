@@ -8,7 +8,7 @@ const INT16_TO_UNIT = 1 / 32767
 const INT8_TO_UNIT = 1 / 127
 
 // Shape of the columnar feather emitted by Python's manifold dump.
-interface ManifoldFeather {
+export interface ManifoldFeather {
   x: ArrayLike<number> // int16
   y: ArrayLike<number>
   z: ArrayLike<number>
@@ -17,7 +17,7 @@ interface ManifoldFeather {
 }
 
 // Shape of ``cluster.json`` from ``uv run cluster <id>``.
-interface ClusterMap {
+export interface ClusterMap {
   cluster_per_point: number[]
   clusters: { id: number; label: string; centroid: [number, number, number] }[]
 }

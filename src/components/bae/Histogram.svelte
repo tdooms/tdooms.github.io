@@ -1,26 +1,13 @@
 <script lang="ts">
-  import { bindChart } from '../chart'
-  import { adaptive, compact } from '../format'
-  import { theme, mixLinear } from '../theme'
+  import { chart } from './lib/chart.svelte'
+  import { adaptive, compact } from './lib/format'
+  import { theme, mixLinear } from './lib/theme'
 
   type Bin = [center: number, count: number]
 
   // The loader checks that N counts have N+1 bin boundaries.
   let { counts, edges }: { counts: number[]; edges: number[] } = $props()
-  let node: HTMLDivElement
-  let chart = $state<ReturnType<typeof bindChart> | null>(null)
-
-  $effect(() => {
-    const c = (chart = bindChart(node))
-    return () => {
-      c.dispose()
-      chart = null
-    }
-  })
-
-  $effect(() => {
-    const c = chart
-    if (!c) return
+  const render = chart(() => {
     const t = $theme
     const bins: Bin[] = counts.map((count, i) => [(edges[i]! + edges[i + 1]!) / 2, count])
     // Largest |h| across the bins — normalises each bar onto the 3D scatter's
@@ -29,7 +16,7 @@
     // ECharts feeds tick values as strings sometimes (numeric x-axis).
     // Snap a near-zero value to "0" so the central tick reads cleanly.
     const xLabel = (v: number | string) => (Math.abs(Number(v)) < 1e-9 ? '0' : adaptive(Number(v)))
-    c.set({
+    return {
       backgroundColor: 'transparent',
       animationDuration: 250,
       grid: { left: 56, right: 16, top: 12, bottom: 28, containLabel: false },
@@ -89,12 +76,12 @@
           barWidth: '100%',
         },
       ],
-    })
+    }
   })
 </script>
 
 <div
-  bind:this={node}
+  {@attach render}
   role="img"
   aria-label="Firing distribution with {counts.length} bins from {edges[0]} to {edges.at(
     -1,

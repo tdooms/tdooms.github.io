@@ -1,29 +1,36 @@
+<script module lang="ts">
+  // Keep camera preferences when navigating between composites.
+  const flags = new URLSearchParams(location.search)
+  let axes = $state(flags.get('axes') === '1')
+  let clusters = $state(flags.get('clusters') === '1')
+  let rotate = $state(flags.get('rotate') === '1')
+</script>
+
 <script lang="ts">
   import { MediaQuery } from 'svelte/reactivity'
-  import type { AtlasIndex, AtlasComposite } from '$lib/types'
-  import { NAME_DISPLAY } from '$lib/manifest'
-  import { manifoldState } from '$lib/manifoldState.svelte'
-  import Manifold from '$lib/components/Manifold.svelte'
-  import CompositeList from '$lib/components/CompositeList.svelte'
-  import HoverCard from '$lib/components/HoverCard.svelte'
-  import HoverHeader from '$lib/components/HoverHeader.svelte'
-  import StatTip from '$lib/components/StatTip.svelte'
-  import CompositePage from './[id]/+page.svelte'
-  import PanelPicker from '$lib/components/PanelPicker.svelte'
+  import type { Selection } from './lib/types'
+  import { NAME_DISPLAY } from './lib/manifest'
+  import Manifold from './Manifold.svelte'
+  import CompositeList from './CompositeList.svelte'
+  import HoverCard from './HoverCard.svelte'
+  import HoverHeader from './HoverHeader.svelte'
+  import StatTip from './StatTip.svelte'
+  import Details from './Details.svelte'
+  import PanelPicker from './PanelPicker.svelte'
 
-  let { data }: { data: AtlasIndex & AtlasComposite } = $props()
+  let { data }: { data: Selection } = $props()
 
   let meta = $derived(data.meta)
   let points = $derived(data.points)
   const wide = new MediaQuery('(min-width: 1280px)')
   const reducedMotion = new MediaQuery('(prefers-reduced-motion: reduce)')
   let panel = $state('composite-plot')
-  let plotActive = $derived(wide.current || panel === 'composite-plot')
+  let active = $derived(wide.current || panel === 'composite-plot')
   $effect(() => {
-    if (reducedMotion.current) manifoldState.autoRotate = false
+    if (reducedMotion.current) rotate = false
   })
   // Neighbours use the complete label index, not only the overview's curated picks.
-  let labels = $derived(data.curated.labels)
+  let labels = $derived(data.labels)
   let neighbours = $derived(
     meta.neighbours.map(([id, cos]) => ({ id, label: labels[id] ?? String(id), value: cos })),
   )
@@ -33,11 +40,6 @@
   // with "latents is not defined". String.raw lets us write TeX without backslash doubling.
   const samplingTex = String.raw`w \propto (\|\mathrm{latents}\| + \varepsilon)^4`
   const simTex = String.raw`\frac{\|U_i^\top U_j\|_F^2}{\sqrt{r_i \, r_j}}`
-
-  // ``manifoldState`` is shared (module singleton in ``$lib/manifoldState``).
-  // Cluster mode also requires annotations for this composite;
-  // we mask the toggle when it doesn't.
-  let clusterToggleEffective = $derived(manifoldState.clusterMode && !!points.clusters)
 
   const plotControl =
     'icon-button rounded-full border border-base-300 bg-base-200 text-base-content/70 hover:bg-base-300 hover:text-base-content aria-pressed:bg-base-content/10 aria-pressed:text-base-content'
@@ -81,21 +83,21 @@
       aria-label="Composite details"
     >
       {#if wide.current || panel === 'composite-details'}
-        <CompositePage {data} />
+        <Details {data} {axes} />
       {/if}
     </aside>
 
     <section
       id="composite-plot"
       aria-label="Composite plot"
-      class="bg-base-100 relative min-h-0 {plotActive ? '' : 'hidden'}"
+      class="bg-base-100 relative min-h-0 {active ? '' : 'hidden'}"
     >
       <Manifold
         {points}
-        active={plotActive}
-        axesVisible={manifoldState.axesVisible}
-        clusterMode={clusterToggleEffective}
-        autoRotate={manifoldState.autoRotate}
+        {active}
+        axesVisible={axes}
+        clusterMode={clusters && !!points.clusters}
+        autoRotate={rotate}
       />
       <div class="absolute bottom-3 left-3 flex items-center gap-2">
         <!-- Keyboard cheatsheet — WASD/QE camera controls live on the
@@ -179,9 +181,9 @@
         <button
           type="button"
           class={plotControl}
-          aria-pressed={manifoldState.autoRotate}
+          aria-pressed={rotate}
           aria-label="toggle auto-rotate"
-          onclick={() => (manifoldState.autoRotate = !manifoldState.autoRotate)}
+          onclick={() => (rotate = !rotate)}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -206,9 +208,9 @@
           <button
             type="button"
             class={plotControl}
-            aria-pressed={manifoldState.clusterMode}
+            aria-pressed={clusters}
             aria-label="toggle cluster colouring"
-            onclick={() => (manifoldState.clusterMode = !manifoldState.clusterMode)}
+            onclick={() => (clusters = !clusters)}
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -236,9 +238,9 @@
         <button
           type="button"
           class={plotControl}
-          aria-pressed={manifoldState.axesVisible}
+          aria-pressed={axes}
           aria-label="toggle eigenvalue axes"
-          onclick={() => (manifoldState.axesVisible = !manifoldState.axesVisible)}
+          onclick={() => (axes = !axes)}
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"
@@ -265,8 +267,8 @@
         <CompositeList
           items={neighbours}
           title="Closest neighbours"
-          valueLabel="similarity"
-          valueTip={simTip}
+          label="similarity"
+          tip={simTip}
         />
       {/if}
     </div>

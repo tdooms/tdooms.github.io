@@ -1,31 +1,18 @@
 <script lang="ts">
-  import { bindChart } from '../chart'
-  import { adaptive } from '../format'
-  import { theme } from '../theme'
+  import { chart } from './lib/chart.svelte'
+  import { adaptive } from './lib/format'
+  import { theme } from './lib/theme'
 
   // ``axisLabels[i]`` is the label drawn on bar ``i`` (e.g. "X" / "Y" / "Z" for
   // the top-3 |λ| bars that correspond to the 3D scene's axes), or ``null`` for
   // bars that get no label. Static visual link, no hover events.
   let { values, axisLabels = [] }: { values: number[]; axisLabels?: (string | null)[] } = $props()
-  let node: HTMLDivElement
-  let chart = $state<ReturnType<typeof bindChart> | null>(null)
-
-  $effect(() => {
-    const c = (chart = bindChart(node))
-    return () => {
-      c.dispose()
-      chart = null
-    }
-  })
-
-  $effect(() => {
-    const c = chart
-    if (!c) return
+  const render = chart(() => {
     const t = $theme
     // Tick labels: same adaptive precision as elsewhere, with an explicit "0"
     // snap so the central zero line reads cleanly instead of "0.00".
     const tickLabel = (v: number) => (v === 0 ? '0' : adaptive(v))
-    c.set({
+    return {
       backgroundColor: 'transparent',
       animationDuration: 250,
       grid: { left: 48, right: 16, top: 12, bottom: 24, containLabel: false },
@@ -77,12 +64,12 @@
           barWidth: '85%',
         },
       ],
-    })
+    }
   })
 </script>
 
 <div
-  bind:this={node}
+  {@attach render}
   role="img"
   aria-label="Spectrum of {values.length} selected eigenvalues, relative to the largest absolute eigenvalue. View values below."
   class="h-full w-full"

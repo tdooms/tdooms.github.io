@@ -2,3 +2,5 @@
 bun.lock
 bun.lockb
 package-lock.json
+# Raw overview data, preserved byte-for-byte.
+public/**/production/**/*.json

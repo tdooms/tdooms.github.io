@@ -3,8 +3,7 @@
   "compilerOptions": {
     // No `baseUrl` (deprecated in TS 6) — `paths` resolve relative to this file.
     "paths": {
-      "@/*": ["./src/*"],
-      "$lib/*": ["./src/components/bae/lib/*"]
+      "@/*": ["./src/*"]
     }
   },
   "include": [".astro/types.d.ts", "**/*"],

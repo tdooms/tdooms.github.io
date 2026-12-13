@@ -1,24 +1,23 @@
 <script lang="ts">
-  import type { AtlasIndex, AtlasComposite } from '$lib/types'
-  import { manifoldState } from '$lib/manifoldState.svelte'
-  import { topSpectrum } from '$lib/stats'
-  import Histogram from '$lib/components/Histogram.svelte'
-  import Spectrum from '$lib/components/Spectrum.svelte'
-  import TopActivations from '$lib/components/TopActivations.svelte'
-  import CompositeStats from '$lib/components/CompositeStats.svelte'
+  import type { Selection } from './lib/types'
+  import { topSpectrum } from './lib/stats'
+  import Histogram from './Histogram.svelte'
+  import Spectrum from './Spectrum.svelte'
+  import TopActivations from './TopActivations.svelte'
+  import CompositeStats from './CompositeStats.svelte'
 
-  let { data }: { data: AtlasIndex & AtlasComposite } = $props()
+  let { data, axes }: { data: Selection; axes: boolean } = $props()
   let meta = $derived(data.meta)
   let points = $derived(data.points)
   // Curated description for the loaded composite. Missing entries show
   // "no description" in the heading.
-  let label = $derived<string | null>(data.curated.labels[meta.latent_id] ?? null)
+  let label = $derived<string | null>(data.labels[meta.latent_id] ?? null)
 
   // Top 32 eigenvalues by |λ|, sorted in signed-ascending order for a
   // symmetric bar chart. Labels mark the three bars matching the manifold's
   // X/Y/Z axes — but only when those axes are actually shown in the scene.
   let spectrum = $derived(topSpectrum(meta.eigvals))
-  let axisLabels = $derived(manifoldState.axesVisible ? spectrum.labels : [])
+  let axisLabels = $derived(axes ? spectrum.labels : [])
   let histogramOpen = $state(false)
   let spectrumOpen = $state(false)
   // Keep table values readable; the cell title retains the full loaded value.
@@ -38,11 +37,7 @@
 </header>
 
 <div class="xl:hidden">
-  <CompositeStats
-    composite={data.composite}
-    eigvals={meta.eigvals}
-    totalComposites={data.index.composites.length}
-  />
+  <CompositeStats {data} />
 </div>
 
 <section class="flex flex-col gap-2">

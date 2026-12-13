@@ -224,3 +224,22 @@ test('saved dark theme initializes the Atlas toggle on direct entry and navigati
   await expect(page.locator('input.theme-controller')).toBeChecked()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
+
+test('a scatter point shows and opens the same composite while retaining search', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/bae/?q=contexts')
+  const canvas = page.locator('#overview-plot canvas')
+  await expect(canvas).toBeVisible()
+  // Beta has the maximum x and minimum y in the fixture, at the lower right of the plot.
+  const box = await canvas.boundingBox()
+  const position = { x: box!.width - 16, y: box!.height - 84 }
+  await canvas.hover({ position })
+  const tip = page.locator('.atlas-point-tooltip')
+  await expect(tip).toContainText('Beta contexts')
+  await expect(tip).toContainText('0.60×')
+  await canvas.click({ position })
+  await expect(page.getByRole('heading', { name: 'Beta contexts' })).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveValue('contexts')
+})

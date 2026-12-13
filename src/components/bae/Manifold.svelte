@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { ManifoldScene, PALETTE, type Hover, type LabelPosition } from '$lib/manifoldScene'
-  import type { PointsData } from '$lib/types'
+  import { ManifoldScene, PALETTE, type Hover, type LabelPosition } from './lib/manifoldScene'
+  import type { PointsData } from './lib/types'
   import TokenChip from './TokenChip.svelte'
 
   // Reactive shell around ``ManifoldScene`` (the imperative Three.js side).

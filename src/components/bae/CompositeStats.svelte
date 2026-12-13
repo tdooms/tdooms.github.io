@@ -1,31 +1,14 @@
 <script lang="ts">
-  import { compositeStats, captured } from '$lib/stats'
-  import type { Composite } from '$lib/types'
+  import { compositeStats, captured } from './lib/stats'
+  import type { Selection } from './lib/types'
   import HoverCard from './HoverCard.svelte'
   import StatTip from './StatTip.svelte'
 
-  let {
-    composite,
-    eigvals,
-    totalComposites,
-    compact = false,
-  }: {
-    composite: Composite
-    eigvals: number[]
-    totalComposites: number
-    compact?: boolean
-  } = $props()
-
-  interface StatRow {
-    label: string
-    value: string
-    tex: string
-    blurb: string
-  }
+  let { data, compact = false }: { data: Selection; compact?: boolean } = $props()
 
   // One presentation of the same five measurements in the header and Details.
-  let rows = $derived.by<StatRow[]>(() => {
-    const s = compositeStats(composite, totalComposites)
+  let rows = $derived.by(() => {
+    const s = compositeStats(data.composite, data.total)
     return [
       {
         label: 'density',
@@ -57,7 +40,7 @@
       },
       {
         label: 'captured',
-        value: captured(eigvals),
+        value: captured(data.meta.eigvals),
         tex: '\\frac{|\\lambda_1| + |\\lambda_2| + |\\lambda_3|}{\\sum_i |\\lambda_i|}',
         blurb:
           'How much of the composite is captured by the three eigenvectors shown in the 3D scatter. A high value means those three directions explain most of the composite; a low value means the rest of the spectrum still carries real weight.',

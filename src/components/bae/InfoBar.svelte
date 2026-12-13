@@ -1,28 +1,27 @@
 <script lang="ts">
-  import { base, goto, route } from '$lib/navigation.svelte'
-  import { AE_CONFIG, BASE, BASE_DISPLAY, MODEL, NAME_DISPLAY } from '$lib/manifest'
-  import { compact } from '$lib/format'
-  import CompositeStats from '$lib/components/CompositeStats.svelte'
-  import type { AtlasData } from '$lib/types'
-  import ConfigGrid from '$lib/components/ConfigGrid.svelte'
-  import HoverCard from '$lib/components/HoverCard.svelte'
-  import HoverHeader from '$lib/components/HoverHeader.svelte'
-  import StatTip from '$lib/components/StatTip.svelte'
+  import { filter, goto, href, route } from './lib/navigation.svelte'
+  import { AE_CONFIG, BASE, BASE_DISPLAY, MODEL, NAME_DISPLAY } from './lib/manifest'
+  import { compact } from './lib/format'
+  import CompositeStats from './CompositeStats.svelte'
+  import type { Selection } from './lib/types'
+  import HoverCard from './HoverCard.svelte'
+  import HoverHeader from './HoverHeader.svelte'
+  import StatTip from './StatTip.svelte'
   import Mark from '@/components/Mark.svelte'
   import ThemeToggle from '@/components/ThemeToggle.svelte'
 
-  let { data }: { data: AtlasData | null } = $props()
+  let { data }: { data: Selection | undefined } = $props()
 
   // Two breadcrumb hovers, divided by concern:
   //   * model — what we're hooking *into* (HF facts: depth, width, vocab, ctx)
   //   * AE    — what was trained on top (kind / latent count / hoyer)
-  const modelEntries: [string, string | number][] = [
+  const model: [string, string | number][] = [
     ['layers', MODEL.layers],
     ['d_model', MODEL.d_model],
     ['vocab', compact(MODEL.vocab)],
     ['ctx', compact(MODEL.ctx)],
   ]
-  const aeEntries: [string, string | number][] = [
+  const encoder: [string, string | number][] = [
     ['kind', AE_CONFIG.kind],
     ['hook', `${AE_CONFIG.hook} · layer ${AE_CONFIG.layer}`],
     ['latents', AE_CONFIG.d_latent],
@@ -32,40 +31,36 @@
   // Search lives in the URL (?q=…) so it survives navigation and back/forward.
   // The landing page reads the same param to filter its sidebar; on
   // a composite typing updates the local URL and Enter opens the overview.
-  let query = $derived(route.url.searchParams.get('q') ?? '')
-  const overviewHref = $derived(query ? `${base}/?q=${encodeURIComponent(query)}` : `${base}/`)
-  let inputEl = $state<HTMLInputElement>()
-
-  const setQuery = (v: string) => {
-    const url = route.url
-    if (v) url.searchParams.set('q', v)
-    else url.searchParams.delete('q')
-    goto(url, { replaceState: true })
-  }
-
-  const onInput = (e: Event) => setQuery((e.currentTarget as HTMLInputElement).value)
+  let query = $derived(route.query)
+  let input = $state<HTMLInputElement>()
   const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Enter' && route.compositeId) {
-      goto(overviewHref)
+    if (e.key === 'Enter' && route.id) {
+      goto(href())
     } else if (e.key === 'Escape') {
-      setQuery('')
-      inputEl?.blur()
+      filter('')
+      input?.blur()
     }
   }
 
-  // Keep the search input and its shortcuts in one component.
-  $effect(() => {
-    const shortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        inputEl?.focus()
-        inputEl?.select()
-      }
+  function shortcut(event: KeyboardEvent) {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault()
+      input?.focus()
+      input?.select()
     }
-    window.addEventListener('keydown', shortcut)
-    return () => window.removeEventListener('keydown', shortcut)
-  })
+  }
 </script>
+
+<svelte:window onkeydown={shortcut} />
+
+{#snippet config(entries: [string, string | number][])}
+  <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-xs">
+    {#each entries as [k, v]}
+      <dt class="text-base-content/70 tracking-wider uppercase">{k}</dt>
+      <dd class="text-base-content/85 text-right font-mono tabular-nums">{v}</dd>
+    {/each}
+  </dl>
+{/snippet}
 
 <!-- Keep the home link, active ID and search available on tablets. Add the
      full breadcrumb and statistics only when their groups fit beside search. -->
@@ -78,9 +73,9 @@
         <Mark />
       </a>
       <span class="ml-2 font-[Georgia,serif] text-2xl tracking-tight">
-        {#if route.compositeId}
+        {#if route.id}
           <a
-            href={overviewHref}
+            href={href()}
             class="text-secondary hover:text-primary inline-flex min-h-11 items-center decoration-1 underline-offset-4 hover:underline"
             aria-label={query.trim() ? 'Atlas search results' : 'Atlas overview'}
             title={query.trim() ? 'Back to results' : 'Atlas overview'}
@@ -98,7 +93,7 @@
           <span>{BASE_DISPLAY}</span>
           {#snippet tip()}
             <HoverHeader label="model" code={BASE} />
-            <ConfigGrid entries={modelEntries} />
+            {@render config(model)}
           {/snippet}
         </HoverCard>
         <span class="text-base-content/20" aria-hidden="true">/</span>
@@ -106,11 +101,11 @@
           <span>{NAME_DISPLAY}</span>
           {#snippet tip()}
             <HoverHeader label="autoencoder" code={NAME_DISPLAY} />
-            <ConfigGrid entries={aeEntries} />
+            {@render config(encoder)}
           {/snippet}
         </HoverCard>
       </div>
-      {#if data?.meta}
+      {#if data}
         {@const compositeId = String(data.meta.latent_id)}
         <span class="text-base-content/20 hidden sm:inline" aria-hidden="true">/</span>
         <HoverCard side="bottom" align="start">
@@ -127,14 +122,9 @@
     </div>
   </nav>
 
-  {#if data?.meta}
+  {#if data}
     <div class="hidden xl:block">
-      <CompositeStats
-        composite={data.composite}
-        eigvals={data.meta.eigvals}
-        totalComposites={data.index.composites.length}
-        compact
-      />
+      <CompositeStats {data} compact />
     </div>
   {/if}
 
@@ -158,9 +148,9 @@
         <path d="m21 21-4.3-4.3" />
       </svg>
       <input
-        bind:this={inputEl}
+        bind:this={input}
         value={query}
-        oninput={onInput}
+        oninput={(event) => filter(event.currentTarget.value)}
         onkeydown={onKey}
         type="search"
         class="h-full min-w-0 flex-1 outline-none"

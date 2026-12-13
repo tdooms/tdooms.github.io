@@ -57,20 +57,17 @@ export interface Theme {
   faint: string
 }
 
-export interface AtlasIndex {
-  curated: { labels: Record<number, string> }
+export interface Index {
+  labels: Record<number, string>
   clustered: number[]
-  index: {
-    composites: Composite[]
-    byId: Map<number, Composite>
-  }
+  composites: Composite[]
+  byId: Map<number, Composite>
 }
 
-export interface AtlasComposite {
+export interface Selection {
   composite: Composite
   meta: Meta
   points: PointsData
+  labels: Index['labels']
+  total: number
 }
-
-export type AtlasData = AtlasIndex &
-  (AtlasComposite | { composite?: never; meta?: never; points?: never })

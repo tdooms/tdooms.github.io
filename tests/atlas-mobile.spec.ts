@@ -258,7 +258,7 @@ test('phones keep the exact link without downloading the viewer or its data', as
   page.on('request', (request) => {
     const path = new URL(request.url()).pathname
     if (
-      /\.(feather|json)$|\/(Explorer|Overview|three|echarts|client|disclose-version)\..*\.js$/i.test(
+      /\.(feather|json)$|\/(Explorer|Overview|Scatter|Composite|three|echarts|client|disclose-version)\..*\.js$/i.test(
         path,
       )
     )

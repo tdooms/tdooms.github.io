@@ -6,10 +6,12 @@ const COMPOSITE = '1627'
 
 test('overview renders with a non-collapsed UMAP scatter region', async ({ page }) => {
   await page.goto('/bae/')
-  // The Overview's ECharts container is the lone div inside `<section>` in
-  // routes/+page.svelte. Wait for the layout fetch to land (network idle is a
-  // reliable proxy: index.feather + curated.json + clusters.json).
-  await page.waitForLoadState('networkidle')
+  await expect(
+    page
+      .getByRole('img', { name: /UMAP overview/ })
+      .locator('canvas')
+      .first(),
+  ).toBeVisible()
 
   // The chart container fills its grid cell. If the bleed layout regressed,
   // its parent collapses to 0 and the chart would be invisible.
@@ -23,10 +25,6 @@ test('overview renders with a non-collapsed UMAP scatter region', async ({ page 
 
 test('composite page renders a non-collapsed WebGL canvas', async ({ page }) => {
   await page.goto(`/bae/?composite=${COMPOSITE}`)
-  await page.waitForLoadState('networkidle')
-
-  // Wait for the Manifold canvas to mount — it appears only after the
-  // composite-data fetch completes and CompositeLayout renders.
   const canvas = page.locator('canvas[aria-label*="3D scatter"]')
   await expect(canvas).toBeVisible({ timeout: 15_000 })
 

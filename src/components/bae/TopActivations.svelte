@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { PointsData } from '../types'
+  import type { PointsData } from './lib/types'
   import TokenChip from './TokenChip.svelte'
 
   // Text keeps full contrast; sign uses the same two accents as the scatter.

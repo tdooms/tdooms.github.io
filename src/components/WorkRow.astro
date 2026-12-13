@@ -1,26 +1,19 @@
 ---
-import BlogCover from './BlogCover.astro'
+import Cover from './Cover.astro'
 import Icon from './Icon.svelte'
 import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
 import { formatDate, formatMonthYear } from '@/lib/format'
 
+import type { Work } from '@/lib/journal'
+
 interface Props {
-  item: {
-    id: string
-    date: string
-    title: string
-    full: string
-    href: string
-    external: boolean
-    detail: string
-    subtitle?: string
-    coverage?: string | undefined
-  }
+  item: Work
   stop?: string
 }
 
 const { item, stop } = Astro.props
 const archive = !!stop
+const subtitle = archive || !item.compact ? item.subtitle : undefined
 const Title = archive ? 'h3' : 'span'
 const blog = archive && item.detail === 'Blog'
 function publicationName(url: string) {
@@ -32,7 +25,7 @@ function publicationName(url: string) {
 const detail = blog ? (item.external ? publicationName(item.href) : '') : item.detail
 ---
 
-<li class:list={{ headline: !!item.subtitle }} data-stop={stop}>
+<li class:list={{ headline: !!subtitle }} data-stop={stop}>
   <a
     class:list={['record', { 'publication-card': archive }]}
     title={item.full}
@@ -56,8 +49,8 @@ const detail = blog ? (item.external ? publicationName(item.href) : '') : item.d
         {item.coverage && !blog && <span class="text-primary font-medium">In {item.coverage}</span>}
       </div>
       <Title class="record-title">{item.title}</Title>
-      {item.subtitle && <span class="record-subtitle">{item.subtitle}</span>}
+      {subtitle && <span class="record-subtitle">{subtitle}</span>}
     </div>
-    {item.subtitle && <BlogCover slug={item.id} compact={!blog} />}
+    {subtitle && <Cover slug={item.id} compact={!blog} />}
   </a>
 </li>

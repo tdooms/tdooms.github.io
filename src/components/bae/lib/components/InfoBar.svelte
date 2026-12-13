@@ -8,9 +8,8 @@
   import HoverCard from '$lib/components/HoverCard.svelte'
   import HoverHeader from '$lib/components/HoverHeader.svelte'
   import StatTip from '$lib/components/StatTip.svelte'
-  import { faHouse } from '@fortawesome/free-solid-svg-icons'
+  import Mark from '@/components/Mark.svelte'
   import ThemeToggle from '@/components/ThemeToggle.svelte'
-  import Icon from '@/components/Icon.svelte'
 
   let { data }: { data: AtlasData | null } = $props()
 
@@ -75,8 +74,8 @@
 >
   <nav aria-label="breadcrumb" class="flex shrink-0 items-center gap-3">
     <div class="flex items-center">
-      <a href="/" class="icon-button text-base-content/65" aria-label="Home">
-        <Icon icon={faHouse} class="h-4 w-4" />
+      <a href="/" class="icon-button text-secondary" aria-label="Home">
+        <Mark />
       </a>
       {#if route.compositeId}
         <a
@@ -178,6 +177,6 @@
       />
       <kbd class="hidden lg:inline-flex" aria-hidden="true">⌘/Ctrl K</kbd>
     </label>
-    <ThemeToggle class="text-base-content/65" />
+    <ThemeToggle class="border-base-content/20 text-base-content size-9 rounded-full border" />
   </div>
 </header>

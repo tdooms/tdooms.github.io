@@ -1,9 +1,9 @@
 ---
-import Mark from './Mark.astro'
+import Mark from './Mark.svelte'
 import ThemeToggle from './ThemeToggle.svelte'
 
 interface Props {
-  section?: 'blog' | 'papers' | undefined
+  section?: 'blog' | 'papers' | 'resume' | undefined
 }
 
 const { section } = Astro.props

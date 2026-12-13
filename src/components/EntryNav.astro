@@ -1,7 +1,4 @@
 ---
-import Icon from '@/components/Icon.svelte'
-import { faArrowLeft, faArrowRight, faHouse } from '@fortawesome/free-solid-svg-icons'
-
 interface NavItem {
   href: string
   title: string
@@ -10,49 +7,35 @@ interface NavItem {
 interface Props {
   prev: NavItem | null
   next: NavItem | null
+  blog?: boolean
 }
 
-const { prev, next } = Astro.props
+const { prev, next, blog = false } = Astro.props
+const links = [
+  { item: prev, label: blog ? 'Newer' : 'Previous' },
+  { item: next, label: blog ? 'Older' : 'Next' },
+]
 ---
 
-<nav class="border-base-300/60 mt-12 grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-t pt-8">
-  {prev ? (
-    <a
-      href={prev.href}
-      class="group text-base-content/85 hover:text-primary flex flex-col gap-1 transition-colors"
-    >
-      <span class="text-base-content/65 flex items-center gap-1.5 text-xs font-semibold tracking-wider uppercase">
-        <Icon
-          icon={faArrowLeft}
-          class="text-xs motion-safe:transition-transform motion-safe:group-hover:-translate-x-0.5"
-        />
-        Previous
-      </span>
-      <span class="font-semibold">{prev.title}</span>
-    </a>
-  ) : (
-    <span />
-  )}
-
-  <a href="/" aria-label="Back to home" class="icon-button">
-    <Icon icon={faHouse} class="h-4 w-4" />
-  </a>
-
-  {next ? (
-    <a
-      href={next.href}
-      class="group text-base-content/85 hover:text-primary flex flex-col gap-1 text-right transition-colors"
-    >
-      <span class="text-base-content/65 flex items-center justify-end gap-1.5 text-xs font-semibold tracking-wider uppercase">
-        Next
-        <Icon
-          icon={faArrowRight}
-          class="text-xs motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
-        />
-      </span>
-      <span class="font-semibold">{next.title}</span>
-    </a>
-  ) : (
-    <span />
-  )}
+<nav
+  class="mx-auto mt-12 max-w-reading print:hidden"
+  aria-label={blog ? 'More writing' : 'More papers'}
+>
+  <slot />
+  <div class="mt-6 grid grid-cols-2 gap-5 sm:gap-12">
+    {links.map(
+      ({ item, label }, i) =>
+        item && (
+          <a
+            href={item.href}
+            class:list={['hover:text-primary', i === 1 && 'col-start-2 text-right']}
+          >
+            <span class="text-secondary block font-mono text-xs mb-1">{label}</span>
+            <span class="font-serif font-medium text-lg sm:text-xl leading-tight text-balance block break-words">
+              {item.title}
+            </span>
+          </a>
+        ),
+    )}
+  </div>
 </nav>

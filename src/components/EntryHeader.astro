@@ -1,0 +1,58 @@
+---
+import Cover from './Cover.astro'
+import { formatFullDate } from '@/lib/format'
+interface Props {
+  slug: string
+  title: string
+  date: string
+  venue?: string
+}
+const { slug, title, date, venue } = Astro.props
+---
+
+<header class:list={['intro', { paper: venue }]}>
+  <div>
+    <div class="meta">
+      {venue && <span class="text-primary">{venue}</span>}
+      <time class:list={{ 'text-primary': !venue }} datetime={date}>
+        {formatFullDate(date)}
+      </time>
+    </div>
+    <h1>{title}</h1>
+    <slot />
+  </div>
+  <Cover {slug} eager />
+</header>
+<style>
+  .intro {
+    max-width: var(--container-reading);
+    margin: clamp(1.25rem, 4vw, 2.25rem) auto clamp(1.75rem, 5vw, 2.75rem);
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) 45%;
+    gap: 2rem;
+  }
+  .meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    font: 0.77rem/1.4 var(--font-mono);
+    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+  }
+  h1 {
+    font: 500 clamp(2rem, 5.6vw, 2.8rem)/1.1 var(--font-serif);
+    text-wrap: balance;
+    letter-spacing: -0.05em;
+    margin-top: 0.8rem;
+  }
+  .paper h1 {
+    margin-bottom: 0.8rem;
+  }
+  @media (max-width: 42rem) {
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+  }
+</style>

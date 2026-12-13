@@ -8,14 +8,18 @@ interface Props {
 const { authors } = Astro.props
 ---
 
-<p class="relative text-base-content/75">
+<p class="relative text-base-content/75 text-[.96rem] leading-relaxed text-balance">
   {authors.map((author, i) => {
     const mark = author.match(/[*†]$/)?.[0]
     const name = mark ? author.slice(0, -1) : author
     return (
       <>
-        {i > 0 && <span class="text-base-content/65">, </span>}
-        <span class:list={[name === 'Thomas Dooms' && 'text-base-content font-semibold']}>
+        <span
+          class:list={[
+            'inline-block',
+            name === 'Thomas Dooms' && 'text-base-content font-semibold',
+          ]}
+        >
           {name}
           {mark && (
             <Tooltip id={`contribution-${i}`} below>
@@ -25,7 +29,8 @@ const { authors } = Astro.props
               {mark === '*' ? 'Equal contribution' : 'Shared senior authorship'}
             </Tooltip>
           )}
-        </span>
+          {i < authors.length - 1 && ','}
+        </span>{' '}
       </>
     )
   })}

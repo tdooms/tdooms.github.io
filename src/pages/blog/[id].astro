@@ -1,14 +1,14 @@
 ---
-import { getCollection, render } from 'astro:content'
+import { loadJournal } from '@/lib/journal'
+import { render } from 'astro:content'
 import Layout from '../../layouts/Layout.astro'
-import BlogCover from '../../components/BlogCover.astro'
+import EntryHeader from '../../components/EntryHeader.astro'
+import EntryNav from '../../components/EntryNav.astro'
 import Shore from '../../components/Shore.astro'
-import { formatFullDate } from '../../lib/format'
 
 export async function getStaticPaths() {
-  const blogs = (await getCollection('blogs'))
-    .filter((blog) => !blog.data.external)
-    .sort((a, b) => b.data.date.localeCompare(a.data.date))
+  const journal = await loadJournal()
+  const blogs = journal.blogs.filter((blog) => !blog.data.external)
   const links = blogs.map(({ id, data }) => ({ href: `/blog/${id}`, title: data.title }))
   return blogs.map((blog, i) => ({
     params: { id: blog.id },
@@ -18,30 +18,17 @@ export async function getStaticPaths() {
 
 const { blog, newer, older } = Astro.props
 const { Content } = await render(blog)
-
-const formattedDate = formatFullDate(blog.data.date)
 ---
 
 <Layout section="blog" title={blog.data.title} description={blog.data.description}>
-  <article>
-    <header class="mb-7 grid items-center gap-5 pt-5 sm:mb-11 sm:grid-cols-[1fr_44%] sm:gap-8 sm:pt-9">
-      <div>
-        <time class="text-primary font-mono text-[.8125rem]" datetime={blog.data.date}>
-          {formattedDate}
-        </time>
-        <h1 class="mt-3 font-serif text-[clamp(2rem,5.5vw,2.8rem)] leading-[1.12] font-medium tracking-[-0.045em] text-balance">
-          {blog.data.title}
-        </h1>
-      </div>
-      <BlogCover slug={blog.id} eager />
-    </header>
-
+  <article class="mx-auto max-w-reading">
+    <EntryHeader slug={blog.id} title={blog.data.title} date={blog.data.date} />
     <div class="prose sm:prose-lg max-w-none">
       <Content />
     </div>
   </article>
 
-  <nav class="mt-12 print:hidden" aria-label="More writing">
+  <EntryNav blog prev={newer} next={older}>
     <a
       class="return mx-auto block w-44"
       href="/#blog"
@@ -50,31 +37,10 @@ const formattedDate = formatFullDate(blog.data.date)
     >
       <Shore />
     </a>
-    <div class="mt-6 grid grid-cols-2 gap-5 sm:gap-12">
-      {Object.entries({ Newer: newer, Older: older }).map(
-        ([label, post]) =>
-          post && (
-            <a
-              href={post.href}
-              class:list={['hover:text-primary', label === 'Older' && 'col-start-2 text-right']}
-            >
-              <span class="text-secondary block font-mono text-xs mb-1">{label}</span>
-              <span class="font-serif font-medium text-lg sm:text-xl leading-tight text-balance block">
-                {post.title}
-              </span>
-            </a>
-          ),
-      )}
-    </div>
-  </nav>
+  </EntryNav>
 </Layout>
 
 <style>
-  article,
-  nav {
-    max-width: 47rem;
-    margin-inline: auto;
-  }
   .return :global(.shore) {
     position: static;
     width: 100%;

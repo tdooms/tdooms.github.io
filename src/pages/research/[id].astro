@@ -1,6 +1,9 @@
 ---
-import { getCollection, getEntry, render } from 'astro:content'
-import { formatFullDate, venue } from '../../lib/format'
+import { getEntry, render } from 'astro:content'
+import { venue } from '../../lib/format'
+import { loadJournal } from '@/lib/journal'
+import EntryHeader from '@/components/EntryHeader.astro'
+import IslandLink from '@/components/IslandLink.astro'
 import Layout from '../../layouts/Layout.astro'
 import Authors from '../../components/Authors.astro'
 import Resources from '../../components/Resources.astro'
@@ -8,10 +11,7 @@ import Cite from '../../components/Cite.astro'
 import EntryNav from '../../components/EntryNav.astro'
 
 export async function getStaticPaths() {
-  const blogs = await getCollection('blogs')
-  const papers = (await getCollection('papers')).sort((a, b) =>
-    b.data.date.localeCompare(a.data.date),
-  )
+  const { papers, blogs, islandFor } = await loadJournal()
   const links = papers.map(({ id, data }) => ({
     href: `/research/${id}`,
     title: data.shortTitle ?? data.title,
@@ -20,6 +20,7 @@ export async function getStaticPaths() {
     params: { id: paper.id },
     props: {
       paper,
+      island: islandFor(paper.id),
       blog: blogs.find((blog) => blog.id === paper.id)?.data.external,
       prev: links[i - 1] ?? null,
       next: links[i + 1] ?? null,
@@ -27,45 +28,65 @@ export async function getStaticPaths() {
   }))
 }
 
-const { paper, blog, prev, next } = Astro.props
+const { paper, island, blog, prev, next } = Astro.props
 const body = await getEntry('papersContent', paper.id)
 if (!body) {
   throw new Error(
     `Missing MDX body for paper "${paper.id}". Expected src/content/papers/${paper.id}/content.mdx`,
   )
 }
-const { Content } = await render(body)
+const { Content, headings } = await render(body)
+const sections = headings.filter((h) => h.depth === 2)
+const { data } = paper
+const title = data.shortTitle ?? data.title
 ---
 
-<Layout
-  section="papers"
-  title={paper.data.shortTitle ?? paper.data.title}
-  description={paper.data.description}
->
-  <header class="mx-auto max-w-[47rem] border-b border-base-300 pt-5 pb-8 mb-9">
-    <div class="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-xs text-base-content/75">
-      <span class="text-primary">
-        {paper.data.workshop
-          ? `Workshop on ${paper.data.workshop} at ${paper.data.conference}`
-          : venue(paper.data)}
-      </span>
-      <time datetime={paper.data.date}>{formatFullDate(paper.data.date)}</time>
-    </div>
-    <h1 class="font-serif text-4xl font-medium leading-[1.1] tracking-[-.045em] text-balance mb-4 sm:text-5xl">
-      {paper.data.shortTitle ?? paper.data.title}
-    </h1>
-    <Authors authors={paper.data.authors} />
-    <div class="mt-5">
-      <Resources {...paper.data} {blog} />
-    </div>
-  </header>
+<Layout section="papers" {title} description={data.description}>
+  <article>
+    <EntryHeader
+      {title}
+      slug={paper.id}
+      date={data.date}
+      venue={data.workshop ? `Workshop on ${data.workshop} at ${data.conference}` : venue(data)}
+    >
+      <Authors authors={data.authors} />
+      <Resources {...data} {blog} />
+    </EntryHeader>
 
-  <div class="paper-copy prose sm:prose-lg max-w-none">
-    <Content />
-  </div>
-
-  <div class="mx-auto max-w-[47rem] mt-12">
-    {paper.data.bibtex && <Cite bib={paper.data.bibtex} preprint={!!paper.data.preprint} />}
-    <EntryNav prev={prev} next={next} />
-  </div>
+    <div
+      class:list={['paper-copy prose sm:prose-lg max-w-none', { numbered: sections.length > 1 }]}
+    >
+      <Content />
+    </div>
+    {data.bibtex && <Cite bib={data.bibtex} preprint={!!data.preprint} />}
+  </article>
+  <EntryNav {prev} {next}>
+    <IslandLink {...island} />
+  </EntryNav>
 </Layout>
+
+<style>
+  .paper-copy.numbered {
+    counter-reset: section;
+  }
+  .numbered > :global(h2) {
+    position: relative;
+    counter-increment: section;
+  }
+  .numbered > :global(h2)::before {
+    content: counter(section, decimal-leading-zero);
+    font: 400 0.8rem/1 var(--font-mono);
+    color: var(--color-primary);
+    margin-right: 0.8rem;
+    letter-spacing: 0;
+    vertical-align: 0.35em;
+  }
+  @media (min-width: 56rem) {
+    .numbered > :global(h2)::before {
+      position: absolute;
+      right: 100%;
+      top: 0.9rem;
+      margin-right: 1.2rem;
+    }
+  }
+</style>

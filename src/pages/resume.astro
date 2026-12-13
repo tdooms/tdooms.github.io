@@ -1,109 +1,103 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Media from '../components/Media.astro'
-import Icon from '@/components/Icon.svelte'
-import { faAward } from '@fortawesome/free-solid-svg-icons'
 import { getCollection } from 'astro:content'
 
-const educationEntries = (await getCollection('education')).sort(
-  (a, b) => new Date(b.data.start).getTime() - new Date(a.data.start).getTime(),
-)
-const workEntries = (await getCollection('work')).sort(
-  (a, b) => new Date(b.data.start).getTime() - new Date(a.data.start).getTime(),
-)
-const languageEntries = (await getCollection('languages')).sort(
-  (a, b) => a.data.order - b.data.order,
-)
-const awardEntries = (await getCollection('awards')).sort((a, b) => a.data.order - b.data.order)
+const [education, work, languages, awards] = await Promise.all([
+  getCollection('education'),
+  getCollection('work'),
+  getCollection('languages'),
+  getCollection('awards'),
+])
+const histories = [
+  { title: 'Education', entries: education },
+  { title: 'Work experience', entries: work },
+]
+for (const history of histories)
+  history.entries.sort((a, b) => b.data.start.localeCompare(a.data.start))
+languages.sort((a, b) => a.data.order - b.data.order)
+awards.sort((a, b) => a.data.order - b.data.order)
 ---
 
 <Layout
+  section="resume"
   title="Resume"
   description="Education, work experience, languages, and awards for Thomas Dooms."
 >
-  <header class="mb-10 border-b border-base-300 pt-4 pb-7">
-    <h1 class="font-serif text-5xl leading-tight tracking-[-0.045em] font-medium">Resume</h1>
-    <p class="mt-2 text-base-content/75">
-      Thomas Dooms ·{' '}
-      <a class="inline-link" href="mailto:doomsthomas@gmail.com">
-        doomsthomas@gmail.com
-      </a>
-    </p>
-  </header>
-  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
-    <!-- Education Column -->
-    <div class="flex flex-col gap-3 lg:col-span-5">
-      <h2 class="font-serif text-3xl font-medium tracking-tight">Education</h2>
-      {educationEntries.map((study) => (
-        <Media {...study.data} />
+  <article class="mx-auto max-w-reading">
+    <header class="mt-8 mb-10">
+      <h1 class="font-serif text-5xl leading-tight tracking-[-0.045em] font-medium">Resume</h1>
+      <p class="mt-1 text-base-content/75">
+        Thomas Dooms <span class="hidden sm:inline">·</span>{' '}
+        <a class="inline-link block sm:inline" href="mailto:doomsthomas@gmail.com">
+          doomsthomas@gmail.com
+        </a>
+      </p>
+    </header>
+    <div class="columns-grid">
+      {histories.map(({ title, entries }) => (
+        <section>
+          <h2>{title}</h2>
+          <div class="grid gap-7">
+            {entries.map((entry) => (
+              <Media {...entry.data} />
+            ))}
+          </div>
+        </section>
       ))}
-    </div>
-
-    <!-- Work Experience Column -->
-    <div class="flex flex-col gap-3 lg:col-span-7">
-      <h2 class="font-serif text-3xl font-medium tracking-tight">Work experience</h2>
-      {workEntries.map((job) => (
-        <Media {...job.data} />
-      ))}
-    </div>
-  </div>
-
-  <div class="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
-    <!-- Languages Column -->
-    <div class="flex flex-col lg:col-span-5">
-      <h2 class="mb-6 font-serif text-3xl font-medium tracking-tight">Languages</h2>
-
-      <div class="flex-1">
-        {languageEntries.map((language) => (
-          <div>
-            <div class="flex items-center justify-between py-0">
-              <strong class="font-medium" id={`language-${language.id}`}>
-                {language.data.name}
-              </strong>
-              <span class="text-base-content/75">{language.data.level}</span>
+      <section>
+        <h2>Languages</h2>
+        {languages.map(({ id, data }) => (
+          <div class="mb-4">
+            <div class="flex items-baseline justify-between">
+              <span id={'language-' + id}>{data.name}</span>
+              <span class="text-base-content/70 text-sm">{data.level}</span>
             </div>
             <progress
-              class="mb-4 h-1 w-full overflow-hidden rounded-full bg-base-300 appearance-none"
+              class="mt-2 block h-1 w-full overflow-hidden rounded-full bg-base-300 appearance-none"
               max="100"
-              value={language.data.percent}
-              aria-labelledby={`language-${language.id}`}
-              aria-valuetext={language.data.level}
+              value={data.percent}
+              aria-labelledby={'language-' + id}
+              aria-valuetext={data.level}
             >
-              {language.data.percent}%
+              {data.percent}%
             </progress>
           </div>
         ))}
-      </div>
-    </div>
-
-    <!-- Awards Column -->
-    <div class="flex flex-col lg:col-span-7">
-      <h2 class="mb-6 font-serif text-3xl font-medium tracking-tight">Awards</h2>
-
-      <div class="flex-1">
-        {awardEntries.map((award) => (
-          <div class="mb-5 flex items-baseline gap-3">
-            <span class="text-primary text-base">
-              <Icon icon={faAward} />
-            </span>
-            <span>
-              {award.data.title}
-              <small class="text-base-content/75 ml-2 italic">
-                (
-                {award.data.end
-                  ? `${new Date(award.data.start).getFullYear()} - ${new Date(award.data.end).getFullYear()}`
-                  : new Date(award.data.start).getFullYear()}
-                )
-              </small>
-            </span>
+      </section>
+      <section>
+        <h2>Awards</h2>
+        {awards.map(({ data }) => (
+          <div class="mb-5 break-inside-avoid">
+            <div class="font-mono text-xs text-secondary">
+              {[data.start, data.end]
+                .filter(Boolean)
+                .map((d) => d?.slice(0, 4))
+                .join(' — ')}
+            </div>
+            <p class="mt-1">{data.title}</p>
           </div>
         ))}
-      </div>
+      </section>
     </div>
-  </div>
+  </article>
 </Layout>
-
 <style>
+  .columns-grid {
+    display: grid;
+    gap: 2.75rem;
+  }
+  @media (min-width: 46rem), print {
+    .columns-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  h2 {
+    color: var(--color-base-content);
+    font: 500 1.65rem/1.2 var(--font-serif);
+    letter-spacing: -0.04em;
+    margin-bottom: 1.4rem;
+  }
   progress::-webkit-progress-bar {
     background: var(--color-base-300);
   }
@@ -114,21 +108,14 @@ const awardEntries = (await getCollection('awards')).sort((a, b) => a.data.order
     background: var(--color-secondary);
   }
   @media print {
-    :global(nav) {
-      display: none;
+    .columns-grid {
+      gap: 1.8rem;
+    }
+    article {
+      max-width: none;
     }
     header {
-      margin-bottom: 1rem;
-      padding: 0 0 1rem;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 2rem;
-      margin-top: 1.5rem;
-    }
-    .grid > div {
-      grid-column: auto;
+      margin: 0 0 1.8rem;
     }
     :global(html[data-theme]) {
       color-scheme: light;

@@ -3,6 +3,7 @@
 
 /* Atlas also reads these tokens directly when painting its canvases. */
 @theme static {
+  --container-reading: 47rem;
   --font-serif: var(--font-spectral), Georgia, serif;
   --font-sans: var(--font-fira-sans), system-ui, sans-serif;
   --font-mono: var(--font-fira-code), monospace;
@@ -180,7 +181,7 @@ html[data-theme='dark'] {
 
 /* Text and citations share a reading measure. The interactive demo can expand. */
 .paper-copy > :not(.not-prose) {
-  max-width: 47rem;
+  max-width: var(--container-reading);
   margin-inline: auto;
 }
 
@@ -208,19 +209,9 @@ html[data-theme='dark'] {
   color: var(--color-primary);
 }
 
-.contact-link:focus-visible span {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 @media (hover: hover) and (pointer: fine) {
-  .publication-card:hover h3,
-  .site-home:hover {
+  .publication-card:hover h3 {
     color: var(--color-primary);
-  }
-  .contact-link:hover span {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
   }
 }
 
@@ -237,14 +228,6 @@ html[data-theme='dark'] {
 @media (prefers-reduced-motion: no-preference) {
   .publication-card h3 {
     transition: color 180ms ease-out;
-  }
-  .site-home svg {
-    transition: rotate 180ms ease-out;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .site-home:hover svg {
-      rotate: -6deg;
-    }
   }
 }
 

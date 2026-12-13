@@ -30,6 +30,47 @@ test.describe('research pages', () => {
     await expect(page.locator('.prose')).toBeVisible()
   })
 
+  test('paper art follows the theme and returns to its island', async ({ page }) => {
+    await page.goto('/research/bae')
+    const cover = page.locator('article header img')
+    const island = page.getByRole('link', { name: 'Manifold Arch' })
+    const art = island.locator('img')
+    for (const theme of ['light', 'dark']) {
+      if (theme === 'dark') await page.locator('label[aria-label="Toggle dark mode"]').click()
+      for (const image of [cover, art]) {
+        await image.scrollIntoViewIfNeeded()
+        await expect(image).toHaveAttribute('src', (await image.getAttribute('data-' + theme))!)
+        // Firefox can defer the request for a lazy image until the next frame.
+        await expect
+          .poll(() =>
+            image.evaluate(
+              (el: HTMLImageElement) =>
+                el.complete && el.naturalWidth > 0 && el.currentSrc === el.src,
+            ),
+          )
+          .toBe(true)
+        await image.evaluate((el: HTMLImageElement) => el.decode())
+      }
+    }
+    await island.click()
+    await expect(page.locator('#geometry h2')).toBeInViewport()
+    await expect(page.locator('.island[aria-current]')).toHaveText('Manifold Arch')
+  })
+
+  test('long citations can be expanded on a small screen without copying', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 740 })
+    await page.goto('/research/evee')
+    const citation = page.locator('.citation')
+    const details = citation.locator('summary')
+    await expect(citation.getByRole('button', { name: 'Copy citation' })).toBeVisible()
+    await expect(citation.locator('pre')).toBeHidden()
+    await details.press('Enter')
+    await expect(citation.locator('pre')).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+    await details.click()
+    await expect(citation.locator('pre')).toBeHidden()
+  })
+
   test('resources render with correct links', async ({ page }) => {
     await page.goto('/research/bilinear')
 

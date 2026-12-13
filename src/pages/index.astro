@@ -1,20 +1,28 @@
 ---
-import Layout from '../layouts/Layout.astro'
-import { Image } from 'astro:assets'
-import Icon from '@/components/Icon.svelte'
-import { faEnvelope, faFileLines } from '@fortawesome/free-solid-svg-icons'
-import { faGithub, faLinkedin, faXTwitter } from '@fortawesome/free-brands-svg-icons'
-import profileImg from '../assets/profile/main.jpg'
-import skiImg from '../assets/profile/ski.jpg'
-import oldImg from '../assets/profile/old.jpg'
-import youngImg from '../assets/profile/young.jpg'
-import goodfireSvg from '../assets/goodfire.svg?raw'
-import Tooltip from '../components/Tooltip.astro'
+import { getCollection } from 'astro:content'
+import Profile from '@/components/Profile.astro'
+import BlogCover from '@/components/BlogCover.astro'
 import Shore from '../components/Shore.astro'
 import News from '../components/News.astro'
 import PaperCompact from '../components/PaperCompact.astro'
 import Blog from '../components/Blog.astro'
-import { getCollection } from 'astro:content'
+import { Image } from 'astro:assets'
+import {
+  faArrowDown,
+  faArrowUp,
+  faArrowRight,
+  faExpand,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import Layout from '@/layouts/Layout.astro'
+import Mark from '@/components/Mark.astro'
+import ThemeToggle from '@/components/ThemeToggle.svelte'
+import Icon from '@/components/Icon.svelte'
+import Coast from '@/components/Coast.astro'
+import young from '@/assets/profile/young.jpg'
+import older from '@/assets/profile/old.jpg'
+import { formatMonthYear } from '@/lib/format'
+import '../assets/journey.css'
 
 const [papers, blogs, news] = await Promise.all([
   getCollection('papers'),
@@ -25,181 +33,459 @@ for (const entries of [papers, blogs, news]) {
   entries.sort((a, b) => b.data.date.localeCompare(a.data.date))
 }
 
-// `external` gates target="_blank" (site convention: explicit flag, never a
-// protocol heuristic). Email and Resume stay in-tab.
-const contactLinks = [
-  {
-    icon: faEnvelope,
-    label: 'Email',
-    href: 'mailto:doomsthomas@gmail.com',
+function find<T extends { id: string }>(entries: T[], id: string) {
+  const entry = entries.find((entry) => entry.id === id)
+  if (!entry) throw new Error(`Missing timeline entry: ${id}`)
+  return entry
+}
+
+function paper(id: string, title: string, milestone?: string) {
+  const { data } = find(papers, id)
+  return {
+    title,
+    full: data.title,
+    date: milestone ? find(news, milestone).data.date : data.date,
+    detail: [data.conference, ...(data.labels ?? [])].join(' · '),
+    href: `/research/${id}`,
     external: false,
+  }
+}
+function post(id: string, title: string) {
+  const { data } = find(blogs, id)
+  return {
+    title,
+    full: data.title,
+    date: data.date,
+    detail: 'Blog',
+    cover: id,
+    href: data.external ?? `/blog/${id}`,
+    external: !!data.external,
+  }
+}
+function project(id: string, title: string, date: string) {
+  return {
+    title,
+    full: title,
+    date,
+    href: `https://github.com/tdooms/${id}`,
+    external: true,
+    detail: 'Code',
+  }
+}
+
+// Dates for the early projects are the creation months of their public repositories.
+// Labels and harbours share the coastline’s 1280 × 1600 coordinate system.
+const topics = [
+  {
+    id: 'gaming',
+    label: 'Gaming',
+    island: 'Spawn Point',
+    era: 'Growing up',
+    text: 'I grew up playing video games. Somewhere along the way I got curious about how those worlds ended up on my screen.',
+    work: [],
+    x: 350,
+    y: 402,
+    course: 'M594 386 C717 386 679 476 735 502',
   },
   {
-    icon: faXTwitter,
-    label: 'X',
-    href: 'https://x.com/thomasdooms',
-    external: true,
+    id: 'cpp',
+    label: 'Tinkering',
+    island: 'Foundry Bay',
+    era: '2019–2020',
+    text: 'At uni I wrote a ray tracer in C++ and got into template metaprogramming. For a while I knew the entire standard library by heart.',
+    work: [
+      project('ini-parser', 'C++ INI parser', '2019-06'),
+      project('o4-compiler', 'C compiler', '2020-02'),
+    ],
+    x: 1004,
+    y: 531,
+    course: 'M735 502 C863 561 774 626 661 659 S529 745 471 766',
   },
-  { icon: faGithub, label: 'GitHub', href: 'https://github.com/tdooms', external: true },
   {
-    icon: faLinkedin,
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/in/thomas-dooms-5518a4169/',
-    external: true,
+    id: 'learning',
+    updates: ['website'],
+    label: 'Learning',
+    island: 'Gradient Pass',
+    era: '2023–2024',
+    text: 'I could trace the colour of a pixel back to a light source. I started my PhD wanting to understand neural networks just as well.',
+    work: [
+      paper('trifecta', 'The Trifecta'),
+      post('questions', 'Deep learning questions'),
+      post('medicine', 'AI and the human body'),
+      post('tokenized', 'Token-based SAEs'),
+    ],
+    x: 276,
+    y: 783,
+    course: 'M471 766 C349 811 421 877 550 907 S655 963 728 984',
   },
-  { icon: faFileLines, label: 'Résumé', href: '/resume', external: false },
+  {
+    id: 'weights',
+    updates: ['iclr25'],
+    label: 'Weights',
+    island: 'Bilinear Peaks',
+    era: '2024–2025',
+    text: 'At MATS we studied a network trained to recognise handwritten digits. We could see individual pen strokes in its weights.',
+    // Use the arXiv posting for Tokenized SAEs (arxiv.org/abs/2502.17332).
+    work: [
+      paper('bilinear', 'Bilinear layers'),
+      { ...paper('tokenized', 'Tokenized autoencoders'), date: '2025-02-24', detail: 'arXiv' },
+    ],
+    x: 929,
+    y: 999,
+    course: 'M728 984 C858 1022 659 1069 621 1119 S567 1174 521 1201',
+  },
+  {
+    id: 'geometry',
+    updates: ['neurips25', 'manifolds', 'mars', 'bae-explorer'],
+    label: 'Geometry',
+    island: 'Manifold Arch',
+    era: '2025–2026',
+    text: 'Ward Gauderis and I built the C compiler together. Five years later, we were studying the geometry of language models.',
+    work: [
+      paper('xnets', 'Interpretable models'),
+      post('tensors', 'Tensor networks'),
+      paper('bae', 'Bilinear autoencoders', 'neurips25'),
+      paper('simplestories', 'SimpleStories'),
+      paper('compositional', 'Compositionality'),
+      paper('similarity', 'Tensor similarity'),
+      post('bazinga', 'Bazinga emdash'),
+    ],
+
+    x: 300,
+    y: 1215,
+    course: 'M521 1201 C426 1256 551 1319 682 1352',
+  },
+  {
+    id: 'life-sciences',
+    updates: ['fellowship', 'evee'],
+    label: 'Life sciences',
+    island: 'Helix Grove',
+    era: '2026',
+    text: 'At Goodfire I studied how changes in DNA affect gene function and worked on peptide design.',
+    work: [
+      post('covariance', 'Sequence pooling'),
+      paper('evee', 'ClinVar predictions'),
+      post('primer', 'Primer with Basecamp'),
+    ],
+    x: 985,
+    y: 1372,
+    course: 'M682 1352 C822 1387 812 1507 654 1532',
+  },
+  {
+    id: 'safety',
+    label: 'Safety',
+    island: 'Cape Sentinel',
+    era: '2026',
+    text: 'Can we spot unsafe behaviour by looking inside a model, even when its answers seem harmless?',
+    work: [post('biosecurity', 'Biosecurity monitors'), post('kimi', 'Kimi K3.1 monitors')],
+    x: 385,
+    y: 1551,
+  },
 ]
+
+// The same publications appear by subject on the route and newest first
+// in the indexes. Keep one assignment for both views.
+function stopFor(href: string) {
+  return topics.find((topic) => topic.work.some((item) => item.href === href))?.id
+}
+function newsStop(id: string) {
+  return topics.find((topic) => topic.updates?.includes(id))?.id
+}
 ---
 
-<Layout>
-  <section class="mt-8 grid items-start gap-7 md:mt-12 md:grid-cols-[15rem_1fr] md:gap-12 lg:grid-cols-[18rem_1fr] lg:gap-20">
-    <div class="grid grid-cols-[auto_1fr] items-center gap-x-4 md:block">
-      <Image
-        src={profileImg}
-        alt="Thomas Dooms"
-        class="profile-photo size-20 rounded-xl object-cover sm:size-24 md:mb-5 md:size-30"
-        width={240}
-        height={240}
-        loading="eager"
-      />
-      <div>
-        <h1 class="whitespace-nowrap font-serif text-[clamp(1.75rem,7vw,2.25rem)] leading-tight font-medium tracking-[-0.055em] lg:text-[2.8rem]">
-          Thomas Dooms
-        </h1>
-        <p class="text-base-content/80 mt-1 text-[.8125rem] sm:text-sm leading-relaxed">
-          Member of Technical Staff at{' '}
-          <a
-            href="https://www.goodfire.ai/"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-base-content hover:text-primary inline-flex items-baseline gap-1 whitespace-nowrap font-medium"
-          >
-            Goodfire
-            <span
-              class="text-primary inline-block h-3.5 w-[0.72rem] translate-y-px [&>svg]:h-full [&>svg]:w-full"
-              set:html={goodfireSvg}
-            />
+<Layout fullWidth>
+  <div class="voyage">
+    <header>
+      <div class="masthead">
+        <nav aria-label="Site" class="collections">
+          <a href="#top" class="signature" aria-label="Thomas Dooms">
+            <Mark />
           </a>
-        </p>
-        <p class="text-base-content/75 text-[.8125rem] sm:text-sm leading-relaxed">
-          PhD in interpretable AI
-        </p>
+          <a href="#top">Timeline</a>
+          <a href="#blog">Blog</a>
+          <a href="#papers">Papers</a>
+          <a href="#news">News</a>
+        </nav>
+        <div class="map-tools">
+          <nav aria-label="Navigate research topics" hidden>
+            <a role="link" class="previous step" aria-label="Previous topic" aria-disabled="true">
+              <Icon icon={faArrowUp} />
+            </a>
+            <button
+              class="expand"
+              aria-label="Full map"
+              type="button"
+              aria-haspopup="dialog"
+              hidden
+            >
+              <Icon icon={faExpand} />
+              <span>Full map</span>
+            </button>
+            <a class="next step" href={`#${topics[1]!.id}`} aria-label="Next topic">
+              <Icon icon={faArrowDown} />
+            </a>
+          </nav>
+          <ThemeToggle class="size-10 rounded-full border border-base-content/20 text-base-content" />
+        </div>
       </div>
-      <div class="text-base-content/80 col-span-2 mt-3 flex items-center gap-2">
-        {contactLinks.map(({ icon, label, href, external }) => (
-          <a
-            href={href}
-            aria-label={label}
-            title={label}
-            class="contact-link hover:text-primary inline-flex h-10 w-8 items-center justify-center text-base"
-            target={external ? '_blank' : undefined}
-            rel={external ? 'noopener noreferrer' : undefined}
-          >
-            <Icon {icon} />
-          </a>
-        ))}
+    </header>
+
+    <aside class="sidecar" aria-label="Research map">
+      <div
+        class="sea"
+        role="group"
+        aria-label="An archipelago of research topics, starting at Antwerp’s Cathedral of Our Lady"
+      >
+        <div class="terrain">
+          <Coast {topics} />
+          <svg class="atlas-art" viewBox="0 0 1280 1600" fill="none" aria-hidden="true">
+            <!-- The line runs from the station beside the observatory to the western ridge.
+                 Use the painted peaks as anchors, with the cabin suspended on the cable. -->
+            <g class="cable">
+              <defs>
+                <linearGradient id="glass" x2="0" y2="1">
+                  <stop stop-color="var(--glass-high)" />
+                  <stop offset="1" stop-color="var(--glass-low)" />
+                </linearGradient>
+                <linearGradient id="enamel" x2="0.12" y2="1">
+                  <stop stop-color="var(--sunlit)" />
+                  <stop offset="1" stop-color="var(--shadow)" />
+                </linearGradient>
+                <linearGradient id="lacquer" x1="0" y1="0" x2=".8" y2=".85">
+                  <stop stop-color="var(--roof)" />
+                  <stop offset=".62" stop-color="var(--shell)" />
+                  <stop offset="1" stop-color="var(--shadow-side)" />
+                </linearGradient>
+                <g id="lift-station">
+                  <path d="M-14 4L5 1 19 6 4 7Z" fill="var(--steel)" opacity=".42" />
+                  <path d="M-11 4V-4L-6-9H11L13 4Z" fill="var(--roof)" />
+                  <path d="M-1-4L12-6V3L-1 5Z" fill="var(--shadow-side)" />
+                  <path d="M-14-3L-6-11 9-12 15-6 -1-3 -6-8Z" fill="url(#lacquer)" />
+                  <path d="M-10 4V-2H-4V4Z" fill="var(--steel)" />
+                  <path d="M2-2L9-3V0L2 1Z" fill="var(--lamp)" />
+                </g>
+              </defs>
+              <path
+                class="wire"
+                d="M1032 819Q896 789 774 677"
+                stroke="var(--steel)"
+                opacity=".85"
+                stroke-width="1.45"
+              />
+              <use href="#lift-station" transform="translate(1032 821)" />
+              <use href="#lift-station" transform="translate(774 679) scale(-.8 .8)" />
+              <g class="gondola" transform="translate(890 765)">
+                <!-- Fit the suspended car inside the smaller ridge station. -->
+                <g transform="scale(.58)">
+                  <g stroke="var(--steel)" stroke-linecap="round">
+                    <path class="grip" d="M-5-1H5" stroke-width="2.6" />
+                    <path d="M0 0Q-6 9 1 11" stroke-width="2.4" />
+                  </g>
+                  <path
+                    d="M-18 23Q-18 10 -9 10L8 9Q18 9 18 24Q18 37 10 38L-8 39Q-18 39 -18 23Z"
+                    fill="url(#lacquer)"
+                  />
+                  <path
+                    d="M-17 18Q-16 11 -9 11L8 10Q13 10 15 14L-3 15Q-13 14 -17 18Z"
+                    fill="var(--porcelain)"
+                  />
+                  <path
+                    d="M-16 26Q-16 17 -12 16L-5 16 -5 28H-15Q-16 28 -16 26ZM-3 16L11 15Q15 15 16 24Q16 26 14 26L-3 28Z"
+                    fill="url(#glass)"
+                  />
+                  <path d="M-16 21Q-16 16 -12 16H-5V28H-15Z" fill="var(--steel)" opacity=".21" />
+                  <path d="M-3 17L10 16Q5 18 3 22L-3 25Z" fill="var(--porcelain)" opacity=".26" />
+                  <path
+                    d="M-16 30Q-6 32 16 28"
+                    stroke="var(--porcelain)"
+                    stroke-width="1.65"
+                    opacity=".9"
+                  />
+                  <path
+                    d="M-12 37Q-7 39 13 36Q11 39 7 39L-6 40Q-11 40 -12 37Z"
+                    fill="var(--steel)"
+                    opacity=".75"
+                  />
+                </g>
+              </g>
+            </g>
+            <!-- A bike left at the field station, like the long rides in my bio. -->
+            <g
+              transform="translate(1092 1264) scale(1.1)"
+              stroke="var(--bicycle)"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <circle cx="-14" r="9" />
+              <circle cx="14" r="9" />
+              <path d="M-14 0 -6-13 1 0H-14L-6-13H9L1 0M14 0 7-18H14" stroke="var(--trim)" />
+              <path d="M-10-16H-3M-7-16 -6-13M7-18H14L16-15" />
+            </g>
+            <!-- The tiny highlight in the mill hub follows the afternoon light. -->
+            <g class="glint" transform="translate(1052 413)">
+              <path d="M-19 0L-3 -2L0 -16L2 -2L18 0L2 2L0 16L-3 2Z" fill="#fffbd7" />
+              <path d="M0 0L-196 88L-52 31Z" fill="var(--lamp)" opacity=".42" />
+            </g>
+            <g class="shipping">{topics.map(({ course }) => course && <path d={course} />)}</g>
+            <g class="sailed">
+              {topics.map(
+                ({ course }) =>
+                  course && (
+                    <path d={course} pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" />
+                  ),
+              )}
+            </g>
+            <g class="boat" transform="translate(594 386)">
+              <g transform="scale(1.4)">
+                <path d="M-26 10Q-6 13 24 8L14 18H-16Z" fill="var(--hull)" />
+                <path d="M-24 11Q-5 14 22 9" stroke="var(--trim)" stroke-width="1.7" />
+                <path d="M-10 10l3-5H5l4 5Z" fill="var(--shade)" />
+                <path d="M-7 8h5m2 0h4" stroke="var(--lamp)" stroke-width="2" />
+                <path d="M-1-34V10M-23 6h22" stroke="var(--hull)" stroke-width="1.5" />
+                <path d="M-2-32Q-7-15-23 5L-2 3Z" fill="url(#enamel)" />
+                <path d="M-2-30L-13 4L-2 3Z" fill="var(--trim)" opacity=".45" />
+                <path d="M1-25Q7-10 21 6L2 3Z" fill="var(--trim)" />
+                <path d="M2-19L12 5L2 3Z" fill="var(--lamp)" />
+                <path d="M-1-34l-10 3 10 1Z" fill="var(--shadow)" />
+                <path
+                  d="M-34 20H25m-42 5H6m3 0h7m-22 4h9"
+                  stroke="var(--far)"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </g>
+            </g>
+          </svg>
+        </div>
       </div>
-    </div>
+    </aside>
+    <div class="reading">
+      <div class="story">
+        <Profile />
+        <div class="journal">
+          {topics.map(({ id, label, era, text, work, updates }) => (
+            <section id={id} tabindex="-1" aria-labelledby={id + '-title'}>
+              <div class="era">{era}</div>
+              <h2 id={id + '-title'}>
+                <a href={`#${id}`} aria-label={`Go to ${label}`}>
+                  {label}
+                </a>
+              </h2>
+              <p>{text}</p>
+              {id === 'gaming' && (
+                <div class="snapshots">
+                  <Image
+                    src={young}
+                    width={320}
+                    height={320}
+                    alt="Me at the computer as a kid"
+                    loading="eager"
+                  />
+                  <Image
+                    src={older}
+                    width={320}
+                    height={320}
+                    alt="Working at my laptop years later"
+                    loading="eager"
+                  />
+                </div>
+              )}
+              {work.length > 0 && (
+                <ul>
+                  {work.map((item) => (
+                    <li>
+                      <a
+                        class="record"
+                        title={item.full + ' · ' + item.detail}
+                        href={item.href}
+                        target={item.external ? '_blank' : undefined}
+                        rel={item.external ? 'noopener noreferrer' : undefined}
+                      >
+                        <time datetime={item.date}>{formatMonthYear(item.date)}</time>
+                        <span class="record-title">{item.title}</span>
+                        {'cover' in item ? (
+                          <BlogCover slug={item.cover} compact />
+                        ) : (
+                          <span class="detail">{item.detail}</span>
+                        )}
+                        <Icon icon={faArrowRight} class={item.external ? '-rotate-45' : ''} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {updates && (
+                <div class="updates">
+                  {updates.map((slug) => (
+                    <News {...find(news, slug).data} />
+                  ))}
+                </div>
+              )}
+              {id === 'safety' && (
+                <a class="demo" href="#top">
+                  Back to top <Icon icon={faArrowRight} />
+                </a>
+              )}
+            </section>
+          ))}
+        </div>
+      </div>
+      <!-- Blog -->
+      {blogs.length > 0 && (
+        <section id="blog" class="archive" tabindex="-1">
+          <h2 class="section-title">
+            Blog
+            <Shore />
+          </h2>
+          <div class="grid gap-6">
+            {blogs.map((blog) => (
+              <div data-stop={stopFor(blog.data.external ?? `/blog/${blog.id}`)}>
+                <Blog entry={blog} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
-    <div class="biography text-base-content/85 flex flex-col gap-4 text-base leading-[1.65] lg:text-[1.0625rem] [&>p]:relative">
-      <p class="text-base-content font-serif text-[1.55rem] leading-[1.28] font-medium tracking-[-0.035em] text-balance lg:text-[1.9rem]">
-        Hey, I’m Thomas. I work on interpretability at Goodfire.
-      </p>
-      <p>
-        During my PhD, I studied the geometry of neural networks. I’m still fascinated by how much
-        structure these models learn. I think we can use it to understand how they work and help
-        keep AI safe.
-      </p>
-      <p class="question">What do AI models know that we don't, and how can we learn from them?</p>
-      <p>
-        I also like long bike rides,{' '}
-        <Tooltip id="tip-gaming">
-          <span slot="trigger" class="hl">
-            gaming
-          </span>
-          <span class="grid grid-cols-2 gap-2">
-            {/* Chronological: childhood photo first, recent photo second. */}
-            <Image
-              src={youngImg}
-              alt=""
-              class="aspect-square w-full min-w-0 rounded-md object-cover"
-              width={320}
-              height={320}
-              loading="lazy"
-            />
-            <Image
-              src={oldImg}
-              alt=""
-              class="aspect-square w-full min-w-0 rounded-md object-cover"
-              width={320}
-              height={320}
-              loading="lazy"
-            />
-          </span>
-          <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
-            doing the computer stuff since ...
-          </span>
-        </Tooltip>{' '}
-        with friends, and skiing. Occasionally{' '}
-        <Tooltip id="tip-combination">
-          <span slot="trigger" class="hl">
-            in shorts
-          </span>
-          <Image
-            src={skiImg}
-            alt=""
-            class="aspect-square w-48 rounded-md object-cover"
-            width={320}
-            height={320}
-            loading="lazy"
-          />
-          <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
-            It's a sunny day!
-          </span>
-        </Tooltip>
-        .
-      </p>
-    </div>
-  </section>
+      <!-- Papers -->
+      <section id="papers" class="archive" tabindex="-1">
+        <h2 class="section-title">Papers</h2>
+        <div class="grid gap-5">
+          {papers.map((paper) => (
+            <div data-stop={stopFor(`/research/${paper.id}`)}>
+              <PaperCompact entry={paper} />
+            </div>
+          ))}
+        </div>
+      </section>
 
-  <!-- Blog -->
-  {blogs.length > 0 && (
-    <section id="blog" class="mt-12 scroll-mt-22 sm:mt-16">
-      <h2 class="section-title">
-        Blog
-        <Shore />
+      <!-- News -->
+      <section id="news" class="archive" tabindex="-1">
+        <h2 class="section-title">News</h2>
+        <div class="divide-base-300/70 divide-y">
+          {news.map((item) => (
+            <div data-stop={newsStop(item.id)}>
+              <News {...item.data} />
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+    <dialog aria-labelledby="overview-title">
+      <form method="dialog">
+        <button aria-label="Close map" class="icon-button">
+          <Icon icon={faXmark} />
+        </button>
+      </form>
+      <h2 id="overview-title" class="sr-only">
+        Research map
       </h2>
-      <div class="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
-        {blogs.map((blog) => (
-          <Blog entry={blog} />
-        ))}
-      </div>
-    </section>
-  )}
-
-  <!-- Papers -->
-  <section id="papers" class="mt-20 scroll-mt-22">
-    <h2 class="section-title">Papers</h2>
-    <div class="grid grid-cols-1 gap-x-9 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
-      {papers.map((paper) => (
-        <PaperCompact entry={paper} />
-      ))}
-    </div>
-  </section>
-
-  <!-- News -->
-  <section id="news" class="mt-20 scroll-mt-22">
-    <h2 class="section-title">News</h2>
-    <div class="divide-base-300/70 divide-y">
-      {news.map((item) => (
-        <News {...item.data} />
-      ))}
-    </div>
-  </section>
-  <footer class="mt-12 flex items-center justify-between border-t border-base-300 pt-6 text-sm text-base-content/75">
-    <span class="font-serif text-lg tracking-tight">Thomas Dooms</span>
-    <a class="hover:text-primary py-2" href="#top">
-      Back to top ↑
-    </a>
-  </footer>
+      <div class="chart"></div>
+    </dialog>
+  </div>
 </Layout>
+
+<script>
+  import '../lib/journey'
+</script>

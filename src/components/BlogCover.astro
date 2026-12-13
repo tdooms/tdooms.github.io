@@ -1,10 +1,13 @@
 ---
+import { getImage } from 'astro:assets'
+
 interface Props {
+  compact?: boolean
   slug: string
   eager?: boolean
 }
 
-const { slug, eager = false } = Astro.props
+const { slug, eager = false, compact = false } = Astro.props
 const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/thumbnails/*.webp', {
   eager: true,
 })
@@ -12,12 +15,16 @@ const light = covers[`../assets/thumbnails/${slug}-light.webp`]?.default
 const dark = covers[`../assets/thumbnails/${slug}-dark.webp`]?.default
 if (!light || !dark)
   throw new Error(`Missing artwork for ${slug}. Run bun run cover ${slug} for prompts.`)
+
+const source = async (src: ImageMetadata) =>
+  compact ? (await getImage({ src, width: 224, format: 'webp', quality: 82 })).src : src.src
+const [day, night] = await Promise.all([source(light), source(dark)])
 ---
 
 <img
-  src={light.src}
-  data-light={light.src}
-  data-dark={dark.src}
+  src={day}
+  data-light={day}
+  data-dark={night}
   alt=""
   width={light.width}
   height={light.height}

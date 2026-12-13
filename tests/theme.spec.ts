@@ -12,6 +12,7 @@ test('dark theme persists across navigation and reload', async ({ page }) => {
   await page.locator('label[aria-label="Toggle dark mode"]').click()
   expect(await colorScheme(page)).toBe('dark')
 
+  await page.getByRole('link', { name: 'Papers', exact: true }).click()
   await page.locator('#papers a[href^="/research/"]').first().click()
   await page.waitForURL('**/research/**')
   const paperURL = page.url()
@@ -45,6 +46,7 @@ test('reading pages have a still background that scrolls with the text', async (
   for (const mode of ['light', 'dark']) {
     if (mode === 'dark')
       await page.getByRole('checkbox', { name: 'Toggle dark mode' }).press('Space')
+    await page.getByRole('link', { name: 'News', exact: true }).click()
     await page.locator('#news').scrollIntoViewIfNeeded()
     const fixed = await page.evaluate(() =>
       [...document.body.querySelectorAll('*')]

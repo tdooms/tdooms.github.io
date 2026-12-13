@@ -12,7 +12,7 @@ const routes = Array.from(map.querySelectorAll<SVGPathElement>('.sailed path'))
 const lengths = routes.map((leg) => leg.getTotalLength())
 const boat = map.querySelector<SVGGElement>('.boat')!
 const sections = Array.from(page.querySelectorAll<HTMLElement>('.journal section'))
-const nav = page.querySelector('nav')!
+const nav = page.querySelector<HTMLElement>('.map-tools nav')!
 const previous = nav.querySelector<HTMLAnchorElement>('.previous')!
 const next = nav.querySelector<HTMLAnchorElement>('.next')!
 const expand = page.querySelector<HTMLButtonElement>('.expand')!
@@ -20,6 +20,7 @@ const overview = page.querySelector('dialog')!
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 let current = -1
 let starts: number[] = []
+let archiveRows: { start: number; stop: number }[] = []
 let frame = 0
 
 function activate(index: number) {
@@ -33,7 +34,7 @@ function activate(index: number) {
   previous.setAttribute('aria-disabled', String(index === 0))
   if (index > 0) previous.href = islands[index - 1]!.hash
   else previous.removeAttribute('href')
-  next.href = islands[index + 1]?.hash ?? '/'
+  next.href = islands[index + 1]?.hash ?? '#top'
   next.setAttribute('aria-label', index === islands.length - 1 ? 'Back to homepage' : 'Next topic')
   next.style.transform = index === islands.length - 1 ? 'rotate(90deg)' : ''
 }
@@ -42,7 +43,12 @@ function activate(index: number) {
 // than a viewport, so a fraction of document height would drift off course.
 function measure() {
   if (overview.open) return
-  const offset = parseFloat(getComputedStyle(sections[0]!).scrollMarginTop)
+  const archive = page.querySelector('.archive:target')
+  const offset = parseFloat(getComputedStyle(archive ?? sections[0]!).scrollMarginTop)
+  archiveRows = Array.from(archive?.querySelectorAll<HTMLElement>('[data-stop]') ?? [], (row) => ({
+    start: Math.round(row.getBoundingClientRect().top + window.scrollY - offset),
+    stop: sections.findIndex((s) => s.id === row.dataset.stop),
+  }))
   starts = sections.map((section) =>
     Math.round(section.getBoundingClientRect().top + window.scrollY - offset),
   )
@@ -68,7 +74,10 @@ function draw(now: number, snap = false) {
     0,
     Math.min(1, (y - starts[chapter]!) / (starts[chapter + 1]! - starts[chapter]!)),
   )
-  const target = chapter + fraction
+  // Indexes are ordered by publication date, so consecutive works may
+  // belong to different parts of the route.
+  const row = archiveRows.findLast((r) => r.start <= y + 50) ?? archiveRows[0]
+  const target = row ? row.stop : chapter + fraction
   const index = Math.round(target)
   if (index !== current) activate(index)
 
@@ -131,7 +140,7 @@ page.addEventListener('click', (event) => {
   )
     return
   const a = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
-  if (!a) return
+  if (!a || archiveRows.length) return
   const i = sections.findIndex((s) => '#' + s.id === a.hash)
   if (i < 0) return
   event.preventDefault()
@@ -159,9 +168,11 @@ window.addEventListener('pageshow', (event) => {
     }),
   )
 })
+window.addEventListener('hashchange', measure)
 window.addEventListener('resize', measure)
 reduce.addEventListener('change', schedule)
 const observer = new ResizeObserver(measure)
+observer.observe(page.querySelector('.reading')!)
 observer.observe(sea)
 observer.observe(map)
 sections.forEach((s) => observer.observe(s))

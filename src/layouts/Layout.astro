@@ -26,7 +26,7 @@ const TWITTER_HANDLE = '@thomasdooms'
 
 const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME
 const pageDescription = description ?? SITE_DESCRIPTION
-const canonical = new URL(Astro.url.pathname, Astro.site).toString()
+const canonical = new URL(Astro.url.pathname.replace(/^\/map\/?$/, '/'), Astro.site).toString()
 const ogImage = new URL(profileImg.src, Astro.site).toString()
 ---
 

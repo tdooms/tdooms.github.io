@@ -6,8 +6,8 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(
     blog.locator('a[href="https://www.goodfire.com/research/primer-steering"] h3'),
   ).toHaveText('Primer with Basecamp Research')
-  await page.getByRole('link', { name: 'Map', exact: true }).click()
-  await expect(page).toHaveURL(/\/map\/?$/)
+  await expect(page.locator('.terrain')).toBeInViewport()
+  await expect(page.locator('.profile h1')).toBeInViewport()
   const topics = page.locator('.journal section')
   const marks = page.locator('.island[aria-current="step"]')
   const boat = page.locator('.boat')
@@ -63,7 +63,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(marks).toHaveText('Foundry Bay')
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect(marks).toHaveText('Cape Sentinel')
-  await expect(page.getByRole('link', { name: 'Back to homepage' })).toHaveAttribute('href', '/')
+  await expect(page.getByRole('link', { name: 'Back to homepage' })).toHaveAttribute('href', '#top')
 })
 
 test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
@@ -122,7 +122,7 @@ test('the timeline stays chronological and the map follows the writing', async (
   expect(dates).toEqual([...dates].sort())
   const map = page.locator('.sea')
   const start = await map.boundingBox()
-  const questions = page.getByRole('link', { name: /Deep learning questions/ })
+  const questions = page.locator('#learning').getByRole('link', { name: /Deep learning questions/ })
   await questions.evaluate((el) => el.scrollIntoView({ block: 'center' }))
   await expect(page.locator('.island[aria-current]')).toHaveText('Gradient Pass')
   await expect(questions).toBeInViewport()
@@ -132,8 +132,8 @@ test('the timeline stays chronological and the map follows the writing', async (
     'Bilinear layers',
     'Tokenized autoencoders',
   ])
-  await expect(page.locator('#weights a[href="/research/bilinear"]')).toHaveCount(1)
-  await expect(page.locator('#weights a[href="/research/tokenized"]')).toHaveCount(1)
+  await expect(page.locator('#weights .record[href="/research/bilinear"]')).toHaveCount(1)
+  await expect(page.locator('#weights .record[href="/research/tokenized"]')).toHaveCount(1)
   await expect(page.locator('#geometry a[href="/bae"]')).toHaveCount(1)
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
 })
@@ -147,7 +147,7 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
       const { width, height, left, top } = el.getBoundingClientRect()
       // WebKit computes transformed heights by subtracting two floats.
       // Sticky elements can lose a fraction of a pixel at the document boundary.
-      return [width.toFixed(3), height.toFixed(3), left.toFixed(3), Math.round(top)]
+      return [width.toFixed(3), height.toFixed(3), left.toFixed(3), Math.round(top) + 0]
     })
   const initial = await frame()
   const cabin = page.locator('.gondola')
@@ -199,4 +199,43 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
       )
     expect(wraps).toEqual([])
   }
+})
+
+test('every publication and update has an island and a newest-first index', async ({ page }) => {
+  await page.goto('/')
+  for (const collection of ['blog', 'papers', 'news']) {
+    await page.locator('.collections [href="#' + collection + '"]').click()
+    const list = page.locator('#' + collection)
+    await expect(list.locator('h2')).toBeInViewport()
+    await expect(page.locator('.journal')).toBeHidden()
+    await expect(page.locator('.terrain')).toBeInViewport()
+    const rows = list.locator('[data-stop]')
+    expect(await rows.count()).toBe(await list.locator('h3').count())
+    expect(await rows.count()).toBeGreaterThan(0)
+    for (const row of await rows.all()) {
+      const stop = page.locator('.journal #' + (await row.getAttribute('data-stop')))
+      if (collection === 'news')
+        await expect(
+          stop.getByText(await row.locator('h3').innerText(), { exact: true }),
+        ).toHaveCount(1)
+      else
+        await expect(
+          stop.locator('.record[href="' + (await row.locator('a').getAttribute('href')) + '"]'),
+        ).toHaveCount(1)
+    }
+    const dates = await rows
+      .locator('time')
+      .evaluateAll((times) => times.map((t) => t.getAttribute('datetime')))
+    expect(dates).toEqual([...dates].sort().reverse())
+  }
+  await page.locator('.island[href="#weights"]').click()
+  await expect(page.locator('#weights h2')).toBeInViewport()
+  await expect(page.locator('.island[aria-current]')).toHaveText('Bilinear Peaks')
+  await page.goBack()
+  await expect(page.locator('#news h2')).toBeInViewport()
+  await page.getByRole('link', { name: 'Timeline', exact: true }).click()
+  await expect(page.locator('.profile')).toBeInViewport()
+  await page.goto('/map/#life-sciences')
+  await expect(page.locator('#life-sciences h2')).toBeInViewport()
+  await expect(page.locator('.island[aria-current]')).toHaveText('Helix Grove')
 })

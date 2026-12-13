@@ -2,7 +2,6 @@
 // Regular pages share the home link and theme toggle; Atlas owns its navbar.
 import { faHouse } from '@fortawesome/free-solid-svg-icons'
 import Icon from './Icon.svelte'
-import Mark from './Mark.astro'
 import ThemeToggle from './ThemeToggle.svelte'
 
 interface Props {
@@ -10,53 +9,13 @@ interface Props {
 }
 
 const { homeHref = '/' } = Astro.props
-const isHome = Astro.url.pathname === '/' || Astro.url.pathname === ''
 ---
 
-<nav aria-label="Site" class:list={[isHome && 'bg-base-100/95 sticky top-0 z-20']}>
+<nav aria-label="Site">
   <div class="text-base-content/80 mx-auto flex h-18 w-full max-w-[1100px] items-center justify-between px-4">
-    {isHome ? (
-      <div class="flex items-center gap-3 min-[370px]:gap-5 sm:gap-8 text-sm font-medium">
-        <a
-          href="#top"
-          aria-label="Back to top"
-          class="text-secondary hover:text-primary -ml-1 flex size-10 items-center justify-center"
-        >
-          <Mark />
-        </a>
-        <a class="hover:text-primary py-3" href="#blog">
-          Blog
-        </a>
-        <a class="hover:text-primary py-3" href="#papers">
-          Papers
-        </a>
-        <a class="hover:text-primary py-3" href="#news">
-          News
-        </a>
-        <a
-          class="hover:text-primary flex items-center gap-1.5 py-3"
-          href="/map/"
-          title="Research map"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.6"
-            stroke-linejoin="round"
-            class="hidden size-4 text-secondary min-[370px]:block"
-          >
-            <path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17m6-14v17" />
-          </svg>
-          Map
-        </a>
-      </div>
-    ) : (
-      <a href={homeHref} aria-label="Home" class="site-home icon-button">
-        <Icon icon={faHouse} class="h-4 w-4" />
-      </a>
-    )}
+    <a href={homeHref} aria-label="Home" class="site-home icon-button">
+      <Icon icon={faHouse} class="h-4 w-4" />
+    </a>
     <ThemeToggle class="size-10 rounded-full border border-base-300 text-secondary" />
   </div>
 </nav>

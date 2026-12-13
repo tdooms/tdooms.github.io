@@ -1,20 +1,41 @@
 .voyage {
   --paper: var(--color-base-100);
   --ink: var(--color-base-content);
+  isolation: isolate;
+  --tide: #418486;
+  --bank: #174451;
+  --haze: #db8045;
+  --sun: #fff6c3;
+  --sand: #ffcf7d;
+  --glint: #ffffeb;
+  --sunny: #ffbe71c9;
+  --shallows: #a0d7ce77;
+  --deep: #7abcbd69;
   --hull: #183b42;
   --far: #9fbab0;
   --lamp: #ffda89;
-  --inset: max(1.6rem, calc((100% - 70rem) / 2));
+  --seawidth: min(47vw, 80svh);
+  --inset: max(3vw, calc((100vw - var(--seawidth) - 44rem) / 2));
   --header: 4.5rem;
-  --start: calc(var(--header) + clamp(3rem, 9vh, 7rem));
+  --start: calc(var(--header) + clamp(2rem, 6vh, 6rem));
   width: 100%;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: var(--inset) 1fr clamp(2rem, 6vw, 6rem) min(44vw, 32rem) var(--inset);
+  grid-template-columns: var(--seawidth) minmax(0, 1fr);
+  grid-template-rows: var(--header) auto;
   justify-content: space-between;
   align-items: start;
 }
 [data-theme='dark'] .voyage {
+  --tide: #40bda7;
+  --bank: #04171a;
+  --haze: #4bcab6;
+  --sun: #b5eede;
+  --sand: #127970;
+  --glint: #79e9d858;
+  --sunny: #247265bb;
+  --shallows: #075963ab;
+  --deep: #00786c66;
   --hull: #77b8a2;
   --far: #186055;
   --lamp: #ffcf74;
@@ -29,14 +50,21 @@
 }
 .voyage header {
   top: 0;
+  z-index: 3;
   grid-column: 1/-1;
+  grid-row: 1;
+  pointer-events: none;
+  padding-left: var(--seawidth);
+}
+.masthead {
+  pointer-events: auto;
   padding-inline: var(--inset);
   height: var(--header);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: var(--paper);
-  z-index: 3;
+  background: linear-gradient(90deg, transparent, var(--paper) var(--inset));
+  mask-image: linear-gradient(180deg, black 83%, transparent);
 }
 .voyage .signature,
 .map-tools,
@@ -47,10 +75,7 @@
   align-items: center;
   gap: 0.7rem;
 }
-.voyage .signature {
-  font: 500 1.4rem/1 var(--font-serif);
-  letter-spacing: -0.04em;
-}
+
 .signature svg {
   color: var(--color-secondary);
   width: 2.2rem;
@@ -71,11 +96,31 @@
   color: var(--color-primary);
 }
 .sidecar {
-  grid-column: 2;
-  grid-row: 2;
-  top: var(--header);
-  padding: 1rem 0 1.6rem;
-  height: calc(100svh - var(--header));
+  grid-column: 1;
+  grid-row: 1/3;
+  top: 0;
+  height: 100svh;
+}
+@media (min-width: 761px), (min-width: 540px) and (max-height: 480px) {
+  .sidecar {
+    z-index: 0;
+  }
+  .reading {
+    position: relative;
+    z-index: 1;
+  }
+  .sidecar::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100vw;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 46% 39% at 4% 3%, var(--sunny), transparent),
+      radial-gradient(ellipse 28% 40% at 37% 72%, var(--shallows), transparent),
+      radial-gradient(ellipse 43% 56% at 0 58%, var(--shallows), transparent),
+      radial-gradient(ellipse 43% 32% at 2% 104%, var(--deep), transparent);
+  }
 }
 .voyage .sea {
   height: 100%;
@@ -85,44 +130,46 @@
 }
 .voyage .terrain {
   position: relative;
-  width: min(100cqw, calc(100cqh * 2 / 3));
-  aspect-ratio: 2/3;
+  width: min(100cqw, 80cqh);
+  aspect-ratio: 4/5;
   container-type: inline-size;
-  border-radius: 0.55rem;
-  background: var(--sunset) center/cover;
-  --letter: #392516;
-  --halo: #ffcf8a;
-  --course: #7c3920;
-  --route: #693f29;
+
+  --course: var(--color-primary);
+  --route: var(--color-secondary);
 }
-[data-theme='dark'] .voyage .terrain {
-  background-image: var(--night);
-  --letter: #fff1c5;
-  --halo: #063e3b;
-  --course: #ffcd78;
-  --route: #f0f1cd;
+.voyage .terrain::before {
+  content: '';
+  position: absolute;
+  inset: 0 -45%;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 28% 15% at 37% 25%, var(--sunny), transparent),
+    radial-gradient(ellipse 29% 30% at 52% 13%, var(--sunny), transparent),
+    radial-gradient(ellipse 28% 20% at 60% 57%, var(--deep), transparent),
+    radial-gradient(ellipse 32% 21% at 40% 79%, var(--deep), transparent);
 }
 .atlas-art {
   position: relative;
+  pointer-events: none;
   display: block;
   width: 100%;
   height: 100%;
 }
 .shipping,
 .sailed {
-  stroke-width: 3;
+  stroke-width: 3.25;
   stroke-linecap: round;
 }
 .shipping {
   stroke: var(--route);
   opacity: 0.72;
-  stroke-dasharray: 4 12;
+  stroke-dasharray: 3 12;
 }
 .sailed {
   stroke: var(--course);
   opacity: 0.9;
 }
-.voyage .island {
+.voyage .island span {
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -131,34 +178,20 @@
   display: grid;
   place-items: center;
   white-space: nowrap;
-  color: var(--letter);
-  font: 500 clamp(0.6rem, 3.2cqw, 1.1rem)/1.1 var(--font-serif);
+  color: var(--color-secondary);
+  font: 500 clamp(0.63rem, 2.68cqw, 1.24rem)/1.1 var(--font-serif);
   text-shadow:
-    0 0 3px var(--halo),
-    0 0 7px var(--halo),
-    0 0 9px var(--halo);
+    0 0 5px var(--paper),
+    0 0 1px var(--paper);
 }
-.voyage .island:is(:hover, :focus-visible, [aria-current]) {
-  color: var(--letter);
+.voyage .island:is(:hover, :focus-visible, [aria-current]) span {
+  color: var(--color-primary);
   text-decoration: underline;
   text-underline-offset: 0.23em;
 }
-@container (width < 285px) {
-  .voyage .island:nth-of-type(odd) {
-    left: 23%;
-  }
-  .voyage .island:nth-of-type(even) {
-    left: 74%;
-  }
-  .voyage .island[href='#weights'] {
-    left: 55%;
-  }
-  .voyage .island[href='#safety'] {
-    left: 65%;
-  }
-}
-.journal {
-  grid-column: 4;
+.reading {
+  grid-column: 2;
+  padding-inline: var(--inset);
   grid-row: 2;
   padding-top: calc(var(--start) - var(--header));
 }
@@ -243,7 +276,7 @@ section[data-current] .era::before {
 }
 .record {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto 1fr auto auto;
   align-items: center;
   gap: 1.1rem;
   padding: 0.92rem 0;
@@ -293,7 +326,7 @@ section[data-current] .era::before {
   border: 0;
   border-radius: 0.5rem;
   padding: 0;
-  width: min(96vw, 62svh);
+  width: min(96vw, 76svh);
   max-width: none;
   max-height: none;
   overflow: hidden;
@@ -317,7 +350,7 @@ body:has(.voyage dialog[open]) {
   border-radius: 100%;
 }
 .voyage .chart {
-  aspect-ratio: 2/3;
+  aspect-ratio: 4/5;
 }
 .voyage .chart .terrain {
   width: 100%;
@@ -334,11 +367,9 @@ body:has(.voyage dialog[open]) {
   .voyage {
     --inset: 1rem;
     --start: calc(var(--header) + 1.6rem);
-    grid-template-columns: var(--inset) 1fr 1rem 46vw var(--inset);
+    --seawidth: min(40vw, 80svh);
   }
-  .sidecar {
-    padding: 0.25rem 0;
-  }
+
   .journal section {
     --indent: 1.4rem;
   }
@@ -353,13 +384,19 @@ body:has(.voyage dialog[open]) {
 @media (max-width: 539px), (max-width: 760px) and (height > 480px) {
   .voyage {
     --header: 3.6rem;
-    --side-height: min(34svh, 20rem, calc((100vw - 12.2rem) * 1.5));
+    --side-height: min(34svh, 20rem, calc((100vw - 12.2rem) * 1.25));
     --start: calc(var(--header) + var(--side-height) + 1.6rem);
     width: 100%;
     display: block;
   }
   .voyage header {
+    padding: 0;
+  }
+  .masthead {
     padding: 0 1rem;
+  }
+  .voyage .terrain {
+    border-radius: 0.5rem;
   }
   .voyage .signature {
     font-size: 1.15rem;
@@ -378,55 +415,44 @@ body:has(.voyage dialog[open]) {
     height: var(--side-height);
     background: var(--paper);
   }
+  .masthead {
+    background: var(--paper);
+    mask: none;
+  }
   .sidecar {
     padding: 0.4rem 0;
+    overflow: clip;
+    background:
+      radial-gradient(ellipse 68% 54% at 50% 50%, var(--shallows), transparent), var(--paper);
   }
-  .voyage .sea .island {
-    top: var(--y);
+  .voyage .sea .island span {
+    min-height: 24px;
+  }
+  .voyage .sea .island span {
+    top: 60%;
     transform: translateY(-50%);
     font-size: clamp(0.71rem, 3vw, 0.86rem);
     text-shadow: none;
     color: var(--color-secondary);
   }
-  .voyage .sea .island:nth-of-type(odd) {
+  .voyage .sea .island:nth-of-type(odd) span {
     left: auto;
-    right: calc(100% + 0.65rem);
+    right: calc(100% + var(--left) + 0.62rem);
   }
-  .voyage .sea .island:nth-of-type(even) {
-    left: calc(100% + 0.65rem);
+  .voyage .sea .island:nth-of-type(even) span {
+    left: calc(100% + var(--right) + 0.62rem);
   }
-  .voyage .sea .island[aria-current] {
+  .voyage .sea .island[aria-current] span {
     color: var(--color-primary);
   }
-  .voyage .sea .island[href='#gaming'] {
-    top: 13%;
-  }
-  .voyage .sea .island[href='#cpp'] {
-    top: 23%;
-  }
-  .voyage .sea .island[href='#learning'] {
-    top: 37%;
-  }
-  .voyage .sea .island[href='#weights'] {
-    top: 49%;
-  }
-  .voyage .sea .island[href='#geometry'] {
-    top: 60%;
-  }
-  .voyage .sea .island[href='#life-sciences'] {
-    top: 74%;
-  }
-  .voyage .sea .island[href='#safety'] {
-    top: 86%;
-  }
   .voyage .sea .boat > g {
-    transform: scale(1.4);
+    transform: scale(1.9);
   }
   .journal section {
     padding-bottom: 3.75rem;
     --indent: 1.75rem;
   }
-  .journal {
+  .reading {
     padding: 1.6rem 1.35rem 0;
     max-width: 33rem;
     margin: auto;
@@ -494,7 +520,7 @@ body:has(.voyage dialog[open]) {
     display: none;
   }
   .voyage,
-  .journal {
+  .reading {
     display: block;
     width: 100%;
     padding: 0;
@@ -533,4 +559,212 @@ body:has(.voyage dialog[open]) {
   --shade: #193737;
   --glass-high: #efa455;
   --glass-low: #ffe6a1;
+}
+
+.voyage .collections {
+  gap: clamp(1rem, 2vw, 2.25rem);
+  font-size: 0.97rem;
+  font-weight: 500;
+}
+.collections a {
+  padding: 0.7rem 0;
+}
+.voyage:not(:has(.archive:target)) .collections a:nth-child(2),
+.voyage:has(#blog:target) .collections [href='#blog'],
+.voyage:has(#papers:target) .collections [href='#papers'],
+.voyage:has(#news:target) .collections [href='#news'] {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.45em;
+  text-decoration-thickness: 1.5px;
+}
+.profile {
+  margin-bottom: clamp(3.5rem, 8vh, 6rem);
+}
+.profile h1 {
+  font: 500 clamp(2rem, 4.1vw, 4.5rem)/1.15 var(--font-serif);
+  letter-spacing: -0.06em;
+}
+.profile-photo {
+  width: clamp(6rem, 8vw, 8.5rem);
+  aspect-ratio: 1;
+}
+.biography {
+  font-size: clamp(1.075rem, 1.35vw, 1.25rem);
+  line-height: 1.6;
+  margin-top: 1.55rem;
+  text-wrap: pretty;
+}
+.biography p + p {
+  margin-top: 0.65rem;
+}
+.biography .tooltip {
+  position: static;
+}
+.record img {
+  width: 5.75rem;
+  border-radius: 0.3rem;
+}
+.detail {
+  font-size: 0.78rem;
+  color: var(--color-secondary);
+}
+.updates {
+  border-top: 1px solid var(--color-base-300);
+}
+.updates h3 {
+  font-size: 0.94rem;
+}
+.voyage .archive {
+  scroll-margin-top: var(--start);
+  min-height: calc(100svh - var(--start));
+  padding-bottom: 4rem;
+}
+.voyage .archive:focus {
+  outline: none;
+}
+.reading:has(.archive:target) .profile {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}
+.archive a {
+  scroll-margin-top: var(--start);
+}
+.archive:not(:target),
+.reading:has(.archive:target) :is(.journal, .profile-photo, .contacts, .biography) {
+  display: none;
+}
+#blog .publication-card {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  align-items: center;
+  gap: clamp(0.9rem, 2vw, 2rem);
+}
+#blog .publication-card > div {
+  padding-top: 0;
+}
+#blog h3 {
+  font-size: clamp(1.12rem, 1.65vw, 1.6rem);
+}
+#papers h3 {
+  font-size: clamp(1.2rem, 1.65vw, 1.6rem);
+}
+@media (max-width: 1150px) {
+  .map-tools {
+    gap: 0.4rem;
+  }
+  .voyage .expand span {
+    display: none;
+  }
+  .voyage .expand {
+    justify-content: center;
+    width: 2rem;
+    height: 2.5rem;
+  }
+  .voyage .collections {
+    font-size: 0.88rem;
+    gap: 1rem;
+  }
+  .voyage .step {
+    width: 1.8rem;
+  }
+  .voyage .signature svg {
+    width: 1.7rem;
+  }
+  .journal .record {
+    gap: 0.8rem;
+  }
+  .journal .record img {
+    width: 4.2rem;
+  }
+  .journal .detail {
+    font-size: 0.7rem;
+  }
+}
+@media (max-width: 940px) {
+  .journal .detail,
+  .journal .record img {
+    display: none;
+  }
+  .journal .record {
+    grid-template-columns: auto 1fr auto;
+  }
+  .voyage .step {
+    display: none;
+  }
+  .voyage .expand svg {
+    display: block;
+  }
+  .voyage .collections {
+    gap: clamp(0.65rem, 2.4vw, 1rem);
+  }
+  .voyage .map-tools {
+    gap: 0.25rem;
+  }
+  .masthead {
+    padding-inline: max(0.65rem, 2.5vw);
+  }
+}
+@media (max-width: 760px) {
+  .profile h1 {
+    font-size: clamp(1.65rem, 7.8vw, 2.6rem);
+  }
+  .profile-photo {
+    width: clamp(4rem, 21vw, 6rem);
+  }
+  .biography {
+    font-size: 1rem;
+    margin-top: 1.15rem;
+    line-height: 1.5;
+  }
+  .profile {
+    margin-bottom: 2.75rem;
+  }
+  .profile .contact-link {
+    width: 1.6rem;
+    height: 2rem;
+  }
+  .reading {
+    min-width: 0;
+  }
+  .voyage .collections {
+    gap: clamp(0.55rem, 3vw, 1.4rem);
+  }
+}
+@media (max-width: 370px), (max-width: 760px) and (max-height: 480px) and (min-width: 540px) {
+  .profile h1 {
+    font-size: 1.62rem;
+  }
+  .profile-photo {
+    width: 4rem;
+  }
+  .voyage .collections {
+    font-size: 0.8rem;
+    gap: 0.65rem;
+  }
+  .voyage .signature svg {
+    width: 1.4rem;
+  }
+  .voyage .map-tools {
+    gap: 0;
+  }
+  .journal .record {
+    grid-template-columns: 1fr auto;
+  }
+}
+@container (width < 318px) {
+  .voyage .island span {
+    min-height: 22px;
+    font-size: 0.56rem;
+  }
+  .voyage .island:nth-of-type(odd) span {
+    left: 40%;
+  }
+  .voyage .island:nth-of-type(even) span {
+    left: 64%;
+  }
 }

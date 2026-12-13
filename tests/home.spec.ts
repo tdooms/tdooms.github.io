@@ -12,12 +12,13 @@ test.describe('homepage', () => {
 
   test('social links have correct targets', async ({ page }) => {
     await page.goto('/')
-    const github = page.locator('a[href*="github.com/tdooms"]')
+    const github = page.locator('a[href="https://github.com/tdooms"]')
     await expect(github).toBeVisible()
   })
 
   test('news section renders entries', async ({ page }) => {
     await page.goto('/')
+    await page.getByRole('link', { name: 'News', exact: true }).click()
     // News.astro renders each entry's title in an <h3>. Scope to the News
     // section heading's parent so we don't pick up titles elsewhere.
     const newsSection = page.locator('section', { has: page.locator('h2', { hasText: 'News' }) })

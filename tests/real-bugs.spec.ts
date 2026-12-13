@@ -3,6 +3,7 @@ import { test, expect } from '@playwright/test'
 test.describe('site behavior regressions', () => {
   test('paper-card → back to home round-trip works', async ({ page }) => {
     await page.goto('/')
+    await page.getByRole('link', { name: 'Papers', exact: true }).click()
     await page.locator('#papers a[href^="/research/"]').first().click()
     await page.waitForURL('**/research/**')
     // The home link is the house icon in the site navigation.
@@ -62,29 +63,32 @@ test.describe('site behavior regressions', () => {
     await page.goto('/')
     await page.waitForLoadState('networkidle')
 
-    const images = page.locator('main img')
-    const count = await images.count()
-    expect(count).toBeGreaterThan(0)
+    for (const view of ['.story', '#blog']) {
+      if (view === '#blog') await page.getByRole('link', { name: 'Blog', exact: true }).click()
+      const images = page.locator(view + ' img')
+      const count = await images.count()
+      expect(count).toBeGreaterThan(0)
 
-    for (let i = 0; i < count; i++) {
-      const img = images.nth(i)
-      // The lazy bio photos load when a reader reveals the tooltip.
-      const trigger = img
-        .locator('xpath=ancestor::*[@role="tooltip"]')
-        .locator('..')
-        .locator('[aria-describedby]')
-      if (await trigger.count()) await trigger.focus()
-      await img.scrollIntoViewIfNeeded()
-      const loaded = await img.evaluate(
-        (el: HTMLImageElement) =>
-          new Promise<boolean>((resolve) => {
-            if (el.complete) return resolve(el.naturalWidth > 0)
-            el.addEventListener('load', () => resolve(el.naturalWidth > 0), { once: true })
-            el.addEventListener('error', () => resolve(false), { once: true })
-          }),
-      )
-      const src = await img.getAttribute('src')
-      expect(loaded, `Image failed to load: ${src}`).toBe(true)
+      for (let i = 0; i < count; i++) {
+        const img = images.nth(i)
+        // The lazy bio photos load when a reader reveals the tooltip.
+        const trigger = img
+          .locator('xpath=ancestor::*[@role="tooltip"]')
+          .locator('..')
+          .locator('[aria-describedby]')
+        if (await trigger.count()) await trigger.focus()
+        await img.scrollIntoViewIfNeeded()
+        const loaded = await img.evaluate(
+          (el: HTMLImageElement) =>
+            new Promise<boolean>((resolve) => {
+              if (el.complete) return resolve(el.naturalWidth > 0)
+              el.addEventListener('load', () => resolve(el.naturalWidth > 0), { once: true })
+              el.addEventListener('error', () => resolve(false), { once: true })
+            }),
+        )
+        const src = await img.getAttribute('src')
+        expect(loaded, `Image failed to load: ${src}`).toBe(true)
+      }
     }
   })
 
@@ -108,6 +112,7 @@ test.describe('site behavior regressions', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/')
+    await page.getByRole('link', { name: 'Papers', exact: true }).click()
     await page.locator('#papers a[href="/research/bilinear"]').click()
     await expect(page).toHaveURL(/\/research\/bilinear\/?$/)
 

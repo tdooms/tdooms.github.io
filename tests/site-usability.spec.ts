@@ -57,6 +57,7 @@ test('eigenvector browser fits a phone and rejects malformed query values', asyn
 test('news titles remain fully readable on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
+  await page.getByRole('link', { name: 'News', exact: true }).click()
   const news = page.locator('section', {
     has: page.getByRole('heading', { name: 'News', exact: true }),
   })

@@ -1,0 +1,133 @@
+---
+import { Image } from 'astro:assets'
+import Icon from '@/components/Icon.svelte'
+import { faEnvelope, faFileLines } from '@fortawesome/free-solid-svg-icons'
+import { faGithub, faLinkedin, faXTwitter } from '@fortawesome/free-brands-svg-icons'
+import profileImg from '../assets/profile/main.jpg'
+import skiImg from '../assets/profile/ski.jpg'
+import oldImg from '../assets/profile/old.jpg'
+import youngImg from '../assets/profile/young.jpg'
+import goodfireSvg from '../assets/goodfire.svg?raw'
+import Tooltip from '../components/Tooltip.astro'
+// `external` gates target="_blank" (site convention: explicit flag, never a
+// protocol heuristic). Email and Resume stay in-tab.
+const contactLinks = [
+  {
+    icon: faEnvelope,
+    label: 'Email',
+    href: 'mailto:doomsthomas@gmail.com',
+    external: false,
+  },
+  {
+    icon: faXTwitter,
+    label: 'X',
+    href: 'https://x.com/thomasdooms',
+    external: true,
+  },
+  { icon: faGithub, label: 'GitHub', href: 'https://github.com/tdooms', external: true },
+  {
+    icon: faLinkedin,
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/in/thomas-dooms-5518a4169/',
+    external: true,
+  },
+  { icon: faFileLines, label: 'Résumé', href: '/resume', external: false },
+]
+---
+
+<div class="profile">
+  <div class="flex items-center gap-4 sm:gap-6">
+    <Image
+      src={profileImg}
+      alt=""
+      width={240}
+      height={240}
+      class="profile-photo rounded-xl object-cover"
+      loading="eager"
+    />
+    <div>
+      <h1>Thomas Dooms</h1>
+      <div class="contacts text-base-content/80 flex items-center gap-2">
+        {contactLinks.map(({ icon, label, href, external }) => (
+          <a
+            href={href}
+            aria-label={label}
+            title={label}
+            class="contact-link hover:text-primary inline-flex h-10 w-8 items-center justify-center text-base"
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+          >
+            <Icon {icon} />
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+  <div class="biography text-base-content/85 [&>p]:relative">
+    <p>
+      I work on interpretability at{' '}
+      <a
+        href="https://www.goodfire.ai/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-base-content hover:text-primary inline-flex items-baseline gap-1 whitespace-nowrap font-medium"
+      >
+        Goodfire
+        <span
+          class="text-primary inline-block h-3.5 w-[0.72rem] translate-y-px [&>svg]:h-full [&>svg]:w-full"
+          set:html={goodfireSvg}
+        />
+      </a>
+      . During my PhD I studied the geometry of neural networks. I’m fascinated by the structure
+      these models learn and how we can use it to keep AI safe.
+    </p>
+    <p>
+      I also like long bike rides,{' '}
+      <Tooltip below id="tip-gaming">
+        <span slot="trigger" class="hl">
+          gaming
+        </span>
+        <span class="grid grid-cols-2 gap-2">
+          {/* Chronological: childhood photo first, recent photo second. */}
+          <Image
+            src={youngImg}
+            alt=""
+            class="aspect-square w-full min-w-0 rounded-md object-cover"
+            width={320}
+            height={320}
+            loading="lazy"
+          />
+          <Image
+            src={oldImg}
+            alt=""
+            class="aspect-square w-full min-w-0 rounded-md object-cover"
+            width={320}
+            height={320}
+            loading="lazy"
+          />
+        </span>
+        <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
+          Then and now
+        </span>
+      </Tooltip>{' '}
+      with friends, and skiing. Occasionally{' '}
+      <Tooltip below id="tip-combination">
+        <span slot="trigger" class="hl">
+          in shorts
+        </span>
+        <Image
+          src={skiImg}
+          alt=""
+          class="aspect-square w-48 rounded-md object-cover"
+          width={320}
+          height={320}
+          loading="lazy"
+        />
+        <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
+          It's a sunny day!
+        </span>
+      </Tooltip>
+      .
+    </p>
+  </div>
+</div>

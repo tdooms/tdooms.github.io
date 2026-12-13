@@ -1,0 +1,199 @@
+---
+import { getImage } from 'astro:assets'
+import north from '@/assets/map/north.avif'
+import northNight from '@/assets/map/northNight.avif'
+import south from '@/assets/map/south.avif'
+import southNight from '@/assets/map/southNight.avif'
+import banks from '@/assets/map/banks.avif'
+import banksNight from '@/assets/map/banksNight.avif'
+
+interface Props {
+  topics: { id: string; x: number; y: number; label: string; island: string }[]
+}
+const { topics } = Astro.props
+
+// At 1080p the widest island is 459 CSS pixels. Leave headroom for
+// taller displays and retain the full original sheets for high DPI.
+async function sheet(src: ImageMetadata, width: number) {
+  const small = await getImage({ src, width, format: 'avif', quality: 54 })
+  return `image-set(url("${small.src}") 1x, url("${src.src}") 2x)`
+}
+const [town, townNight, peaks, peaksNight, coast, coastNight] = await Promise.all([
+  sheet(north, 544),
+  sheet(northNight, 544),
+  sheet(south, 592),
+  sheet(southNight, 592),
+  sheet(banks, 496),
+  sheet(banksNight, 496),
+])
+
+// Source sheet bounds, centre, waterline and width on the 1280 × 1600 chart.
+// Only the current theme's three sprite sheets are requested.
+const scenes = [
+  [north, town, townNight, 0, 576, 360, 361, 594],
+  [banks, coast, coastNight, 0, 500, 990, 488, 466],
+  [banks, coast, coastNight, 500, 903, 300, 738, 492],
+  [south, peaks, peaksNight, 0, 484, 875, 955, 680],
+  [south, peaks, peaksNight, 484, 894, 298, 1170, 514],
+  [banks, coast, coastNight, 903, 1370, 956, 1330, 524],
+  [banks, coast, coastNight, 1370, 1774, 410, 1510, 570],
+] as const
+---
+
+<svg class="waters" viewBox="-320 0 2070 1600" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="distance" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="var(--haze)" stop-opacity=".55" />
+      <stop offset="1" stop-color="var(--haze)" stop-opacity="0" />
+    </linearGradient>
+    <radialGradient id="sunlight">
+      <stop stop-color="var(--glint)" stop-opacity=".85" />
+      <stop offset="1" stop-color="var(--glint)" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="sand">
+      <stop stop-color="var(--sand)" stop-opacity=".53" />
+      <stop offset="1" stop-color="var(--sand)" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="tide">
+      <stop stop-color="var(--tide)" stop-opacity="0" />
+      <stop offset=".28" stop-color="var(--tide)" stop-opacity=".23" />
+      <stop offset=".7" stop-color="var(--tide)" stop-opacity=".36" />
+      <stop offset="1" stop-color="var(--tide)" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="lantern">
+      <stop stop-color="var(--lamp)" stop-opacity=".8" />
+      <stop offset="1" stop-color="var(--lamp)" stop-opacity="0" />
+    </linearGradient>
+    <path
+      id="spruce"
+      fill="currentColor"
+      d="M0 0L-4 21 -8 29 -4 27 -9 43 -16 53 -7 49 -13 64 -24 78 -13 74 -20 87 -29 95 -15 92 -23 104 -37 114 -26 113 -33 120 -11 113 -26 132 -45 145 -27 142 -34 148 -13 141 -13 146 -27 159 -49 173 -29 169 -38 177 -20 172 -3 163 -5 199 5 199 4 163 24 174 39 177 32 169 54 174 27 157 13 140 36 148 27 141 44 146 25 130 12 114 29 120 23 112 38 116 24 104 14 90 30 96 15 79 11 73 25 80 14 64 8 49 16 54 4 27 9 29Z"
+    />
+    <path id="gull" d="M-17-3Q-8-4 0 4Q7-6 16-7Q8-3 0 8Q-6 1-17-3" fill="currentColor" />
+  </defs>
+
+  <!-- Low sun over the headlands. Leave clear water at the centre of the passage. -->
+  <circle cx="875" cy="216" r="196" fill="url(#sunlight)" />
+  <circle cx="875" cy="216" r="73" fill="var(--sun)" />
+  <path
+    fill="url(#distance)"
+    opacity=".64"
+    d="M280 348L323 267 451 227 566 212 636 254 697 248 771 267 802 245 850 239 895 220 949 234 1068 173 1150 190 1240 135 1354 149 1506 237 1712 320V413H280Z"
+  />
+  <path
+    fill="url(#distance)"
+    d="M100 224L377 138 462 178 479 176 508 201 537 212 592 257 683 271 740 300 814 301 929 269 1023 224 1161 218 1236 201 1271 208 1352 188 1421 217 1577 251 1614 330V399H100Z"
+  />
+  <path
+    fill="var(--glint)"
+    opacity=".62"
+    d="M773 309H995L874 316 896 321 802 320 847 314ZM761 330H926L834 337H787L813 332ZM750 346H871L790 350ZM730 361H824L791 365H700ZM677 382H772L720 386H652Z"
+  />
+  <g fill="url(#tide)" opacity=".54">
+    <path d="M-249 323Q136 339 430 337T996 369L1361 363Q1130 388 965 394T403 370T-280 359Z" />
+    <path d="M184 467Q566 486 1132 449L1612 454Q1502 496 1108 482T578 529T184 467Z" />
+    <path d="M-286 684Q-82 667 166 687T708 686Q445 706 580 728T886 755Q682 769 312 726T-286 730Z" />
+    <path d="M-292 950C80 931 228 996 590 921S1073 941 1516 888C1288 970 950 937 730 950S364 1027 95 976Z" />
+    <path d="M-131 1105C268 1139 464 1098 650 1179S1375 1204 1512 1294Q1037 1266 980 1308C824 1365 743 1247 461 1188S14 1204-131 1152Z" />
+    <path d="M-160 1453Q408 1504 634 1416T1253 1290Q948 1328 788 1414T-160 1520Z" />
+  </g>
+  <g stroke="url(#tide)" stroke-width="2" opacity=".68" stroke-linecap="round">
+    <path d="M-45 312C128 402 385 318 654 392S1102 473 1394 415M-134 328C134 429 353 310 632 408S1161 487 1280 454" />
+    <path d="M334 500C532 419 704 478 825 502S1244 541 1421 447M172 579C349 542 448 472 601 501M756 503C892 548 1087 571 1476 474" />
+    <path d="M-110 671C115 772 320 734 474 760S843 759 966 630M-140 718C251 739 425 818 659 756M725 743C796 720 845 709 874 678" />
+    <path d="M-65 921C265 1073 501 877 672 932S1119 990 1447 886M-182 876C111 1044 338 981 489 948M542 937C721 897 800 1082 1372 930" />
+    <path d="M-92 1173C146 1164 266 1227 474 1178S839 1253 1064 1194M-131 1225C31 1153 296 1270 562 1181" />
+    <path d="M398 1370C583 1227 837 1444 1232 1297L1377 1239M559 1324C701 1320 815 1413 1169 1336M-72 1501Q387 1576 785 1456T1408 1424" />
+  </g>
+  {scenes.map(([, , , , , x, y, w]) => (
+    <ellipse cx={x} cy={y - 29} rx={w * 0.78} ry={w * 0.29} fill="url(#sand)" />
+  ))}
+  <g fill="none" stroke="var(--glint)" stroke-width="3" stroke-linecap="round" opacity=".73">
+    <path d="M48 362h76m12 0h16m-69 11h92m594 76h-48m-15 0h-21M1077 482h203m-119 13h39m12 0h25M350 743h133m-27 11h50m20 0h8M104 738h86m-51 13h16" />
+    <path d="M584 934h84m-118 8h88m24 6h35m379 4h267m-177 14h67M-20 1154h143m-65 9h18m13 0h52M468 1169h66m-77 11h25M1056 1320h180m-94 12h48m13 0h85M626 1311h133m-71 9h22M38 1492h208m-73 12h40m27 0h39m282-17h321m-180 10h53" />
+  </g>
+  <g color="var(--color-secondary)" opacity=".76">
+    <use href="#gull" transform="translate(760 208) rotate(-11)" />
+    <use href="#gull" transform="translate(822 158) scale(.72)" />
+    <use href="#gull" transform="translate(764 132) scale(.5)" />
+    <use href="#gull" transform="translate(194 873) rotate(10) scale(.8)" />
+    <use href="#gull" transform="translate(239 891) scale(.55)" />
+  </g>
+  <path d="M384 1310L1077 1407V1516Z" fill="url(#lantern)" opacity=".52" />
+  <!-- Across the near bank, the firs are seen in silhouette. -->
+  <g class="foreground" color="var(--bank)">
+    <g opacity=".28">
+      <path
+        fill="currentColor"
+        d="M-225 1267L-18 1368 4 1371 84 1440 147 1477 178 1550 233 1564 308 1571 396 1600H-225Z"
+      />
+      <use href="#spruce" transform="translate(4 1266) scale(.74)" />
+      <use href="#spruce" transform="translate(48 1317) scale(.67)" />
+      <use href="#spruce" transform="translate(88 1372) scale(.55)" />
+      <use href="#spruce" transform="translate(125 1439) scale(.36)" />
+      <use href="#spruce" transform="translate(161 1464) scale(.48)" />
+      <use href="#spruce" transform="translate(192 1525) scale(.27)" />
+    </g>
+    <path
+      fill="currentColor"
+      d="M-317 1333L-3 1481 46 1504 55 1527 103 1532 139 1558 150 1581 245 1600H-317Z"
+    />
+    <use href="#spruce" transform="translate(6 1213) scale(1.56)" />
+    <use href="#spruce" transform="translate(75 1368) scale(.91)" />
+    <use href="#spruce" transform="translate(118 1463) scale(.6)" />
+  </g>
+</svg>
+
+{scenes.map(([source, day, night, top, bottom, cx, cy, width], i) => {
+  const row = bottom - top
+  const height = (width * row) / source.width
+  const { id, island, label, x, y } = topics[i]!
+  return (
+    <a
+      class="island"
+      href={`#${id}`}
+      aria-label={island + ' — ' + label}
+      title={label}
+      style={{
+        '--day': day,
+        '--night': night,
+        '--x': `${((x - cx + width / 2) / width) * 100}%`,
+        '--y': `${((y - cy + height) / height) * 100}%`,
+        '--left': `${(cx - width / 2) / 12.8}cqw`,
+        '--right': `${(1280 - cx - width / 2) / 12.8}cqw`,
+        left: `${(cx - width / 2) / 12.8}%`,
+        top: `${(cy - height) / 16}%`,
+        width: `${width / 12.8}%`,
+        height: `${height / 16}%`,
+        backgroundPosition: `0 ${top ? (100 * top) / (source.height - row) : 0}%`,
+        backgroundSize: `100% ${(100 * source.height) / row}%`,
+      }}
+    >
+      <span>{island}</span>
+    </a>
+  )
+})}
+<style>
+  .waters {
+    position: absolute;
+    left: -25%;
+    top: 0;
+    width: 161.71875%;
+    height: 100%;
+    pointer-events: none;
+    mask-image: linear-gradient(to right, transparent, black 15%, black 64%, transparent 91%);
+  }
+  .island {
+    position: absolute;
+    background-image: var(--day);
+    background-repeat: no-repeat;
+  }
+  :global([data-theme='dark']) .island {
+    background-image: var(--night);
+  }
+  @container (width < 360px) {
+    .foreground {
+      display: none;
+    }
+  }
+</style>

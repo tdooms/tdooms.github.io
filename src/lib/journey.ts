@@ -13,7 +13,9 @@ const lengths = routes.map((leg) => leg.getTotalLength())
 const flock = map.querySelector<SVGGElement>('.flock')!
 const spray = map.querySelector<SVGGElement>('.spray')!
 const ripple = map.querySelector<SVGGElement>('.ripple')!
-const reflection = map.querySelector<SVGGElement>('.reflection')!
+const kingfisher = map.querySelector<SVGGElement>('.kingfisher')!
+const wing = kingfisher.querySelector<SVGGElement>('.wing')!
+const rings = map.querySelector<SVGGElement>('.rings')!
 const leaves = map.querySelector<SVGGElement>('.leaves')!
 const pair = leaves.querySelectorAll<SVGGElement>('.leaf')
 const spokes = map.querySelector<SVGGElement>('.spokes')!
@@ -125,13 +127,26 @@ function scenery(at: number, boatPoint: DOMPoint) {
   setAttributeIfChanged(ripple, 'transform', `translate(0 ${flow * 15})`)
   setAttributeIfChanged(ripple, 'opacity', String(0.75 * Math.sin(Math.PI * flow)))
 
-  const alignment = Math.sin(Math.PI * near(4))
+  // A shallow dive through the opening. The ripple stays at the point of contact.
+  const dive = Math.max(0, Math.min(1, (at - 3.35) / 1.3))
+  const angle = Math.PI * dive
+  const x = 455 - 292 * dive
+  const y = 171 + 59 * Math.sin(angle) ** 2
+  const pitch = -32 * Math.sin(2 * angle)
+  const size = 0.64 + 0.36 * Math.sin(angle)
   setAttributeIfChanged(
-    reflection,
+    kingfisher,
     'transform',
-    `translate(381 217) scale(1 ${0.32 + 0.68 * alignment})`,
+    `translate(${x} ${y}) rotate(${pitch}) scale(${size})`,
   )
-  setAttributeIfChanged(reflection, 'opacity', String(0.15 + 0.44 * alignment))
+  setAttributeIfChanged(wing, 'transform', `scale(1 ${0.32 - 0.68 * Math.cos(6 * angle)})`)
+  const spread = Math.max(0, Math.min(1, (dive - 0.43) * 3))
+  setAttributeIfChanged(
+    rings,
+    'opacity',
+    spread === 1 ? '0' : String(0.84 * Math.sin(Math.PI * spread)),
+  )
+  setAttributeIfChanged(rings, 'transform', `scale(${0.28 + spread})`)
 
   // Two leaves trace opposite sides of a helix beside the twisted trunk.
   const fall = Math.max(0, Math.min(1, (at - 4.25) / 1.5))

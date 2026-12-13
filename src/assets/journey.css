@@ -572,32 +572,18 @@ body:has(.voyage dialog[open]) {
 }
 .work-links {
   display: flex;
-  gap: 0.8rem;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin: -0.65rem -0.35rem -0.25rem;
 }
 .work-links a {
+  padding: 0.65rem 0.35rem 0.25rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
-.paired {
-  position: relative;
-}
-/* The title opens the paper. The illustration opens the companion post. */
-.work-links a::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-.work-links a:last-child::after {
-  left: auto;
-  width: var(--cover-width);
-}
-.work-links a:last-child span {
-  position: relative;
-  padding-block: 0.38rem;
-}
-.paired:has(a:first-child:hover) .record-title {
-  color: var(--color-primary);
+.work-links a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
 }
 @container (width < 22rem) {
   .journal .headline {
@@ -607,8 +593,7 @@ body:has(.voyage dialog[open]) {
   .journal li {
     --title-size: min(4.95cqw, 0.94rem);
   }
-  .record-meta,
-  .work-links {
+  .record-meta {
     gap: 0.5rem;
     font-size: 0.72rem;
   }

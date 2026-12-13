@@ -409,7 +409,7 @@ function newsStop(id: string) {
                     return (
                       <li class:list={{ headline: featured }}>
                         <Row
-                          class:list={['record', { paired: !!companion }]}
+                          class="record"
                           {...(!companion && {
                             title: item.full,
                             href: item.href,
@@ -422,21 +422,16 @@ function newsStop(id: string) {
                               <time datetime={item.date}>{formatMonthYear(item.date)}</time>
                               {companion ? (
                                 <div class="work-links">
-                                  <a
-                                    href={item.href}
-                                    title={item.full}
-                                    aria-label={'Paper on ' + item.title}
-                                  >
+                                  <a href={item.href} aria-label={'Paper on ' + item.title}>
                                     Paper
                                   </a>
                                   <a
                                     href={companion.href}
-                                    title={companion.full}
                                     aria-label={'Blog on ' + item.title}
                                     target={companion.external ? '_blank' : undefined}
                                     rel={companion.external ? 'noopener noreferrer' : undefined}
                                   >
-                                    <span>{companion.title}</span>
+                                    {companion.title}
                                   </a>
                                 </div>
                               ) : (

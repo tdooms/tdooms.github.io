@@ -225,20 +225,28 @@ const scenes = [
       )}
       {id === 'geometry' && (
         <svg class="inlet" viewBox="0 0 620 291" aria-hidden="true">
-          {/* The sandstone arch closes into a loop in the rippled water. */}
-          <clipPath id="water-lines">
-            <path d="M282 218H469L318 224H471L302 232H463L279 237H464L301 243H471L290 250H465L317 256H454L306 261H459L330 266Z" />
+          {/* A kingfisher, like the one on the compositional interpretability cover.
+              It emerges from behind the right wall and disappears into the pines. */}
+          <clipPath id="cove">
+            <path d="M130 130H393Q448 174 421 217L434 269H130V191L167 211 196 214 221 208 208 193 221 195 201 183 211 184 189 172 198 171 171 158 180 157 151 142Z" />
           </clipPath>
-          <g clip-path="url(#water-lines)">
-            <g class="reflection" transform="translate(381 217) scale(1 .3)">
-              <path
-                fill="var(--reflected-cliff)"
-                d="M-88 0H-45C-37 45 32 60 48 0H104L82 4L77 13L59 15Q41 57 -12 49Q-54 43 -62 28L-71 25L-78 10Z"
-              />
-              <path
-                fill="var(--reflected-edge)"
-                d="M-47 0C-37 45 32 60 48 0Q37 50 -11 44Q-41 38 -58 0ZM-80 0H-62L-49 19L-69 7Z"
-              />
+          <g clip-path="url(#cove)">
+            <g transform="translate(298 238)">
+              <g class="rings" opacity="0" fill="none" stroke="var(--sun)" stroke-width="2">
+                <path d="M-39 0Q-19 9 32 2M-28-3Q-4-8 38-2M-22 9Q-7 12 11 10" />
+              </g>
+            </g>
+            <g class="kingfisher" transform="translate(455 171)">
+              <path fill="#16404a" d="M-29-4L-14-6Q-10-15-2-9L14-3 23-6 21 1 10 1Q-4 13-14-3Z" />
+              <path fill="#ee8e44" d="M-14-3L-7-4 9 2Q-5 13-14-3Z" />
+              <path fill="#ffebbb" d="M-13-2L-6-4-8 2Z" />
+              <path fill="#50b7b6" d="M-13-7Q-8-14-1-8L15-4 15-1-3-5Z" />
+              <circle cx="-10" cy="-6" r="1.2" fill="#fff2cc" />
+              <g class="wing">
+                <path fill="#166475" d="M-4-4Q3-19 22-21L13-8Q8 2-4-4" />
+                <path fill="#70c7be" d="M-4-4Q3-19 22-21Q8-16-4-4" />
+                <path fill="#173e49" d="M6-6L20-19 14-7 9-4Z" />
+              </g>
             </g>
           </g>
         </svg>
@@ -290,14 +298,6 @@ const scenes = [
   }
   .cascade {
     --foam-light: #fffefa;
-  }
-  .inlet {
-    --reflected-cliff: #274b48;
-    --reflected-edge: #ffb061;
-  }
-  :global([data-theme='dark']) .inlet {
-    --reflected-cliff: #071f27;
-    --reflected-edge: #7dd9b6;
   }
   .mill {
     --oak: #ffb348;

@@ -168,20 +168,34 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(paired.locator('.record-title')).toHaveCount(1)
   await expect(paired.locator('img')).toHaveCount(1)
   await expect(paired.getByRole('link')).toHaveCount(2)
-  for (const [element, href] of [
-    ['.record-title', '/research/tokenized'],
-    ['img', 'lesswrong.com'],
+  // Only the two labels are links on a row with more than one destination.
+  // Hit-test actual pixels to catch stretched pseudo-elements, too.
+  for (const [selector, target] of [
+    ['time', null],
+    ['.record-title', null],
+    ['img', null],
+    ['.work-links a:first-child', 'Paper'],
+    ['.work-links a:last-child', 'Blog'],
   ] as const) {
-    const node = paired.locator(element)
+    const node = paired.locator(selector)
     await node.scrollIntoViewIfNeeded()
-    const target = await node.evaluate((el) => {
-      const rect = el.getBoundingClientRect()
-      return document
-        .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
-        ?.closest('a')
-        ?.getAttribute('href')
+    const hit = await node.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      return (
+        document
+          .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+          ?.closest('a')
+          ?.textContent?.trim() ?? null
+      )
     })
-    expect(target).toContain(href)
+    expect(hit).toBe(target)
+  }
+  const heading = paired.locator('.record-title')
+  const ink = await heading.evaluate((el) => getComputedStyle(el).color)
+  for (const link of await paired.getByRole('link').all()) {
+    await link.hover()
+    await expect(paired.locator('a:hover')).toHaveCount(1)
+    await expect(heading).toHaveCSS('color', ink)
   }
   await expect(paired.getByRole('link', { name: /paper/i })).toHaveAttribute(
     'href',
@@ -236,7 +250,9 @@ test('island details follow nearby sections and stay still with reduced motion',
   const sea = page.locator('.terrain')
   const birds = sea.locator('.flock')
   const falls = sea.locator('.spray')
-  const arch = sea.locator('.reflection')
+  const kingfisher = sea.locator('.kingfisher')
+  const rings = sea.locator('.rings')
+  const startFlight = await kingfisher.getAttribute('transform')
   const leaves = sea.locator('.leaves')
   const start = await birds.getAttribute('transform')
   const visit = async (name: string) => {
@@ -250,17 +266,19 @@ test('island details follow nearby sections and stay still with reduced motion',
     .poll(async () => Number(await falls.getAttribute('stroke-dashoffset')))
     .toBeLessThan(-60)
   await visit('geometry')
-  await expect.poll(async () => Number(await arch.getAttribute('opacity'))).toBeGreaterThan(0.56)
+  await expect(kingfisher).not.toHaveAttribute('transform', startFlight!)
+  await expect.poll(async () => Number(await rings.getAttribute('opacity'))).toBeGreaterThan(0.4)
   await visit('life-sciences')
   await expect(leaves).toHaveAttribute('opacity', '1')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await expect(leaves).toHaveAttribute('opacity', '0')
   await expect(birds).toHaveAttribute('transform', start!)
   await expect(falls).toHaveAttribute('stroke-dashoffset', '0')
-  const quiet = await arch.getAttribute('transform')
+  await expect(kingfisher).toHaveAttribute('transform', startFlight!)
   await visit('geometry')
   await expect(sea.locator('[aria-current]')).toHaveText('Manifold Arch')
-  await expect(arch).toHaveAttribute('transform', quiet!)
+  await expect(kingfisher).toHaveAttribute('transform', startFlight!)
+  await expect(rings).toHaveAttribute('opacity', '0')
 })
 
 test('the full map stays still on the left as the boat and lift move', async ({ page }) => {

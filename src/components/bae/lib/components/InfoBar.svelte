@@ -77,30 +77,20 @@
       <a href="/" class="icon-button text-secondary" aria-label="Home">
         <Mark />
       </a>
-      {#if !route.compositeId}
-        <span class="ml-2 font-[Georgia,serif] text-2xl tracking-tight">Atlas</span>
-      {:else}
-        <a
-          href={overviewHref}
-          class="icon-button text-base-content/65"
-          aria-label={query.trim() ? 'Back to results' : 'Atlas overview'}
-          title={query.trim() ? 'Back to results' : 'Atlas overview'}
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            class="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
+      <span class="ml-2 font-[Georgia,serif] text-2xl tracking-tight">
+        {#if route.compositeId}
+          <a
+            href={overviewHref}
+            class="text-secondary hover:text-primary inline-flex min-h-11 items-center decoration-1 underline-offset-4 hover:underline"
+            aria-label={query.trim() ? 'Atlas search results' : 'Atlas overview'}
+            title={query.trim() ? 'Back to results' : 'Atlas overview'}
           >
-            <path d="m12 5-7 7 7 7M5 12h14" />
-          </svg>
-        </a>
-      {/if}
+            Atlas
+          </a>
+        {:else}
+          Atlas
+        {/if}
+      </span>
     </div>
     <div class="text-base-content/70 flex min-w-0 items-baseline gap-2.5 font-mono text-xs">
       <div class="hidden items-baseline gap-2.5 whitespace-nowrap sm:flex">

@@ -33,12 +33,17 @@ function find<T extends { id: string }>(entries: T[], id: string) {
   return entry
 }
 
-function paper(id: string, title: string, milestone?: string) {
+function paper(
+  id: string,
+  title: string,
+  { milestone, companion }: { milestone?: string; companion?: ReturnType<typeof post> } = {},
+) {
   const { data } = find(papers, id)
   return {
     title,
     full: data.title,
     milestone,
+    companion,
     date: milestone ? find(news, milestone).data.date : data.date,
     detail: venue(data),
     href: `/research/${id}`,
@@ -66,6 +71,10 @@ function project(id: string, title: string, date: string) {
     external: true,
     detail: 'Code',
   }
+}
+
+function headline<T>(item: T) {
+  return { ...item, headline: true }
 }
 
 function update(id: string, label: string) {
@@ -111,12 +120,13 @@ const topics = [
       'Neural networks were the first thing I’d seen people build and then have to study like a natural phenomenon. They seemed so fundamental that I wanted to spend my PhD figuring out how they work and why.',
     ],
     work: [
-      paper('trifecta', 'The Trifecta'),
+      paper('trifecta', 'Forward-forward networks'),
       post('questions', 'Deep learning questions'),
-      post('medicine', 'AI and the human body'),
-      paper('tokenized', 'Tokenized autoencoders'),
-      post('tokenized', 'Token-based SAEs'),
-      paper('simplestories', 'SimpleStories'),
+      headline(post('medicine', 'AI and the human body')),
+      headline(
+        paper('tokenized', 'Tokenized autoencoders', { companion: post('tokenized', 'Blog post') }),
+      ),
+      headline(paper('simplestories', 'SimpleStories')),
     ],
     x: 276,
     y: 783,
@@ -132,9 +142,9 @@ const topics = [
       '.',
     ],
     work: [
-      paper('bilinear', 'Bilinear layers'),
-      paper('xnets', 'Interpretable models'),
-      post('tensors', 'Tensor networks'),
+      headline(paper('bilinear', 'Bilinear layers')),
+      paper('xnets', 'Deep interpretable models'),
+      headline(post('tensors', 'Tensor networks')),
       paper('similarity', 'Tensor similarity'),
     ],
     x: 929,
@@ -155,9 +165,9 @@ const topics = [
       ' with Logan Riggs.',
     ],
     work: [
-      paper('bae', 'Bilinear autoencoders', 'neurips25'),
-      paper('compositional', 'Compositionality'),
-      post('bazinga', 'Bazinga emdash'),
+      headline(paper('bae', 'Bilinear autoencoders', { milestone: 'neurips25' })),
+      headline(paper('compositional', 'Compositional interpretability')),
+      post('bazinga', 'In defence of the em dash'),
     ],
     x: 300,
     y: 1215,
@@ -170,13 +180,13 @@ const topics = [
     text: [
       'I joined ',
       update('fellowship', 'Goodfire'),
-      ' as a research fellow. I studied how ',
+      '. I studied how ',
       update('evee', 'changes in DNA'),
       ' affect gene function. I also worked on peptide design with Basecamp Research.',
     ],
     work: [
-      post('covariance', 'Sequence pooling'),
-      paper('evee', 'ClinVar predictions'),
+      headline(post('covariance', 'Covariance pooling')),
+      headline(paper('evee', 'Pathogenicity prediction')),
       post('primer', 'Primer with Basecamp'),
     ],
     x: 985,
@@ -188,7 +198,10 @@ const topics = [
     label: 'Safety',
     island: 'Cape Sentinel',
     text: ['Can I spot unsafe behaviour inside a model even when its answers look harmless?'],
-    work: [post('biosecurity', 'Biosecurity monitors'), post('kimi', 'Kimi K3.1 monitors')],
+    work: [
+      post('biosecurity', 'Biosecurity monitoring'),
+      headline(post('kimi', 'Monitoring Kimi K3.1')),
+    ],
     x: 385,
     y: 1551,
   },
@@ -196,8 +209,13 @@ const topics = [
 
 // The same publications appear by subject on the route and newest first
 // in the indexes. Keep one assignment for both views.
+type Work = ReturnType<typeof paper | typeof post | typeof project>
 function stopFor(href: string) {
-  return topics.find((topic) => topic.work.some((item) => item.href === href))?.id
+  return topics.find((topic) =>
+    topic.work.some(
+      (item: Work) => item.href === href || ('companion' in item && item.companion?.href === href),
+    ),
+  )?.id
 }
 function newsStop(id: string) {
   return topics.find(
@@ -311,7 +329,7 @@ function newsStop(id: string) {
               </g>
             </g>
             <!-- The tiny highlight in the mill hub follows the afternoon light. -->
-            <g class="glint" transform="translate(1056 418)">
+            <g class="glint" transform="translate(1056 420) scale(.6)">
               <path d="M-19 0L-3 -2L0 -16L2 -2L18 0L2 2L0 16L-3 2Z" fill="#fffbd7" />
               <path d="M0 0L-196 88L-52 31Z" fill="var(--lamp)" opacity=".42" />
             </g>
@@ -388,25 +406,53 @@ function newsStop(id: string) {
               {work.length > 0 && (
                 <ul>
                   {work.map((item) => (
-                    <li>
-                      <a
-                        class:list={['record', { illustrated: 'cover' in item }]}
-                        title={item.full}
-                        href={item.href}
-                        target={item.external ? '_blank' : undefined}
-                        rel={item.external ? 'noopener noreferrer' : undefined}
-                      >
-                        <time datetime={item.date}>{formatMonthYear(item.date)}</time>
-                        <span class="record-title">{item.title}</span>
-                        {'cover' in item ? (
-                          <>
-                            <span class="sr-only">Blog</span>
-                            <BlogCover slug={item.cover} compact />
-                          </>
-                        ) : (
-                          <span class="detail">{item.detail}</span>
-                        )}
-                      </a>
+                    <li class:list={{ headline: 'headline' in item }}>
+                      {'companion' in item && item.companion ? (
+                        <div class="record paired">
+                          <time datetime={item.date}>{formatMonthYear(item.date)}</time>
+                          <div class="pair">
+                            <span class="record-title">{item.title}</span>
+                            <div class="work-links">
+                              <a
+                                href={item.href}
+                                title={item.full}
+                                aria-label={'Paper on ' + item.title}
+                              >
+                                Paper
+                              </a>
+                              <a
+                                href={item.companion.href}
+                                title={item.companion.full}
+                                aria-label={'Blog post on ' + item.title}
+                                target={item.companion.external ? '_blank' : undefined}
+                                rel={item.companion.external ? 'noopener noreferrer' : undefined}
+                              >
+                                <span>{item.companion.title}</span>
+                              </a>
+                            </div>
+                          </div>
+                          <BlogCover slug={item.companion.cover} />
+                        </div>
+                      ) : (
+                        <a
+                          class="record"
+                          title={item.full}
+                          href={item.href}
+                          target={item.external ? '_blank' : undefined}
+                          rel={item.external ? 'noopener noreferrer' : undefined}
+                        >
+                          <time datetime={item.date}>{formatMonthYear(item.date)}</time>
+                          <span class="record-title">{item.title}</span>
+                          {'cover' in item ? (
+                            <>
+                              <span class="sr-only">Blog</span>
+                              <BlogCover slug={item.cover} compact={!('headline' in item)} />
+                            </>
+                          ) : (
+                            <span class="detail">{item.detail}</span>
+                          )}
+                        </a>
+                      )}
                     </li>
                   ))}
                 </ul>

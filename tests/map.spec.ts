@@ -58,7 +58,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(page).toHaveURL(/#life-sciences$/)
   await expect(marks).toHaveText('Helix Grove')
   await expect(
-    page.locator('#life-sciences').getByRole('link', { name: /ClinVar/ }),
+    page.locator('#life-sciences').getByRole('link', { name: /Pathogenicity prediction/ }),
   ).toHaveAttribute('href', '/research/evee')
   await expect(
     page.locator('#life-sciences').getByRole('link', { name: /Basecamp/ }),
@@ -117,6 +117,7 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(primer).toHaveText(/Primer with Basecamp/)
   await expect(primer.locator('time')).toHaveAttribute('datetime', '2026-12-10')
   await expect(primer).toHaveAttribute('href', 'https://www.goodfire.com/research/primer-steering')
+  await expect(page.locator('#life-sciences p')).toContainText('I joined Goodfire.')
   await expect(page.locator('#life-sciences p a[href*="primer"]')).toHaveCount(0)
   await expect(page.locator('.journal .updates')).toHaveCount(0)
   await expect(page.locator('.journal section > p')).toHaveCount(7)
@@ -125,8 +126,8 @@ test('the timeline stays chronological and the map follows the writing', async (
     "NeurIPS'25 workshop",
   )
   await expect(page.locator('#life-sciences .record-title')).toHaveText([
-    'Sequence pooling',
-    'ClinVar predictions',
+    'Covariance pooling',
+    'Pathogenicity prediction',
     'Primer with Basecamp',
   ])
   // Research topics overlap, so verify both topic order and the dates in each list.
@@ -150,21 +151,45 @@ test('the timeline stays chronological and the map follows the writing', async (
   expect((await map.boundingBox())!.y).toBeCloseTo(start!.y, 0)
   await expect(questions).toHaveAttribute('href', '/blog/questions')
   await expect(page.locator('#learning .record-title')).toHaveText([
-    'The Trifecta',
+    'Forward-forward networks',
     'Deep learning questions',
     'AI and the human body',
     'Tokenized autoencoders',
-    'Token-based SAEs',
     'SimpleStories',
   ])
   await expect(page.locator('#weights .record-title')).toHaveText([
     'Bilinear layers',
-    'Interpretable models',
+    'Deep interpretable models',
     'Tensor networks',
     'Tensor similarity',
   ])
   await expect(page.locator('#weights .record[href="/research/bilinear"]')).toHaveCount(1)
-  await expect(page.locator('#learning .record[href="/research/tokenized"]')).toHaveCount(1)
+  const paired = page.locator('#learning li').filter({ hasText: 'Tokenized autoencoders' })
+  await expect(paired.locator('.record-title')).toHaveCount(1)
+  await expect(paired.locator('img')).toHaveCount(1)
+  await expect(paired.getByRole('link')).toHaveCount(2)
+  for (const [element, href] of [
+    ['.record-title', '/research/tokenized'],
+    ['img', 'lesswrong.com'],
+  ] as const) {
+    const node = paired.locator(element)
+    await node.scrollIntoViewIfNeeded()
+    const target = await node.evaluate((el) => {
+      const rect = el.getBoundingClientRect()
+      return document
+        .elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+        ?.closest('a')
+        ?.getAttribute('href')
+    })
+    expect(target).toContain(href)
+  }
+  await expect(paired.getByRole('link', { name: /paper/i })).toHaveAttribute(
+    'href',
+    '/research/tokenized',
+  )
+  const writeup = paired.getByRole('link', { name: /blog post/i })
+  await expect(writeup).toHaveAttribute('href', /^https:\/\/www\.lesswrong\.com\//)
+  await expect(writeup).toHaveAttribute('target', '_blank')
   await expect(page.locator('#geometry a[href="/bae"]')).toHaveCount(1)
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
 })
@@ -181,6 +206,10 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
       return [width.toFixed(3), height.toFixed(3), left.toFixed(3), Math.round(top) + 0]
     })
   const initial = await frame()
+  const spokes = page.locator('.spokes')
+  const beacon = page.locator('.beacon')
+  const wheelStart = await spokes.getAttribute('transform')
+  const lightStart = await beacon.getAttribute('transform')
   const cabin = page.locator('.gondola')
   const start = await cabin.getAttribute('transform')
   const stations = await page
@@ -195,6 +224,7 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
   await expect(page.locator('.voyage header')).toHaveCSS('width', '1440px')
   expect((await page.locator('.voyage header').boundingBox())!.y).toBe(0)
   await page.getByRole('link', { name: 'Bilinear Peaks — Weights' }).click()
+  await expect(spokes).not.toHaveAttribute('transform', wheelStart!)
   await expect(cabin).not.toHaveAttribute('transform', start!)
   await expect.poll(frame).toEqual(initial)
   const sea = page.locator('.terrain')
@@ -212,6 +242,13 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
   expect(await frame()).toEqual(initial)
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
   await expect(page.locator('.island[aria-current]')).toHaveText('Cape Sentinel')
+  await expect(beacon).not.toHaveAttribute('transform', lightStart!)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('.mill')).toBeHidden()
+  await expect(beacon).toHaveAttribute('transform', lightStart!)
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await expect(page.locator('.mill')).toBeVisible()
+  await expect(beacon).not.toHaveAttribute('transform', lightStart!)
   expect(await frame()).toEqual(initial)
   for (const width of [320, 390, 405, 568, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width === 568 ? 320 : 825 })
@@ -260,7 +297,7 @@ test('every publication and update has an island and a newest-first index', asyn
         await expect(stop.locator('a[href="' + href + '"]').first()).toHaveCount(1)
       } else
         await expect(
-          stop.locator('.record[href="' + (await row.locator('a').getAttribute('href')) + '"]'),
+          stop.locator('li a[href="' + (await row.locator('a').getAttribute('href')) + '"]'),
         ).toHaveCount(1)
     }
     const dates = await rows

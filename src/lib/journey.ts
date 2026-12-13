@@ -10,6 +10,8 @@ const islands = Array.from(map.querySelectorAll<HTMLAnchorElement>('.island'))
 const summit = islands.findIndex((a) => a.hash === '#weights')
 const routes = Array.from(map.querySelectorAll<SVGPathElement>('.course'))
 const lengths = routes.map((leg) => leg.getTotalLength())
+const spokes = map.querySelector<SVGGElement>('.spokes')!
+const beacon = map.querySelector<SVGPathElement>('.beacon')!
 const boat = map.querySelector<SVGGElement>('.boat')!
 const sections = Array.from(page.querySelectorAll<HTMLElement>('.journal section'))
 const expand = page.querySelector<HTMLButtonElement>('.expand')!
@@ -93,6 +95,15 @@ function draw(now: number, snap = false) {
   grip.setAttribute('transform', `rotate(${angle})`)
   gondola.setAttribute('transform', `translate(${cabin.x} ${cabin.y})`)
   const p = routes[leg]!.getPointAtLength(t * lengths[leg]!)
+  // Local movements follow only the nearby legs, sharing the boat's easing.
+  if (!reduce.matches) {
+    spokes.setAttribute('transform', `rotate(${Math.min(position, 2) * 88})`)
+    const bearing =
+      leg === routes.length - 1 ? (Math.atan2(p.y - 1303, p.x - 385) * 180) / Math.PI : 9.37
+    beacon.setAttribute('transform', `rotate(${bearing})`)
+  } else {
+    beacon.setAttribute('transform', 'rotate(9.37)')
+  }
   boat.setAttribute('transform', `translate(${p.x} ${p.y})`)
 }
 function schedule() {

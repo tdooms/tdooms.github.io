@@ -36,27 +36,34 @@ export default defineConfig({
     {
       name: 'Spectral',
       cssVariable: '--font-spectral',
-      provider: fontProviders.google(),
-      weights: [500],
-      styles: ['normal'],
+      provider: fontProviders.local(),
+      options: {
+        variants: [{ src: ['./src/assets/fonts/spectral.woff2'], weight: 500, style: 'normal' }],
+      },
     },
     {
       name: 'Fira Sans',
       cssVariable: '--font-fira-sans',
-      provider: fontProviders.google(),
-      // Exactly the weights the site uses (font-medium/semibold/bold + body).
-      // Reading pages preload all four in Layout.astro. A weight used but only
-      // discovered via the render-blocking CSS arrives late and repaints the
-      // text LCP past the 1 s budget (this bit us with 500/600).
-      weights: [400, 500, 600, 700],
-      styles: ['normal'],
+      provider: fontProviders.local(),
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/firasans-400.woff2'], weight: 400, style: 'normal' },
+          { src: ['./src/assets/fonts/firasans-500.woff2'], weight: 500, style: 'normal' },
+          { src: ['./src/assets/fonts/firasans-600.woff2'], weight: 600, style: 'normal' },
+          { src: ['./src/assets/fonts/firasans-700.woff2'], weight: 700, style: 'normal' },
+        ],
+      },
     },
     {
       name: 'Fira Code',
       cssVariable: '--font-fira-code',
-      provider: fontProviders.google(),
-      weights: [400, 500],
-      styles: ['normal'],
+      provider: fontProviders.local(),
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/firacode.woff2'], weight: 400, style: 'normal' },
+          { src: ['./src/assets/fonts/firacode.woff2'], weight: 500, style: 'normal' },
+        ],
+      },
     },
   ],
   markdown: {

@@ -244,10 +244,11 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
   await expect(page.locator('.island[aria-current]')).toHaveText('Cape Sentinel')
   await expect(beacon).not.toHaveAttribute('transform', lightStart!)
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect(page.locator('.mill')).toBeHidden()
+  await expect(page.locator('.mill')).toBeVisible()
+  await expect(spokes).toHaveAttribute('transform', 'rotate(0)')
   await expect(beacon).toHaveAttribute('transform', lightStart!)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await expect(page.locator('.mill')).toBeVisible()
+  await expect(spokes).not.toHaveAttribute('transform', 'rotate(0)')
   await expect(beacon).not.toHaveAttribute('transform', lightStart!)
   expect(await frame()).toEqual(initial)
   for (const width of [320, 390, 405, 568, 768, 1024, 1440]) {

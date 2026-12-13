@@ -102,6 +102,7 @@ function draw(now: number, snap = false) {
       leg === routes.length - 1 ? (Math.atan2(p.y - 1303, p.x - 385) * 180) / Math.PI : 9.37
     beacon.setAttribute('transform', `rotate(${bearing})`)
   } else {
+    spokes.setAttribute('transform', 'rotate(0)')
     beacon.setAttribute('transform', 'rotate(9.37)')
   }
   boat.setAttribute('transform', `translate(${p.x} ${p.y})`)

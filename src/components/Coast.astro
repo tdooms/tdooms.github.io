@@ -176,20 +176,23 @@ const scenes = [
     >
       {id === 'cpp' && (
         <svg class="mill" viewBox="0 0 887 500" aria-hidden="true">
-          {/* Trace the inside of the painted rim, leaving the hub and water in front. */}
-          <clipPath id="mill-opening">
-            <path d="M530 417 A59 62 0 1 1 568 432 Q568 394 579 380 A18 18 0 1 0 554 381 Q537 391 530 417" />
-          </clipPath>
-          <g clip-path="url(#mill-opening)">
-            <ellipse cx="570" cy="370" rx="60" ry="63" fill="var(--mill-shadow)" />
-            <g transform="translate(570 370) scale(1 1.05)">
-              <g class="spokes" stroke="var(--oak)" stroke-width="5">
-                {Array.from({ length: 7 }, (_, i) => (
-                  <path transform={`rotate(${(i * 180) / 7})`} d="M0 -61V61" />
-                ))}
-              </g>
+          {/* The undershot wheel dips into the current. Only its lower rim meets the foam. */}
+          <path d="M531 404H587V434H529Z" fill="var(--oak)" />
+          <g transform="translate(570 370) scale(1 1.05)">
+            <circle r="59" fill="var(--mill-shadow)" />
+            <g class="spokes" stroke="var(--oak)" stroke-width="5">
+              {Array.from({ length: 7 }, (_, i) => (
+                <path transform={`rotate(${(i * 180) / 7})`} d="M0 -59V59" />
+              ))}
             </g>
+            <circle r="18" fill="var(--oak)" />
+            <circle r="8" fill="var(--mill-shadow)" opacity=".7" />
+            <circle cx="-2" cy="-2" r="3" fill="#fff3c2" />
           </g>
+          <path
+            fill="var(--froth)"
+            d="M520 436l13-2 -3-5 9 3q4-12 11-2l8-4 -2 6 11-3 4 4 16 2 -28 4Z"
+          />
         </svg>
       )}
       <span>{island}</span>
@@ -218,6 +221,7 @@ const scenes = [
 <style>
   .mill {
     --oak: #ffb348;
+    --froth: #fffdf0;
     --mill-shadow: #204343;
     position: absolute;
     inset: 0;
@@ -227,12 +231,8 @@ const scenes = [
   }
   :global([data-theme='dark']) .mill {
     --oak: #d3c78a;
+    --froth: #e5fff0;
     --mill-shadow: #123335;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .mill {
-      display: none;
-    }
   }
   .shallows {
     position: absolute;

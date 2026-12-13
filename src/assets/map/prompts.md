@@ -18,7 +18,7 @@ Three separate horizontal cutouts on a 1024 × 1536 transparent sprite sheet. Le
 
 Use the finished daylight headlands as a palette reference. Make four separate full-width cutouts on an 887 × 1774 transparent sheet with clear gaps at y=500, 903 and 1370. Avoid snow and mountains here.
 
-Top row Foundry Bay: a beautiful secluded old Flemish stepped-gable red brick WATERMILL with a single prominent golden oak paddle wheel seen almost face-on, at the waterline surrounded by slender pine trees and yellow autumn hardwoods. Lower rocks on the left. A short square brick chimney. A tiny splash at the wheel. No smoke.
+Top row Foundry Bay: a beautiful secluded old Flemish stepped-gable red brick WATERMILL with a single prominent golden oak paddle wheel seen almost face-on, at the waterline surrounded by slender pine trees and yellow autumn hardwoods. Lower rocks on the left. A short square brick chimney. An undershot wheel with a dry axle and open spokes. The current passes underneath, with a tiny splash where the bottom paddles enter the water. No smoke.
 
 2nd row Gradient Pass: narrow bright milky jade waterfalls cascading down a flight of three distinct sandstone ledges on the LEFT into a placid pool edged by a low windswept pine forest on the right. A tiny vivid red kayak pulled up on the right shore. No buildings.
 

@@ -1,54 +1,133 @@
 ---
-import dawn from '@/assets/map/dawn.avif'
-import moon from '@/assets/map/moon.avif'
+import north from '@/assets/map/north.avif'
+import northNight from '@/assets/map/northNight.avif'
+import south from '@/assets/map/south.avif'
+import southNight from '@/assets/map/southNight.avif'
 
-// Transparent scenes on the two theme sheets. The last three values place the
-// scene on the same chart as the route, using the centre of the waterline.
+// Source rows and their placement on the 1000 by 2200 nautical chart.
+// Keep the two themes registered so that the lift lands on the same ridge.
 const scenes = [
-  // left, top, width, height, x, y, scale
-  [0, 0, 554, 368, 320, 355, 0.87],
-  [569, 0, 553, 365, 725, 620, 0.74],
-  [0, 386, 550, 314, 240, 914, 0.71],
-  [555, 374, 567, 318, 715, 1200, 0.95],
-  [0, 709, 561, 311, 251, 1494, 0.79],
-  [564, 694, 558, 329, 703, 1775, 0.82],
-  [0, 1047, 546, 320, 296, 2093, 0.83],
+  // sheet, top, bottom, centre x, waterline y, chart width
+  [north, 0, 576, 312, 361, 532],
+  [north, 576, 1034, 735, 624, 470],
+  [north, 1034, 1536, 243, 914, 454],
+  [south, 0, 484, 715, 1200, 550],
+  [south, 484, 894, 248, 1496, 471],
+  [south, 894, 1332, 718, 1779, 491],
+  [south, 1332, 1774, 291, 2093, 503],
 ] as const
 ---
 
+<svg viewBox="0 0 1000 2200" class="tidelines" fill="none" aria-hidden="true">
+  <!-- Low, flat bands of shallow water keep the coast visible between stops. -->
+  <defs>
+    <path
+      id="shoal-west"
+      d="M11 0C-42 11 27 23 75 24S114 40 184 38 266 29 303 30 362 17 431 14 492 0 447 -4L313 -28 107 -26Z"
+    />
+    <path
+      id="shoal-east"
+      d="M5 0C-15 13 38 17 82 15S157 26 186 32 279 35 302 32 315 21 366 23 534 16 469 -5L356 -32 125 -26Z"
+    />
+  </defs>
+  <g class="shallows">
+    <use href="#shoal-west" transform="translate(63 326) scale(1.07 1.18)" />
+    <use href="#shoal-east" transform="translate(498 598) scale(.96 1.12)" />
+    <use href="#shoal-west" transform="translate(22 885) scale(.92 1.05)" />
+    <use href="#shoal-east" transform="translate(488 1167) scale(1.04 1.19)" />
+    <use href="#shoal-west" transform="translate(17 1461) scale(.98 1.16)" />
+    <use href="#shoal-east" transform="translate(481 1744) scale(1.02 1.21)" />
+    <use href="#shoal-west" transform="translate(45 2056) scale(1.02 1.12)" />
+  </g>
+  <g class="soundings">
+    <path d="M26 341c35 33 132 8 162 32 15 12 47 12 61 11m112-9c52 0 50-12 104-12M600 631c60 0 77 31 155 20m76-13c57-3 109-2 143-15" />
+    <path d="M34 913c40 11 77-2 121 18 27 12 62 10 91 8m93-11c34-15 68-1 118-19M562 1196c106-1 135 35 208 25m39-8c45-18 90-4 148-16" />
+    <path d="M35 1491c62 17 110-5 151 19 16 9 27 9 47 9m114-14c37-17 73-1 119-17M511 1772c77 17 117-3 151 19 14 9 53 13 96 11m50-13c32-15 95-2 141-13M38 2082c86 22 105 5 154 28 14 7 37 6 60 5m102-10c57-18 93-7 163-26" />
+  </g>
+  <g transform="translate(801 204)" class="north">
+    <circle r="49" stroke-width="1.5" stroke-dasharray="1.5 6.2" />
+    <circle r="41" opacity=".6" />
+    <path d="M0-68 10-8 58 0 10 8 0 62 -10 8 -58 0 -10-8Z" stroke-width="1.6" />
+    <path d="M0-68V0L-10-8ZM58 0H0L10-8ZM0 62V0L10 8ZM-58 0H0L-10 8Z" fill="currentColor" />
+    <path d="M0-68V0L10-8Z" fill="var(--color-primary)" stroke="none" />
+    <text text-anchor="middle" y="-80" font-size="26" fill="currentColor" stroke="none">
+      N
+    </text>
+  </g>
+</svg>
 <div
   aria-hidden="true"
   class="scenery"
-  style={`--dawn:url("${dawn.src}");--moon:url("${moon.src}")`}
+  style={{
+    '--north': `url("${north.src}")`,
+    '--south': `url("${south.src}")`,
+    '--north-night': `url("${northNight.src}")`,
+    '--south-night': `url("${southNight.src}")`,
+  }}
 >
-  {scenes.map(([left, top, w, h, x, y, scale]) => (
-    <div
-      style={{
-        left: `${x - (w * scale) / 2}px`,
-        top: `${y - h * scale}px`,
-        width: `${w * scale}px`,
-        height: `${h * scale}px`,
-        backgroundPosition: `${-left * scale}px ${-top * scale}px`,
-        backgroundSize: `${1122 * scale}px ${1402 * scale}px`,
-      }}
-    />
-  ))}
+  {scenes.map(([sheet, top, bottom, x, y, width]) => {
+    const row = bottom - top
+    const height = (width * row) / sheet.width
+    return (
+      <div
+        style={{
+          left: `${(x - width / 2) / 10}%`,
+          top: `${(y - height) / 22}%`,
+          width: `${width / 10}%`,
+          height: `${height / 22}%`,
+          backgroundImage: sheet === north ? 'var(--upper)' : 'var(--lower)',
+          backgroundPosition: `0 ${(100 * top) / (sheet.height - row)}%`,
+          backgroundSize: `100% ${(100 * sheet.height) / row}%`,
+        }}
+      />
+    )
+  })}
 </div>
 <style>
   .scenery {
     position: absolute;
-    inset: 0 auto auto 0;
-    transform-origin: 0 0;
-    width: 1000px;
-    height: 2200px;
+    inset: 0;
     pointer-events: none;
+    --upper: var(--north);
+    --lower: var(--south);
   }
   .scenery > div {
     position: absolute;
-    background-image: var(--dawn);
     background-repeat: no-repeat;
   }
-  :global([data-theme='dark']) .scenery > div {
-    background-image: var(--moon);
+  :global([data-theme='dark']) .scenery {
+    --upper: var(--north-night);
+    --lower: var(--south-night);
+  }
+  .tidelines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    color: var(--color-secondary);
+    --tide: #418c89;
+  }
+  :global([data-theme='dark']) .tidelines {
+    --tide: #56d3bc;
+  }
+  .shallows {
+    fill: var(--tide);
+    fill-opacity: 0.075;
+    stroke: var(--tide);
+    stroke-opacity: 0.2;
+    stroke-width: 1.6;
+  }
+  .soundings {
+    stroke: var(--tide);
+    opacity: 0.21;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+  }
+  .north {
+    stroke: currentColor;
+    opacity: 0.68;
+    font-family: var(--font-serif);
   }
 </style>

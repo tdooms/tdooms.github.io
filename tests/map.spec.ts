@@ -66,13 +66,17 @@ test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/map/')
-  const terrain = page.locator('.atlas-art')
+  const terrain = page.locator('.terrain')
   const current = page.locator('.island[aria-current]')
   await expect(current).toHaveText('Spawn Point')
-  const initial = await terrain.getAttribute('viewBox')
+  const initial = (await terrain.boundingBox())!
+  const initialTransform = await terrain.evaluate((el) => el.style.transform)
   await page.evaluate(() => scrollBy(0, 60))
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
-  expect(await terrain.getAttribute('viewBox')).toBe(initial)
+  expect(await terrain.evaluate((el) => el.style.transform)).toBe(initialTransform)
+  const after = (await terrain.boundingBox())!
+  for (const key of ['x', 'y', 'width', 'height'] as const)
+    expect(after[key]).toBeCloseTo(initial[key], 3)
   await page.getByRole('button', { name: 'Full map' }).click()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).not.toBeVisible()
@@ -101,30 +105,55 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(questions).toBeInViewport()
   expect((await map.boundingBox())!.y).toBeCloseTo(start!.y, 0)
   await expect(questions).toHaveAttribute('href', '/blog/questions')
+  await expect(page.locator('#weights .record-title')).toHaveText([
+    'Bilinear layers',
+    'Tokenized autoencoders',
+  ])
   await expect(page.locator('#weights a[href="/research/bilinear"]')).toHaveCount(1)
+  await expect(page.locator('#weights a[href="/research/tokenized"]')).toHaveCount(1)
   await expect(page.locator('#geometry a[href="/bae"]')).toHaveCount(1)
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
 })
 
-test('the coastline zooms with scroll, while the header spans the viewport', async ({ page }) => {
+test('the coastline holds its scale and horizontal position as the lift moves', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 860 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/map/')
-  const width = () =>
-    page
-      .locator('svg.atlas-art')
-      .evaluate((el) => Number(el.getAttribute('viewBox')!.split(' ')[2]))
-  const initial = await width()
+  const frame = () =>
+    page.locator('.terrain').evaluate((el) => {
+      const { width, height, left } = el.getBoundingClientRect()
+      // WebKit computes transformed heights by subtracting two floats.
+      return [width, height, left].map((value) => value.toFixed(3))
+    })
+  const initial = await frame()
   const cabin = page.locator('.gondola')
   const start = await cabin.getAttribute('transform')
+  const stations = await page
+    .locator('.cable use')
+    .evaluateAll((nodes) => nodes.map((el) => el.getBoundingClientRect().width))
+  expect(stations).toHaveLength(2)
+  const car = (await cabin.boundingBox())!
+  expect(car.width).toBeGreaterThan(0)
+  expect(car.width).toBeLessThan(Math.min(...stations))
   await page.evaluate(() => window.scrollBy(0, document.querySelector('#gaming')!.clientHeight / 2))
-  await expect.poll(width).toBeGreaterThan(initial * 1.15)
+  await expect.poll(frame).toEqual(initial)
   await expect(page.locator('.voyage header')).toHaveCSS('width', '1440px')
   expect((await page.locator('.voyage header').boundingBox())!.y).toBe(0)
   await page.getByRole('link', { name: 'Go to Weights' }).click()
   await expect(cabin).not.toHaveAttribute('transform', start!)
-  for (const width of [320, 390, 405, 768, 1024, 1440]) {
-    await page.setViewportSize({ width, height: 825 })
+  await expect.poll(frame).toEqual(initial)
+  const peak = await page.locator('.terrain').boundingBox()
+  await page.evaluate(() =>
+    window.scrollBy(0, document.querySelector('#weights')!.clientHeight / 2),
+  )
+  await expect
+    .poll(async () => (await page.locator('.terrain').boundingBox())!.y)
+    .toBeLessThan(peak!.y)
+  expect(await frame()).toEqual(initial)
+  for (const width of [320, 390, 405, 568, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: width === 568 ? 320 : 825 })
     const wraps = await page
       .locator('.record-title, .journal h2, .journal .demo')
       .evaluateAll((items) =>

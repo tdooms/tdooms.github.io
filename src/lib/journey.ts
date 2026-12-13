@@ -2,9 +2,6 @@ const page = document.querySelector<HTMLElement>('.voyage')!
 const sea = page.querySelector<HTMLElement>('.sea')!
 const map = sea.querySelector<HTMLElement>('.terrain')!
 const atlas = map.querySelector<SVGSVGElement>('.atlas-art')!
-const scenery = map.querySelector<HTMLElement>('.scenery')!
-const scenes = Array.from(scenery.querySelectorAll<HTMLElement>(':scope > div'))
-const cable = atlas.querySelector<SVGGElement>('.cable')!
 const wire = atlas.querySelector<SVGPathElement>('.wire')!
 const wireLength = wire.getTotalLength()
 const grip = atlas.querySelector<SVGPathElement>('.grip')!
@@ -24,10 +21,9 @@ const overview = page.querySelector('dialog')!
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 let current = -1
 let starts: number[] = []
-let width = 0,
-  height = 0
+let height = 0
 let frame = 0
-let halfWidths: number[] = []
+let scale = 1
 
 function activate(index: number) {
   sections[current]?.removeAttribute('data-current')
@@ -48,13 +44,9 @@ function activate(index: number) {
 // Measure the actual text flow. Long entries and large fonts can take more
 // than a viewport, so a fraction of document height would drift off course.
 function measure() {
-  if (overview.open) {
-    scenery.style.transform = `scale(${map.getBoundingClientRect().width / 1000})`
-    return
-  }
-  width = sea.clientWidth
-  height = sea.clientHeight
-  halfWidths = islands.map((el) => el.offsetWidth / 2 + 4)
+  if (overview.open) return
+  height = sea.getBoundingClientRect().height
+  scale = map.getBoundingClientRect().width / 1000
   const offset = parseFloat(getComputedStyle(sections[0]!).scrollMarginTop)
   starts = sections.map((section) =>
     Math.round(section.getBoundingClientRect().top + window.scrollY - offset),
@@ -63,7 +55,7 @@ function measure() {
 }
 function draw() {
   frame = 0
-  if (overview.open || !width || !height) return
+  if (overview.open || !scale || !height) return
   const y = Math.max(0, window.scrollY)
   const leg = Math.max(
     0,
@@ -79,28 +71,13 @@ function draw() {
 
   const from = points[leg]!,
     to = points[leg + 1]!
-  // Pull back while crossing the channel and ease into the next harbour.
-  // All motion follows the scroll position, with no idle animation or inertia.
-  const eased = t * t * (3 - 2 * t)
-  const crossing = Math.sin(Math.PI * t) ** 2
-  const scale = Math.min(width / 713, height / 508) * (1 - 0.24 * crossing)
-  const cx = 500 + (from.x + (to.x - from.x) * eased - 500) * (0.69 - crossing * 0.52)
-  const cy = from.y + (to.y - from.y) * eased - 142 + crossing * 88
-  const left = width / 2 - cx * scale
-  const top = height / 2 - cy * scale
-  atlas.setAttribute(
-    'viewBox',
-    `${-left / scale} ${-top / scale} ${width / scale} ${height / scale}`,
-  )
-  scenery.style.transform = `translate(${left}px,${top}px) scale(${scale})`
-  // Let the two shores come into focus together during a crossing.
-  // The lift and its mountain share one opacity, even at the edge of the map.
-  scenes.forEach((scene, i) => {
-    const proximity = Math.max(0, 1 - Math.abs(i - leg - t))
-    const opacity = String(0.13 + 0.87 * Math.sin(Math.PI * Math.min(0.5, proximity)) ** 2)
-    scene.style.opacity = opacity
-    if (i === summit) cable.style.opacity = opacity
-  })
+  // Only move the paper north/south. At either end leave the chart still
+  // as the boat moves so the first and last coastlines stay in view.
+  const harbour = from.y + (to.y - from.y) * t
+  const travel = Math.max(0, scale * 2200 - height * 0.86)
+  const distanceNorth = Math.min(travel, Math.max(0, harbour * scale - height * 0.41))
+  const top = height * 0.07 - distanceNorth
+  map.style.transform = `translate(-50%, ${-distanceNorth}px)`
   const ascent = Math.max(0, Math.min(1, (leg + t - summit + 1) / 2))
   const distance = wireLength * (0.11 + ascent * 0.78)
   const cabin = wire.getPointAtLength(distance)
@@ -116,16 +93,8 @@ function draw() {
   )
   islands.forEach((a, i) => {
     const pos = top + points[i]!.y * scale
-    const x = left + points[i]!.x * scale
-    a.style.left = x + 'px'
-    a.style.top = pos + 'px'
-    // A shore label should disappear at the frame rather than get cropped.
-    const margin = halfWidths[i]! + width * 0.045
-    const clipped =
-      pos < Math.max(22, height * 0.11) ||
-      pos > height - Math.max(28, height * 0.11) ||
-      x < margin ||
-      x > width - margin
+    const edge = Math.max(16, height * 0.06)
+    const clipped = pos < edge || pos > height - edge
     if (a.inert !== clipped) a.inert = clipped
   })
 }
@@ -136,16 +105,10 @@ function schedule() {
 expand.hidden = nav.hidden = false
 expand.addEventListener('click', () => {
   overview.querySelector('.chart')!.append(map)
-  atlas.setAttribute('viewBox', '0 0 1000 2200')
-  scenes.forEach((scene) => scene.style.removeProperty('opacity'))
-  cable.style.removeProperty('opacity')
-  islands.forEach((a, i) => {
+  islands.forEach((a) => {
     a.inert = false
-    a.style.left = points[i]!.x / 10 + '%'
-    a.style.top = points[i]!.y / 22 + '%'
   })
   overview.showModal()
-  measure()
 })
 overview.addEventListener('close', () => {
   sea.prepend(map)

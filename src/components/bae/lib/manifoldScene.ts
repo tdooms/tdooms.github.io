@@ -210,7 +210,7 @@ export class ManifoldScene {
     this.controls.dampingFactor = LOOK.damping
     this.controls.rotateSpeed = LOOK.rotateSpeed
     this.controls.autoRotateSpeed = LOOK.autoRotateSpeed
-    this.controls.addEventListener('change', () => (this.dirty = true))
+    this.controls.addEventListener('change', this.invalidate)
 
     canvas.addEventListener('pointermove', this.onPointerMove)
     canvas.addEventListener('pointerleave', this.onPointerLeave)
@@ -223,26 +223,25 @@ export class ManifoldScene {
     this.resizeObs.observe(canvas)
     this.unsubscribeTheme = theme.subscribe(this.setTheme)
     this.resize()
-    this.rafId = requestAnimationFrame(this.tick)
   }
 
   // ─── Public API (called from the Svelte wrapper) ──────────────────────
 
   setAxesVisible(visible: boolean): void {
     this.axes.visible = visible
-    this.dirty = true
+    this.invalidate()
   }
 
   setClusterMode(on: boolean): void {
     this.clusterMode = on
     this.uniforms.uMode.value = on ? 1 : 0
     if (!on) this.cb.onLabels([]) // clear stale labels
-    this.dirty = true
+    this.invalidate()
   }
 
   setAutoRotate(on: boolean): void {
     this.controls.autoRotate = on
-    this.dirty = true
+    this.invalidate()
   }
 
   // Keep the camera, but stop rendering and keyboard input in a hidden panel.
@@ -255,9 +254,9 @@ export class ManifoldScene {
     this.onPointerLeave()
     if (active) {
       this.resize()
-      this.rafId = requestAnimationFrame(this.tick)
     } else {
       cancelAnimationFrame(this.rafId)
+      this.rafId = 0
     }
   }
 
@@ -271,6 +270,7 @@ export class ManifoldScene {
     this.canvas.removeEventListener('keyup', this.onKeyUp)
     this.canvas.removeEventListener('blur', this.clearKeys)
     window.removeEventListener('blur', this.clearKeys)
+    this.controls.removeEventListener('change', this.invalidate)
     this.controls.dispose()
     this.mesh.geometry.dispose()
     this.mesh.material.dispose()
@@ -292,7 +292,7 @@ export class ManifoldScene {
     const [tx, ty, tz] = this.points.eigvals.map(tint) as [THREE.Color, THREE.Color, THREE.Color]
     this.axesPos.setColors(tx, ty, tz)
     this.axesNeg.setColors(tx, ty, tz)
-    this.dirty = true
+    this.invalidate()
   }
 
   private resize = (): void => {
@@ -302,14 +302,26 @@ export class ManifoldScene {
     this.renderer.setSize(w, h, false)
     this.camera.aspect = w / h
     this.camera.updateProjectionMatrix()
+    this.invalidate()
+  }
+
+  // OrbitControls emits change while damping. Once the camera settles there
+  // is no work until an input, resize or palette change wakes the scene.
+  private requestFrame(): void {
+    if (this.active && !this.rafId) this.rafId = requestAnimationFrame(this.tick)
+  }
+
+  private invalidate = (): void => {
     this.dirty = true
+    this.requestFrame()
   }
 
   private tick = (): void => {
+    this.rafId = 0
     this.flyCamera()
     this.pickFromPending()
     this.controls.update()
-    if (this.controls.autoRotate) this.dirty = true // keep rendering while spinning
+    if (this.controls.autoRotate) this.invalidate()
     if (this.dirty) {
       this.renderer.render(this.scene, this.camera)
       // Rendering refreshes the camera matrices used for label projection.
@@ -317,13 +329,13 @@ export class ManifoldScene {
       this.projectCentroids()
       this.dirty = false
     }
-    this.rafId = requestAnimationFrame(this.tick)
   }
 
   // ─── Pointer / hover ──────────────────────────────────────────────────
 
   private onPointerMove = (e: PointerEvent): void => {
     this.pending = e
+    this.requestFrame()
   }
   private onPointerLeave = (): void => {
     this.pending = null
@@ -405,6 +417,7 @@ export class ManifoldScene {
     const k = e.key.toLowerCase()
     if (!NAV_KEYS.has(k)) return
     this.heldKeys.add(k)
+    this.requestFrame()
     e.preventDefault()
   }
   private onKeyUp = (e: KeyboardEvent): void => {
@@ -428,7 +441,7 @@ export class ManifoldScene {
     if (this.heldKeys.has('q')) this._move.addScaledVector(this.camera.up, -s)
     this.camera.position.add(this._move)
     this.controls.target.add(this._move)
-    this.dirty = true
+    this.invalidate()
   }
 
   // ─── Centroid label projection ────────────────────────────────────────

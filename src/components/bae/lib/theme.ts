@@ -44,11 +44,31 @@ const readTheme = (): Theme => {
     base200: cssVar('base-200'),
     base300,
     baseContent,
-    // Pale tint of the primary colour — the low end of the sequential rank ramp,
-    // so the UMAP follows the chosen palette.
-    // Mix from already-resolved hexes: canvas fillStyle can't resolve `var()`,
-    // so a var()-based color-mix here would silently fall back to white.
-    primarySoft: toHex(`color-mix(in oklch, ${primary} 42%, ${base100})`),
+    // Half-rank steps from deep water through pine, sunlit grass and clay.
+    rankColors:
+      document.documentElement.dataset.theme === 'dark'
+        ? [
+            '#9c9adf',
+            '#79b8ed',
+            '#52cecf',
+            '#87dfa4',
+            '#f3d677',
+            '#ffaa63',
+            '#f88572',
+            '#ec789a',
+            '#cb83c2',
+          ]
+        : [
+            '#574d87',
+            '#4278a1',
+            '#248a90',
+            '#60a86e',
+            '#d1ac3d',
+            '#e88740',
+            '#cf5e44',
+            '#ad4763',
+            '#743f71',
+          ],
     muted: toHex(`color-mix(in oklch, ${baseContent} 75%, ${base100})`),
     faint: toHex(`color-mix(in oklch, ${baseContent} 68%, ${base100})`),
   }

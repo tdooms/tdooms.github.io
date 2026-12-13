@@ -49,7 +49,7 @@ test('equations load only for composites and remain readable while formatting lo
   expect(requests).toEqual([])
   await page.getByRole('link', { name: /Alpha contexts/ }).click()
   // A short viewport makes the delayed equation growth require repositioning.
-  await page.setViewportSize({ width: 390, height: 320 })
+  await page.setViewportSize({ width: 768, height: 480 })
   await page.getByRole('button', { name: 'Details', exact: true }).click()
   const details = page.getByRole('complementary', { name: 'Composite details' })
   await details.getByRole('button', { name: /^density/ }).click()
@@ -70,8 +70,8 @@ test('equations load only for composites and remain readable while formatting lo
         box !== null &&
         box.x >= 8 &&
         box.y >= 8 &&
-        box.x + box.width <= 382 &&
-        box.y + box.height <= 312
+        box.x + box.width <= 760 &&
+        box.y + box.height <= 472
       )
     })
     .toBe(true)
@@ -129,7 +129,7 @@ test('a malformed histogram fails at loading and leaves the overview reachable',
 }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
-  await page.setViewportSize({ width: 375, height: 812 })
+  await page.setViewportSize({ width: 768, height: 812 })
   await page.route('**/latent_01627.json', (route) =>
     route.fulfill({
       headers: { 'access-control-allow-origin': '*' },

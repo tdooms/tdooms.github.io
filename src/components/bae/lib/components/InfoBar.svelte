@@ -67,17 +67,19 @@
   })
 </script>
 
-<!-- Keep the home link, active ID and search available on phones. Add the
+<!-- Keep the home link, active ID and search available on tablets. Add the
      full breadcrumb and statistics only when their groups fit beside search. -->
 <header
-  class="border-base-200 bg-base-100 flex h-14 items-center justify-between gap-4 border-b pr-0 pl-3"
+  class="border-base-200 bg-base-100 flex h-14 items-center justify-between gap-2 border-b pl-2 sm:gap-4 sm:pl-3"
 >
   <nav aria-label="breadcrumb" class="flex shrink-0 items-center gap-3">
     <div class="flex items-center">
       <a href="/" class="icon-button text-secondary" aria-label="Home">
         <Mark />
       </a>
-      {#if route.compositeId}
+      {#if !route.compositeId}
+        <span class="ml-2 font-[Georgia,serif] text-2xl tracking-tight">Atlas</span>
+      {:else}
         <a
           href={overviewHref}
           class="icon-button text-base-content/65"
@@ -122,7 +124,7 @@
         {@const compositeId = String(data.meta.latent_id)}
         <span class="text-base-content/20 hidden sm:inline" aria-hidden="true">/</span>
         <HoverCard side="bottom" align="start">
-          <span>{compositeId}</span>
+          <span class="text-primary font-semibold">{compositeId}</span>
           {#snippet tip()}
             <StatTip label="composite" value={compositeId}>
               The active composite. Each composite is a matrix B that combines encoder latents in
@@ -149,7 +151,7 @@
   <!-- At md and above, this group aligns with the 20rem results sidebar. -->
   <div class="flex w-56 min-w-0 items-center gap-2 pr-3 sm:w-64 md:w-80">
     <label
-      class="border-base-200 bg-base-200 focus-within:bg-base-100 focus-within:outline-primary flex h-10 min-w-0 flex-1 items-center gap-2 rounded border px-3 text-sm focus-within:outline-2"
+      class="border-base-200 bg-base-200/60 focus-within:bg-base-100 focus-within:outline-primary flex h-10 min-w-0 flex-1 items-center gap-2 rounded-lg border px-2 text-base focus-within:outline-2 sm:px-3 sm:text-sm"
     >
       <svg
         class="h-4 w-4 opacity-60"
@@ -172,10 +174,12 @@
         onkeydown={onKey}
         type="search"
         class="h-full min-w-0 flex-1 outline-none"
-        placeholder="search descriptions…"
+        placeholder="Search"
         aria-label="search composite descriptions"
       />
-      <kbd class="hidden lg:inline-flex" aria-hidden="true">⌘/Ctrl K</kbd>
+      <kbd class="hidden lg:inline-flex" aria-hidden="true">
+        {navigator.platform.startsWith('Mac') ? '⌘ K' : 'Ctrl K'}
+      </kbd>
     </label>
     <ThemeToggle class="border-base-content/20 text-base-content size-9 rounded-full border" />
   </div>

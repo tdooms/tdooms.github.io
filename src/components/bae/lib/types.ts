@@ -52,7 +52,7 @@ export interface Theme {
   base200: string
   base300: string
   baseContent: string
-  primarySoft: string
+  rankColors: string[]
   muted: string
   faint: string
 }

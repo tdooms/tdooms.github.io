@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { test, expect } from './fixtures/atlas'
 
-test.use({ viewport: { width: 375, height: 812 }, hasTouch: true })
+test.use({ viewport: { width: 768, height: 812 }, hasTouch: true })
 
 // Observe rendered output over successive browser frames, without reading
 // application state or chart-library options. Start before opening a panel
@@ -40,7 +40,7 @@ function canvasFrames(page: Page, selector: string) {
   }, selector)
 }
 
-test('phone overview exposes curated results by touch and switches to search results', async ({
+test('tablet overview exposes curated results by touch and switches to search results', async ({
   page,
 }) => {
   await page.goto('/bae/')
@@ -62,7 +62,7 @@ test('phone overview exposes curated results by touch and switches to search res
   await expect(results).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('link', { name: /Beta contexts/ })).toBeInViewport()
   await expect(page.getByRole('link', { name: /Alpha contexts/ })).not.toBeVisible()
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(768)
 
   await page.setViewportSize({ width: 1024, height: 900 })
   await expect(page.getByRole('region', { name: 'Overview plot' }).locator('canvas')).toBeVisible()
@@ -70,7 +70,7 @@ test('phone overview exposes curated results by touch and switches to search res
   await expect(plot).not.toBeVisible()
 })
 
-test('phone composite details and neighbours remain accessible by keyboard and touch', async ({
+test('tablet composite details and neighbours remain accessible by keyboard and touch', async ({
   page,
 }) => {
   await page.goto('/bae/?composite=1627')
@@ -95,7 +95,7 @@ test('phone composite details and neighbours remain accessible by keyboard and t
     await expect(heading).toBeInViewport()
   }
   await expect(details).toContainText('alpha')
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(768)
 
   await page.getByRole('button', { name: 'Related', exact: true }).tap()
   const neighbours = page.getByRole('complementary', { name: 'Closest neighbours' })
@@ -113,7 +113,7 @@ test('phone composite details and neighbours remain accessible by keyboard and t
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440)
 })
 
-test('phone statistic popovers escape the scrolling panel and support native dismissal', async ({
+test('tablet statistic popovers escape the scrolling panel and support native dismissal', async ({
   page,
 }) => {
   await page.goto('/bae/?composite=1627')
@@ -155,7 +155,7 @@ test('phone statistic popovers escape the scrolling panel and support native dis
   await density.focus()
   await density.press('Enter')
   await expect(popup).toBeVisible()
-  await page.touchscreen.tap(373, 810)
+  await page.touchscreen.tap(766, 810)
   await expect(popup).toHaveCount(0)
 })
 
@@ -241,4 +241,48 @@ test('reduced motion renders charts without an animated entrance and leaves rota
   await page.getByRole('button', { name: 'Plot', exact: true }).tap()
   await rotate.tap()
   await expect(rotate).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('phones keep the exact link without downloading the viewer or its data', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        async writeText(value: string) {
+          document.body.dataset.copied = value
+        },
+      },
+    })
+  })
+  const downloads: string[] = []
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname
+    if (
+      /\.(feather|json)$|\/(Explorer|Overview|three|echarts|client|disclose-version)\..*\.js$/i.test(
+        path,
+      )
+    )
+      downloads.push(path)
+  })
+  await page.goto('/bae/?composite=01627&q=Alpha')
+  const url = page.url()
+  const copy = page.getByRole('button', { name: 'Copy Atlas link' })
+  await expect(copy).toBeInViewport()
+  await expect(page.getByRole('link', { name: 'Read the paper' })).toHaveAttribute(
+    'href',
+    '/bilinear-autoencoders',
+  )
+  await copy.tap()
+  await expect(page.locator('body')).toHaveAttribute('data-copied', url)
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(page.getByText('Link copied')).toBeInViewport()
+  await expect(page.locator('canvas')).toHaveCount(0)
+  expect(downloads).toEqual([])
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(page.getByRole('heading', { name: 'Alpha contexts' })).toBeVisible()
+  await expect(page.getByRole('searchbox')).toHaveValue('Alpha')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await expect(copy).toBeVisible()
+  await expect(page.locator('canvas')).toHaveCount(0)
+  await expect(page).toHaveURL(url)
 })

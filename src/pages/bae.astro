@@ -1,9 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro'
-import Explorer from '../components/Explorer.svelte'
+import Shore from '../components/Shore.astro'
 import { BASE_DISPLAY, NAME_DISPLAY } from '../components/bae/lib/manifest'
 import indexFiles from '../components/bae/lib/index-files.json'
 import { dataUrl, localIndex } from '../components/bae/lib/data'
+
+// Leave phones in either orientation on the lightweight paper and sharing view.
+const media = '(min-width: 768px) and (min-height: 480px)'
 ---
 
 <Layout
@@ -15,6 +18,7 @@ import { dataUrl, localIndex } from '../components/bae/lib/data'
     {indexFiles.map((path) => (
       <link
         rel="preload"
+        {media}
         as="fetch"
         fetchpriority="high"
         href={dataUrl(path)}
@@ -22,24 +26,98 @@ import { dataUrl, localIndex } from '../components/bae/lib/data'
       />
     ))}
   </Fragment>
-  <Explorer client:only="svelte">
-    <main
-      slot="fallback"
-      class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center"
-    >
-      <h1 class="text-2xl font-medium">Atlas</h1>
-      <p class="text-balance">
-        {BASE_DISPLAY} · {NAME_DISPLAY} · Bilinear autoencoder
+  <main id="intro" data-media={media} class="h-full overflow-auto px-5 text-center">
+    <div class="mx-auto flex min-h-full max-w-xs flex-col items-center justify-center gap-3 py-6">
+      <div class="w-48">
+        <Shore scene="papers" />
+      </div>
+      <h1 class="font-[Georgia,serif] text-3xl tracking-tight">Atlas</h1>
+      <p class="text-sm text-secondary">
+        {BASE_DISPLAY} · {NAME_DISPLAY}
       </p>
-      <p role="status" class="text-base-content/70">
+      <p id="loading" role="status" hidden>
         Loading the atlas…
       </p>
-      <noscript>
-        <p>This interactive atlas needs JavaScript enabled.</p>
-      </noscript>
-      <a href="/" class="text-primary underline underline-offset-4">
-        Home
-      </a>
-    </main>
-  </Explorer>
+      <div id="small-screen" hidden>
+        <p class="text-balance leading-relaxed">
+          Open this link on a larger screen to explore the 3D plots.
+        </p>
+        <button
+          id="copy"
+          type="button"
+          class="mt-4 min-h-11 cursor-pointer rounded-full bg-secondary px-5 text-sm font-medium text-base-100"
+          aria-live="polite"
+        >
+          Copy Atlas link
+        </button>
+        <p id="link" class="mt-2 select-all text-sm wrap-anywhere" hidden></p>
+      </div>
+      <noscript>Open the Atlas on a larger screen with JavaScript enabled.</noscript>
+      <nav class="flex items-center gap-6 text-sm text-primary underline-offset-4">
+        <a href="/bilinear-autoencoders" class="py-3 hover:underline">
+          Read the paper
+        </a>
+        <a href="/" class="py-3 hover:underline">
+          Home
+        </a>
+      </nav>
+    </div>
+  </main>
 </Layout>
+
+<style>
+  #intro :global(.shore) {
+    position: static;
+    width: 100%;
+  }
+</style>
+
+<script>
+  const intro = document.querySelector<HTMLElement>('#intro')!
+  const target = document.createElement('div')
+  target.className = 'contents'
+  const media = matchMedia(intro.dataset.media!)
+  const small = document.querySelector<HTMLElement>('#small-screen')!
+  const loading = document.querySelector<HTMLElement>('#loading')!
+  const copy = document.querySelector<HTMLButtonElement>('#copy')!
+  const link = document.querySelector<HTMLElement>('#link')!
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href)
+      copy.textContent = 'Link copied'
+    } catch {
+      link.textContent = location.href
+      link.hidden = false
+      copy.textContent = 'Select the link below'
+    }
+  }
+
+  let stop: (() => void) | undefined
+  async function sync() {
+    small.hidden = media.matches
+    loading.hidden = !media.matches
+    if (!media.matches) {
+      stop?.()
+      stop = undefined
+      target.replaceWith(intro)
+      return
+    }
+    try {
+      const [{ mount, unmount }, { default: Explorer }] = await Promise.all([
+        import('svelte'),
+        import('../components/Explorer.svelte'),
+      ])
+      if (!media.matches || stop) return
+      intro.replaceWith(target)
+      const app = mount(Explorer, { target })
+      stop = () => void unmount(app)
+      copy.textContent = 'Copy Atlas link'
+      link.hidden = true
+    } catch {
+      target.replaceWith(intro)
+      loading.textContent = 'The Atlas couldn’t load. Reload the page to try again.'
+    }
+  }
+  media.addEventListener('change', sync)
+  void sync()
+</script>

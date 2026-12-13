@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { MediaQuery } from 'svelte/reactivity'
   import { goto, route } from '$lib/navigation.svelte'
-  import { format, number as echartsNumber } from 'echarts/core'
+  import { format } from 'echarts/core'
   import type { CallbackDataParams } from 'echarts/types/dist/shared'
   import { bindChart } from '../chart'
   import { padId } from '../data'
@@ -25,6 +26,7 @@
     composites: Composite[]
     labelOf?: Record<number, string>
   } = $props()
+  const narrow = new MediaQuery('(max-width: 1023px)')
   let node: HTMLDivElement
   let chart = $state<ReturnType<typeof bindChart> | null>(null)
 
@@ -44,10 +46,7 @@
     }
   })
 
-  $effect(() => {
-    const c = chart
-    if (!c) return
-    const t = $theme
+  const points = $derived.by(() => {
     // Normalise importance so a uniform composite contributes 1.0 (`× uniform`
     // in the tooltip). Backend ships values that sum to 1 across composites,
     // so multiplying by m gives mean = 1.
@@ -67,23 +66,23 @@
       ] satisfies OverviewValue,
       name: String(c.id),
     }))
-    // ECharts visualMap doesn't auto-derive bounds (VisualMapModel.js: "we do
-    // not support the feature 'auto min/max'") — compute extent and round to
-    // nice numbers via ECharts' own `nice()` (the helper its axes use).
-    // Effective rank is the better discriminator: support (encoder count) is
-    // a near-uniform integer in [k, 2k]; rank spans a smooth real range that
-    // separates "single-direction" composites from "multi-direction" ones.
-    const ranks = composites.map((c) => c.rank)
-    const rankMin = echartsNumber.nice(Math.min(...ranks), true)
-    const rankMax = echartsNumber.nice(Math.max(...ranks), false)
     // Importance is heavy-tailed: sqrt compresses the long tail; modest
     // amplitude so dots stay readable rather than showy.
     const impMax = Math.max(...data.map((d) => d.value[6]))
-    const symSize = (val: OverviewValue) => 2.4 + 7.2 * Math.sqrt(val[6] / impMax)
+    return { data, impMax }
+  })
+
+  $effect(() => {
+    const c = chart
+    if (!c) return
+    const t = $theme
+    const { data, impMax } = points
+    const scale = narrow.current ? 0.52 : 0.76
+    const symSize = (val: OverviewValue) => scale * (2.4 + 7.2 * Math.sqrt(val[6] / impMax))
     c.set({
       backgroundColor: 'transparent',
       animationDuration: 350,
-      grid: { left: 16, right: 16, top: 16, bottom: 56, containLabel: false },
+      grid: { left: 16, right: 16, top: 20, bottom: 84, containLabel: false },
       tooltip: {
         // Stay above the point; clamp at plot edges instead of swapping sides.
         position: 'top',
@@ -117,32 +116,37 @@
       },
       // UMAP axes are dimensionless — the absolute coordinates carry no
       // meaning, only relative neighbourhoods do. Hiding labels/lines/ticks
-      // keeps the chart purely about the layout. ``scale: true`` still
-      // pads the data extent so dots aren't clipped.
+      // keeps the chart purely about the layout. The grid supplies padding.
       xAxis: {
         type: 'value',
-        scale: true,
+        min: 'dataMin',
+        max: 'dataMax',
         show: false,
       },
       yAxis: {
         type: 'value',
-        scale: true,
+        min: 'dataMin',
+        max: 'dataMax',
         show: false,
       },
       visualMap: {
         type: 'continuous',
         dimension: 5, // value[5] = rank
-        min: rankMin,
-        max: rankMax,
+        // 98% of this model's ranks are below 5. Keep the long tail visible
+        // at the upper stop and the original values in the point tooltips.
+        min: 1,
+        max: 5,
+        formatter: (value: unknown) =>
+          Number(value) >= 5 ? '5+' : String(Math.round(Number(value) * 100) / 100),
         bottom: 12,
         left: 'center',
         calculable: true,
         orient: 'horizontal',
         itemWidth: 14,
-        itemHeight: 140,
-        textStyle: { fontSize: 11, color: t.muted },
-        text: ['', 'rank'], // label on the right (max side)
-        inRange: { color: [t.primarySoft, t.primary] },
+        itemHeight: 224,
+        textStyle: { fontSize: 12, color: t.muted },
+        text: ['', 'rank'],
+        inRange: { color: t.rankColors },
       },
       series: [
         {

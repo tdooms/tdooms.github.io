@@ -6,7 +6,7 @@ test('Atlas skips its header, announces search counts and restores the reading p
 }) => {
   // macOS WebKit uses Option+Tab to include links and buttons by default.
   const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
-  await page.setViewportSize({ width: 375, height: 812 })
+  await page.setViewportSize({ width: 768, height: 812 })
   await page.goto('/bae/')
   await expect(page.getByRole('img', { name: /^UMAP overview of 2 composites/ })).toBeVisible()
   const heading = page.getByRole('heading', { level: 1, name: 'Atlas', exact: true })
@@ -68,10 +68,10 @@ test('a completed composite request does not take focus from someone typing', as
   }
 })
 
-test('phone charts describe their data and expose their plotted values by keyboard', async ({
+test('tablet charts describe their data and expose their plotted values by keyboard', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
+  await page.setViewportSize({ width: 768, height: 812 })
   await page.goto('/bae/?composite=1627')
   const plot = page.getByRole('application', { name: /^3D scatter of 4 sampled token contexts/ })
   await expect(plot).toBeVisible()
@@ -104,7 +104,7 @@ test('phone charts describe their data and expose their plotted values by keyboa
     '1',
     'X',
   ])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(768)
   await spectrum.locator('summary').press('Space')
   await expect(spectrum.locator('table')).toHaveCount(0)
 })

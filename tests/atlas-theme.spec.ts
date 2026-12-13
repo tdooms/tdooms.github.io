@@ -84,14 +84,14 @@ test('Atlas overview recolours its chart while preserving a narrowed rank range'
       ...args: Parameters<typeof fillText>
     ) {
       const [text, x, y] = args
-      if (this.canvas instanceof HTMLCanvasElement && (text === '2' || text === '5')) {
+      if (this.canvas instanceof HTMLCanvasElement && (text === '1' || text === '5+')) {
         const metrics = this.measureText(text)
         const point = new DOMPoint(
           x + (metrics.actualBoundingBoxRight - metrics.actualBoundingBoxLeft) / 2,
           y + (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent) / 2,
         ).matrixTransform(this.getTransform())
         this.canvas.setAttribute(
-          `data-rank-${text === '2' ? 'minimum' : 'maximum'}`,
+          `data-rank-${text === '1' ? 'minimum' : 'maximum'}`,
           JSON.stringify({ x: point.x, y: point.y }),
         )
       }
@@ -116,11 +116,11 @@ test('Atlas overview recolours its chart while preserving a narrowed rank range'
     }
     return { minimum: pointOf('minimum'), maximum: pointOf('maximum') }
   })
-  // The fixture's ranks are 2 and 3, on the displayed extent [2, 5]. Raising
-  // the lower handle one quarter of the bar excludes rank 2 and retains 3.
+  // The fixture's ranks are 2 and 3, on the displayed extent [1, 5+]. Raising
+  // the lower handle to rank 2.5 excludes rank 2 and retains 3.
   await page.mouse.move(minimum.x, minimum.y)
   await page.mouse.down()
-  await page.mouse.move(minimum.x + (maximum.x - minimum.x) / 4, minimum.y, { steps: 5 })
+  await page.mouse.move(minimum.x + (maximum.x - minimum.x) * 0.375, minimum.y, { steps: 5 })
   await page.mouse.up()
   await page.mouse.move(0, 0)
   await expect.poll(async () => canvasPixels((await canvas.elementHandle())!)).not.toBe(fullRange)

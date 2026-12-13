@@ -12,7 +12,7 @@ Keep project guidance in this file. Do not commit review logs, local agent setti
 - The Atlas HTML preloads the three shared index files through the same URL builder as Explorer, and supplies a loading fallback before hydration. Production builds serve a snapshot of the three overview files alongside the site. Rebuild after updating the model data. If the snapshot is unavailable or a custom `VITE_DATA_URL` is set, all files load from the configured origin. KaTeX loads with the first equation; share its in-flight promise across instances so WebKit does not duplicate the download.
 - Arrow decoding and coordinate conversion live in `bae/lib/arrow.ts` and `manifold.ts`. Validate the transport boundary; never fill missing scientific data with zeros.
 - Validate every context token against the vocabulary before exposing a composite. Renderers consume the verified data; they must not discover missing tokens after the loading error boundary.
-- `Manifold.svelte` owns a Three.js scene for its current points, pauses it while hidden, and disposes it on replacement. Custom shaders must convert linear colours to the renderer's output colour space. Charts import only the ECharts features they use.
+- `Manifold.svelte` owns a Three.js scene for its current points, stops requesting frames when idle or hidden, and disposes it on replacement. Custom shaders must convert linear colours to the renderer's output colour space. Charts import only the ECharts features they use.
 - `tsconfig.json` owns import aliases. Imported Atlas code is maintained here and follows the same type and formatting checks as the rest of the site.
 
 ## Styling and content
@@ -23,15 +23,15 @@ Keep the background still and attached to the document so it scrolls with the wr
 
 Light is the default. The manual toggle persists to localStorage, restores before paint, and resynchronizes on native `pageshow`. Atlas canvas renderers subscribe to the shared theme store because CSS cannot repaint a canvas.
 
-Layout owns the global CSS and KaTeX stylesheet. Avoid importing those styles again in islands. Keep interactive demos lazy with `client:visible`; Atlas is the full-page `client:only` exception.
+Layout owns the global CSS and KaTeX stylesheet. Avoid importing those styles again in islands. Keep interactive demos lazy with `client:visible`; The Atlas page uses one media query for both the data preloads and the dynamic Svelte mount. Below 768 px wide or 480 px high, show the paper and a copyable deep link without loading the viewer or model data.
 
-Small screens expose every Atlas panel through native buttons. Use native popovers for explanations and keep scrolling regions keyboard reachable. Honor reduced motion in CSS and canvas renderers; automatic rotation can be explicitly enabled by the visitor.
+Tablets expose every Atlas panel through native buttons. Use native popovers for explanations and keep scrolling regions keyboard reachable. Honor reduced motion in CSS and canvas renderers; automatic rotation can be explicitly enabled by the visitor.
 
 Keep citations available on phones. The small footer illustrations return to `/#blog` or `/#papers`. Keep the homepage sections as the only listings. Keep the page structure small. Atlas return links preserve the search.
 
 Explanation cards open on desktop hover as well as touch and keyboard activation. Position them before their first visible paint, including after viewport changes. Keep them readable while the pointer moves into the card, and preserve Escape and outside-click dismissal.
 
-Overview dot tooltips use a consistent width and stay above their point, constrained at plot edges. Avoid automatic side switching and animated movement between unrelated marks.
+The overview colours effective rank from 1 to 5+. Preserve the original values for tooltips and filtering. Recheck the rank distribution when changing models. Overview dot tooltips use a consistent width and stay above their point, constrained at plot edges. Avoid automatic side switching and animated movement between unrelated marks.
 
 Personal styling belongs in the existing photos, writing and birch and solarpunk details. Keep figures still and hover movements small. Do not add an animation library for decorative effects.
 

@@ -13,17 +13,22 @@ export function atlas() {
   const prefix = `${manifest.base}/${manifest.name}/`
   /** @type {{file: string, bytes: ArrayBuffer}[]} */
   let files = []
-  // Astro discovers the island and renderer after parsing the body. Start
-  // their static imports with the HTML, leaving dynamic views on demand.
-  /** @type {Map<string, string[]>} */
-  const imports = new Map()
+  // Start the viewer and its static dependencies alongside the index on
+  // larger screens. Leave chart and composite code on demand.
+  /** @type {string[]} */
+  let modules = []
   /** @type {import('vite').Plugin} */
   const preload = {
     name: 'atlas-preloads',
     generateBundle(_, bundle) {
       if (this.environment.name !== 'client') return
       for (const chunk of Object.values(bundle)) {
-        if (chunk.type === 'chunk') imports.set('/' + chunk.fileName, chunk.imports)
+        if (
+          chunk.type === 'chunk' &&
+          chunk.moduleIds.some((id) => id.endsWith('/components/Explorer.svelte'))
+        ) {
+          modules = [chunk.fileName, ...chunk.imports]
+        }
       }
     },
   }
@@ -52,17 +57,13 @@ export function atlas() {
       'astro:build:done': async ({ dir }) => {
         const page = new URL('bae/index.html', dir)
         const html = await readFile(page, 'utf8')
-        const modules = new Set()
-        for (const [, path] of html.matchAll(/(?:component|renderer)-url="([^"]+)"/g)) {
-          if (!path || !imports.has(path)) continue
-          modules.add(path)
-          for (const file of imports.get(path) ?? []) modules.add('/' + file)
+        const media = html.match(/data-media="([^"]+)"/)?.[1]
+        if (media && modules.length) {
+          const links = modules
+            .map((file) => `<link rel="modulepreload" media="${media}" href="/${file}">`)
+            .join('')
+          await writeFile(page, html.replace('</head>', links + '</head>'))
         }
-        const links = Array.from(
-          modules,
-          (file) => `<link rel="modulepreload" href="${file}">`,
-        ).join('')
-        await writeFile(page, html.replace('</head>', links + '</head>'))
 
         if (!files.length) return
         const folder = new URL(prefix, dir)

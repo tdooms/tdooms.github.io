@@ -26,12 +26,15 @@
   // top-20 latents with cluster annotations by importance. Any text → live
   // substring filter, capped at 200 so the DOM stays small.
   let query = $derived(route.url.searchParams.get('q') ?? '')
-  const wide = new MediaQuery('(min-width: 768px)')
+  const wide = new MediaQuery('(min-width: 1024px)')
   let panel = $state('overview-plot')
   // Let search and the list paint before the chart renderer starts work.
   let ready = $state(false)
   onMount(() => {
-    const frame = requestAnimationFrame(() => (ready = true))
+    // A single callback still runs before the browser paints the sidebar.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => (ready = true))
+    })
     return () => cancelAnimationFrame(frame)
   })
   $effect(() => {
@@ -76,9 +79,9 @@
 {/snippet}
 
 <div class="flex h-full min-h-0 flex-col">
-  <!-- Keep the live region mounted even while a phone shows the plot. -->
+  <!-- Keep the live region mounted even while a tablet shows the plot. -->
   <p role="status" class="sr-only">{query.trim() ? resultTitle : ''}</p>
-  <div class="md:hidden">
+  <div class="lg:hidden">
     <PanelPicker
       panels={[
         { id: 'overview-plot', label: 'Plot' },
@@ -88,12 +91,12 @@
     />
   </div>
   <div
-    class="divide-base-200 grid min-h-0 flex-1 grid-cols-1 grid-rows-1 md:grid-cols-[1fr_20rem] md:divide-x"
+    class="divide-base-200 grid min-h-0 flex-1 grid-cols-1 grid-rows-1 lg:grid-cols-[1fr_20rem] lg:divide-x"
   >
     <section
       id="overview-plot"
       aria-label="Overview plot"
-      class="min-h-0 flex-col p-4 md:p-6 {wide.current || panel === 'overview-plot'
+      class="min-h-0 flex-col p-4 lg:p-6 {wide.current || panel === 'overview-plot'
         ? 'flex'
         : 'hidden'}"
     >

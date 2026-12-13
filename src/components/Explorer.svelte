@@ -232,13 +232,13 @@
     {:else if !layoutData}
       <span class="sr-only" role="status">Loading Atlas</span>
       <div
-        class="divide-base-200 grid h-full grid-cols-[1fr] grid-rows-1 divide-x md:grid-cols-[1fr_20rem]"
+        class="divide-base-200 grid h-full grid-cols-[1fr] grid-rows-1 divide-x lg:grid-cols-[1fr_20rem]"
         aria-busy="true"
       >
         <section class="flex min-h-0 flex-col gap-4 p-6">
           <div class="loading-block flex-1"></div>
         </section>
-        <aside class="hidden min-h-0 flex-col gap-2 overflow-hidden p-4 md:flex">
+        <aside class="hidden min-h-0 flex-col gap-2 overflow-hidden p-4 lg:flex">
           {#each Array(12) as _, i (i)}
             <div class="loading-block h-8"></div>
           {/each}

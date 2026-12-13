@@ -26,11 +26,11 @@
 </script>
 
 <header class="border-base-200 flex flex-col gap-1 border-b pb-4">
-  <span class="text-base-content/65 font-mono text-[11px] tracking-wider uppercase">
+  <span class="text-primary font-mono text-[11px] tracking-wider uppercase">
     latent {meta.latent_id}
   </span>
   <h2
-    class="text-base leading-snug
+    class="font-[Georgia,serif] text-2xl leading-tight tracking-tight
              {label ? 'text-base-content' : 'text-base-content/65 italic'}"
   >
     {label ?? 'no description'}

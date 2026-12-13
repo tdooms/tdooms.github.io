@@ -82,8 +82,8 @@ test('Atlas search filters live and copied composite links open independently', 
   await expect(sidebar.getByRole('link')).toHaveCount(2)
 })
 
-test('Atlas search results are visible and navigable on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
+test('Atlas search results are visible and navigable on a tablet', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 812 })
   await page.goto('/bae/')
   const search = page.getByRole('searchbox', { name: 'search composite descriptions' })
   await search.fill('Alpha')
@@ -103,9 +103,7 @@ test('Atlas search results are visible and navigable on a phone', async ({ page 
   await expect(result).toBeInViewport()
 })
 
-test('Atlas header controls fit without overlap on phones, tablets and desktops', async ({
-  page,
-}) => {
+test('Atlas header controls fit without overlap on tablets and desktops', async ({ page }) => {
   for (const path of ['/bae/', '/bae/?composite=1627']) {
     await page.goto(path)
     await expect(
@@ -116,7 +114,7 @@ test('Atlas header controls fit without overlap on phones, tablets and desktops'
     }
     await page.evaluate(() => document.fonts.ready)
 
-    for (const width of [320, 375, 768, 1024, 1440]) {
+    for (const width of [768, 900, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 })
       const geometry = await page.getByRole('banner').evaluate((header) => {
         const bounds = header.getBoundingClientRect()

@@ -37,10 +37,8 @@
      value-label hover card before it could escape into the next grid column. -->
 <aside class="flex min-h-0 flex-1 flex-col" aria-label={title ?? 'Composites'}>
   {#if title}
-    <header
-      class="border-base-200 bg-base-100 flex items-baseline justify-between border-b px-4 py-3"
-    >
-      <span class="text-base-content/70 text-xs font-semibold tracking-wider uppercase">
+    <header class="flex items-baseline justify-between px-4 pt-4 pb-2">
+      <span class="font-[Georgia,serif] text-xl tracking-tight">
         {title}
       </span>
       {#if valueLabel}
@@ -60,16 +58,20 @@
       {/if}
     </header>
   {/if}
-  <ul class="divide-base-200 flex min-h-0 flex-1 flex-col divide-y overflow-y-auto">
+  <ul class="min-h-0 flex-1 overflow-y-auto px-2 pb-2">
     {#each items as c}
-      <li class="[contain-intrinsic-size:auto_44px] [content-visibility:auto]">
+      <li
+        class={items.length > 20
+          ? '[contain-intrinsic-size:auto_44px] [content-visibility:auto]'
+          : ''}
+      >
         <a
           href="{base}/?composite={padId(c.id)}{query ? `&q=${encodeURIComponent(query)}` : ''}"
           data-astro-prefetch="false"
-          class="group hover:bg-base-200/70 grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-2.5 transition-colors duration-100"
+          class="group hover:bg-base-200/70 grid grid-cols-[1fr_auto] items-center gap-3 rounded-lg px-2 py-2.5 transition-colors duration-100 focus-visible:-outline-offset-2"
         >
           <span
-            class="text-base-content/85 group-hover:text-base-content truncate text-sm leading-snug"
+            class="text-base-content/85 group-hover:text-primary text-sm leading-snug text-pretty"
           >
             {c.label}
           </span>
@@ -82,6 +84,10 @@
             </span>
           {/if}
         </a>
+      </li>
+    {:else}
+      <li class="text-base-content/70 px-2 py-3 text-sm">
+        {route.compositeId ? 'No related latents.' : 'Try a shorter search.'}
       </li>
     {/each}
   </ul>

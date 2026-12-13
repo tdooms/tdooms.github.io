@@ -408,6 +408,25 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
   }
 })
 
+test('news keeps the first release separate from acceptance and groups summer mentoring', async ({
+  page,
+}) => {
+  await page.goto('/#news')
+  const news = page.locator('#news')
+  const summer = news.locator('li').filter({ hasText: 'Pivotal' })
+  await expect(summer).toHaveCount(1)
+  await expect(summer).toContainText('MARS')
+  await expect(summer.locator('time')).toHaveAttribute('datetime', /^2026-07/)
+  await expect(news.locator('li').filter({ hasText: 'MARS' })).toHaveCount(2)
+  const acceptance = news.locator('a[href="/trifecta"]')
+  await expect(acceptance).toContainText('TMLR')
+  await expect(acceptance.locator('time')).toHaveAttribute('datetime', /^2024-10/)
+  await expect(page.locator('#learning a[href="/trifecta"] time')).toHaveAttribute(
+    'datetime',
+    /^2023-11/,
+  )
+})
+
 test('every publication and update has an island and a newest-first index', async ({ page }) => {
   await page.goto('/')
   for (const collection of ['blog', 'papers', 'news']) {

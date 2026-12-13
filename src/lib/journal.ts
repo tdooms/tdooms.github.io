@@ -12,7 +12,6 @@ export interface Work {
   subtitle?: string
   coverage?: string | undefined
   compact?: boolean
-  milestone?: string | undefined
 }
 
 type Entry = CollectionEntry<'blogs'> | CollectionEntry<'papers'>
@@ -91,7 +90,6 @@ export async function loadJournal() {
       title,
       subtitle,
       full: data.title,
-      milestone,
       coverage: data.news?.outlet,
       date: milestone ? find(news, milestone).data.date : data.date,
       detail: venue(data),
@@ -150,7 +148,9 @@ export async function loadJournal() {
       label: 'Tinkering',
       island: 'Foundry Bay',
       text: [
-        'I wrote a ray tracer in C++ and got into template metaprogramming. For a while I knew the entire standard library by heart.',
+        'I wrote a ray tracer in C++ and got into template metaprogramming. For a while I knew the entire standard library by heart. My team took ',
+        update('cscbe', 'third place'),
+        ' in Cyber Security Challenge Belgium.',
       ],
       work: [
         project('ini-parser', 'C++ INI parser', '2019-06'),
@@ -201,9 +201,11 @@ export async function loadJournal() {
       label: 'Weights',
       island: 'Bilinear Peaks',
       text: [
-        'At MATS, I could see individual pen strokes in the weights of a network trained to recognise handwritten digits. That work on bilinear layers earned a ',
+        'At MATS, I could see individual pen strokes in the weights of a digit classifier. That work on bilinear layers earned a ',
         update('iclr25', 'spotlight at ICLR'),
-        '.',
+        '. I later helped teach an ',
+        update('ecml', 'ECML tutorial'),
+        ' on the evolution of interpretability.',
       ],
       work: [
         paper(
@@ -233,11 +235,15 @@ export async function loadJournal() {
       label: 'Geometry',
       island: 'Manifold Arch',
       text: [
-        'Ward Gauderis and I studied the geometry of concepts in language models. I released an ',
+        'Ward Gauderis and I share our work on the geometry of language models at ',
+        update('compinterp', 'CompInterp'),
+        '. I released an ',
         update('bae-explorer', 'interactive viewer'),
-        ' for bilinear autoencoder latents. At ',
+        ' for bilinear autoencoder latents. I mentored students with Logan Riggs at ',
         update('mars', 'MARS'),
-        ', I mentored four students with Logan Riggs.',
+        ' and ',
+        update('mentoring', 'Pivotal'),
+        '.',
       ],
       work: [
         paper(
@@ -345,11 +351,11 @@ export async function loadJournal() {
       entries: papers.map(({ data, id }) => publication(id, data.date)),
     },
   ] as const
-  function newsStop(id: string) {
+  function newsStop({ id, data }: CollectionEntry<'news'>) {
     return topics.find(
       (topic) =>
         topic.text.some((part) => typeof part !== 'string' && 'id' in part && part.id === id) ||
-        topic.work.some((item) => item.milestone === id),
+        topic.work.some((item) => item.href === data.link),
     )?.id
   }
 

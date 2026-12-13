@@ -118,7 +118,7 @@ const { topics, archives, news, newsStop } = await loadJournal()
         </div>
         <ul class="work-list">
           {news.map((item) => (
-            <li data-stop={newsStop(item.id)}>
+            <li data-stop={newsStop(item)}>
               <News {...item.data} />
             </li>
           ))}

@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content'
+import Miniature from '@/components/Miniature.astro'
 import Profile from '@/components/Profile.astro'
 import BlogCover from '@/components/BlogCover.astro'
 import Shore from '../components/Shore.astro'
@@ -40,6 +41,7 @@ function paper(
 ) {
   const { data } = find(papers, id)
   return {
+    id,
     title,
     full: data.title,
     milestone,
@@ -53,17 +55,18 @@ function paper(
 function post(id: string, title: string) {
   const { data } = find(blogs, id)
   return {
+    id,
     title,
     full: data.title,
     date: data.date,
     detail: 'Blog',
-    cover: id,
     href: data.external ?? `/blog/${id}`,
     external: !!data.external,
   }
 }
 function project(id: string, title: string, date: string) {
   return {
+    id,
     title,
     full: title,
     date,
@@ -167,7 +170,7 @@ const topics = [
     work: [
       headline(paper('bae', 'Bilinear autoencoders', { milestone: 'neurips25' })),
       headline(paper('compositional', 'Compositional interpretability')),
-      post('bazinga', 'In defence of the em dash'),
+      post('bazinga', 'Bazinga emdash'),
     ],
     x: 300,
     y: 1215,
@@ -199,7 +202,7 @@ const topics = [
     island: 'Cape Sentinel',
     text: ['Can I spot unsafe behaviour inside a model even when its answers look harmless?'],
     work: [
-      post('biosecurity', 'Biosecurity monitoring'),
+      headline(post('biosecurity', 'Biosecurity monitoring')),
       headline(post('kimi', 'Monitoring Kimi K3.1')),
     ],
     x: 385,
@@ -400,56 +403,58 @@ function newsStop(id: string) {
               )}
               {work.length > 0 && (
                 <ul>
-                  {work.map((item) => (
-                    <li class:list={{ headline: 'headline' in item }}>
-                      {'companion' in item && item.companion ? (
-                        <div class="record paired">
-                          <time datetime={item.date}>{formatMonthYear(item.date)}</time>
-                          <div class="pair">
-                            <span class="record-title">{item.title}</span>
-                            <div class="work-links">
-                              <a
-                                href={item.href}
-                                title={item.full}
-                                aria-label={'Paper on ' + item.title}
-                              >
-                                Paper
-                              </a>
-                              <a
-                                href={item.companion.href}
-                                title={item.companion.full}
-                                aria-label={'Blog post on ' + item.title}
-                                target={item.companion.external ? '_blank' : undefined}
-                                rel={item.companion.external ? 'noopener noreferrer' : undefined}
-                              >
-                                <span>{item.companion.title}</span>
-                              </a>
-                            </div>
-                          </div>
-                          <BlogCover slug={item.companion.cover} />
-                        </div>
-                      ) : (
-                        <a
-                          class="record"
-                          title={item.full}
-                          href={item.href}
-                          target={item.external ? '_blank' : undefined}
-                          rel={item.external ? 'noopener noreferrer' : undefined}
+                  {work.map((item: Work) => {
+                    const featured = 'headline' in item
+                    const companion = 'companion' in item && item.companion
+                    const Row = companion ? 'div' : 'a'
+                    return (
+                      <li class:list={{ headline: featured }}>
+                        <Row
+                          class:list={['record', { paired: !!companion }]}
+                          {...(!companion && {
+                            title: item.full,
+                            href: item.href,
+                            target: item.external ? '_blank' : undefined,
+                            rel: item.external ? 'noopener noreferrer' : undefined,
+                          })}
                         >
-                          <time datetime={item.date}>{formatMonthYear(item.date)}</time>
-                          <span class="record-title">{item.title}</span>
-                          {'cover' in item ? (
-                            <>
-                              <span class="sr-only">Blog</span>
-                              <BlogCover slug={item.cover} compact={!('headline' in item)} />
-                            </>
+                          <div class="record-copy">
+                            <div class="record-meta">
+                              <time datetime={item.date}>{formatMonthYear(item.date)}</time>
+                              {companion ? (
+                                <div class="work-links">
+                                  <a
+                                    href={item.href}
+                                    title={item.full}
+                                    aria-label={'Paper on ' + item.title}
+                                  >
+                                    Paper
+                                  </a>
+                                  <a
+                                    href={companion.href}
+                                    title={companion.full}
+                                    aria-label={'Blog post on ' + item.title}
+                                    target={companion.external ? '_blank' : undefined}
+                                    rel={companion.external ? 'noopener noreferrer' : undefined}
+                                  >
+                                    <span>{companion.title}</span>
+                                  </a>
+                                </div>
+                              ) : (
+                                <span class="detail">{item.detail}</span>
+                              )}
+                            </div>
+                            <span class="record-title">{item.title}</span>
+                          </div>
+                          {featured ? (
+                            <BlogCover slug={item.id} compact />
                           ) : (
-                            <span class="detail">{item.detail}</span>
+                            <Miniature slug={item.id} />
                           )}
-                        </a>
-                      )}
-                    </li>
-                  ))}
+                        </Row>
+                      </li>
+                    )
+                  })}
                 </ul>
               )}
               {id === 'safety' && (

@@ -4,6 +4,8 @@ date = "2026-05-09"
 conference = "ICML'26"
 labels = ["workshop"]
 description = "A category-theoretic framework for formalizing mechanistic explanations of neural networks."
+imagePrompt = "A large carved wooden kingfisher perched on a short curved twig, side view facing left, its unmistakable long beak, deep petrol and teal wing and orange breast built from a handful of elegant fitted geometric wooden puzzle pieces. Three separated pieces hover just outside the silhouette of the right wing ready to complete it. Clean cut planes, clear silhouette, warm ivory ground with faint reeds in mist. Poetic illustration about parts forming a whole. No jigsaw tabs."
+nightDetail = "Mint highlights pick out the facets and a warm glow slips through seams of the bird's wing. Keep the branch, the bird and its three loose wing feathers. Remove the entire landscape, the glass dome, compass, trees, mountains, the house and the lake. Instead have only a few large lush artfully layered papercut reed and cattail silhouettes, growing into frame from the bottom corners on a deep emerald ground, with tiny warm fireflies, bird clearly silhouetted. No moon, no mountains, no distant horizon, no sky."
 authors = ["Ward Gauderis*", "Thomas Dooms*", "Steven T. Holmer", "Kola Ayonrinde", "Geraint A. Wiggins"]
 
 paper = "https://arxiv.org/abs/2605.08934"

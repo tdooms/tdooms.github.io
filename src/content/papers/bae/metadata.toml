@@ -4,6 +4,8 @@ date = "2026-05-28"
 conference = "NeurIPS'25"
 labels = ["workshop", "spotlight"]
 description = "An autoencoder architecture that decomposes activations into polynomial manifolds."
+imagePrompt = "A beautiful mathematical model of a twisting closed loop, a single wide continuous Mobius strip, made of many narrow honey-coloured birch slats side by side like the boards of a walkway. Raised slightly over an ivory tabletop on fine brass feet. A thin, continuous persimmon line traces the winding edge. Elegant flowing curves, bold silhouette at thumbnail scale, low three-quarter view. Nothing else."
+nightDetail = "A luminous amber thread traces the edge, with soft jade reflections on the slats."
 authors = ["Thomas Dooms*", "Ward Gauderis*", "Geraint A. Wiggins", "Jose Oramas"]
 
 paper = "https://arxiv.org/abs/2605.08891"

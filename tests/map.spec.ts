@@ -35,7 +35,9 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(topics.locator('.place-name')).toHaveText(
     await page.locator('.island span').allTextContents(),
   )
-  await expect(page.locator('.journal .record svg')).toHaveCount(0)
+  // The only inline illustrations are compact thumbnails. Keep link arrows out of the rows.
+  await expect(page.locator('.journal .record svg:not(.miniature)')).toHaveCount(0)
+  await expect(page.locator('.journal .record svg.miniature[aria-hidden="true"]')).toHaveCount(8)
   await expect(page.locator('main')).not.toContainText('Welcome to my new website')
   await expect(topics.first().getByRole('img')).toHaveCount(2)
   await expect(page.locator('#cpp .record')).toHaveCount(2)
@@ -192,6 +194,40 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(writeup).toHaveAttribute('target', '_blank')
   await expect(page.locator('#geometry a[href="/bae"]')).toHaveCount(1)
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
+})
+
+test('timeline has exactly two illustration and type sizes across all kinds of work', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const journal = page.locator('.journal')
+  await expect(journal.locator('#safety .headline')).toHaveCount(2)
+  await expect(journal.locator('a[href="/research/evee"] img[data-light][data-dark]')).toHaveCount(
+    1,
+  )
+  const dash = journal.locator('a[href="/blog/bazinga"]')
+  await expect(dash.locator('.record-title')).toHaveText('Bazinga emdash')
+  await expect(dash.locator('svg.miniature')).toHaveCount(1)
+  await expect(page.locator('#blog a[href="/blog/bazinga"] img')).toHaveCount(1)
+  for (const width of [320, 390, 800, 1536, 1920]) {
+    await page.setViewportSize({ width, height: 850 })
+    const sizes = await journal.locator('.record').evaluateAll(async (rows) => {
+      await document.fonts.ready
+      return rows.map((row) => {
+        const featured = row.parentElement!.classList.contains('headline')
+        const art = row.querySelectorAll(featured ? 'img' : 'svg.miniature')
+        const title = row.querySelector('.record-title')!
+        if (art.length !== 1)
+          throw Error('Missing or duplicate illustration for ' + title.textContent)
+        return [
+          Math.round(art[0]!.getBoundingClientRect().width),
+          getComputedStyle(title).fontSize,
+          Math.round(row.getBoundingClientRect().height),
+        ]
+      })
+    })
+    for (const i of [0, 1, 2]) expect(new Set(sizes.map((r) => r[i])).size).toBe(2)
+  }
 })
 
 test('the full map stays still on the left as the boat and lift move', async ({ page }) => {

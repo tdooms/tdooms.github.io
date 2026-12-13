@@ -6,10 +6,16 @@ if (!slug || !/^[a-z0-9-]+$/.test(slug) || ![0, 2].includes(sources.length)) {
   throw new Error('Usage: bun run cover <slug> [light.png dark.png]')
 }
 
-const post = await readFile(`src/content/blogs/${slug}.mdx`, 'utf8')
-const frontmatter = post.match(/^---\r?\n([\s\S]+?)\r?\n---\r?\n/)
-if (!frontmatter) throw new Error(`Missing frontmatter for ${slug}`)
-const { imagePrompt, nightDetail } = Bun.YAML.parse(frontmatter[1])
+async function promptFor(slug) {
+  const blog = Bun.file(`src/content/blogs/${slug}.mdx`)
+  if (!(await blog.exists())) {
+    return Bun.TOML.parse(await readFile(`src/content/papers/${slug}/metadata.toml`, 'utf8'))
+  }
+  const frontmatter = (await blog.text()).match(/^---\r?\n([\s\S]+?)\r?\n---\r?\n/)
+  if (!frontmatter) throw new Error(`Missing frontmatter for ${slug}`)
+  return Bun.YAML.parse(frontmatter[1])
+}
+const { imagePrompt, nightDetail } = await promptFor(slug)
 if (!imagePrompt?.trim()) throw new Error(`Missing imagePrompt for ${slug}`)
 
 const common = `A full-bleed 5:3 landscape editorial illustration. Blend a Nordic miniature in layered birch, folded paper, brass and glass with a wilderness travel poster. Cut distinct planes of colour, atmospheric silhouettes, sharp long shadows, intricate details and fine wood grain. Leave breathing room. No lettering, borders or panels.`

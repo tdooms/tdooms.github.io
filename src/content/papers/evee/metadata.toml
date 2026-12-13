@@ -3,6 +3,8 @@ shortTitle = "ClinVar Variant Prediction"
 date = "2026-04-11"
 conference = "bioRxiv"
 description = "Predicting and explaining the pathogenicity of 4.2M genomic variants from ClinVar."
+imagePrompt = "A sculptural DNA double helix runs diagonally up from the bottom left to the upper right, carved of two thin honey birch ribbons joined by a neat sequence of sage green glass rungs. A SINGLE vivid vermilion glass rung among the green ones, dead centre, catches the sun. Macro close up. Strong readable twist, generous clean cream backdrop, a few soft fern silhouettes and dappled leaf shadows. Artful scientific model, one helix, no base, no other apparatus."
+nightDetail = "Light filters through the translucent teal rungs. Only the changed rung glows warm orange. Keep the original plain tabletop with soft foliage shadows, now a deep petrol green paper, no landscape of any kind. No mountains, horizon, moon, trees or buildings. A simple botanical close-up."
 authors = ["Michael T. Pearce*", "Thomas Dooms*", "Ryo Yamamoto*", "Joshua Meehl", "Carl Molnar", "Mark Bissell", "Dron Hazra", "Ching Fang", "Nam Nguyen", "Michael Anderson", "Collin Osborne", "Patrick Duffy", "Bridget Toomey", "Eric Klee", "Elena Myasoedova", "Alexander Ryu", "Shant Ayanian", "Panos Korfiatis", "Matt Redlon", "Archa Jain", "Daniel Balsam", "Nicholas K. Wang"]
 
 paper = "https://www.biorxiv.org/content/10.64898/2026.04.10.717844v1.full.pdf"

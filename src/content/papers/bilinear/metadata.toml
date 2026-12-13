@@ -4,6 +4,8 @@ date = "2024-10-01"
 conference = "ICLR'25"
 labels = ["spotlight"]
 description = "Using bilinear MLPs to reverse-engineer image and language models from their weights."
+imagePrompt = "A handmade optical puzzle. Two offset upright rectangular translucent amber and sea-green panes, in delicate slim birch frames, set at an angle on an ivory worktable. Each carries different dark ink pen strokes. Where the panes overlap in the centre, the strokes align into one striking, large handwritten numeral 3 in dark petrol. One numeral only, no other typography. Beautiful long transparent overlapping shadows. Minimal Scandinavian desk still life, cinematic oblique angle."
+nightDetail = "The handwritten three is a glowing amber stroke on jade glass. Make this an indoor lamplit writing desk in a cosy dark study. Remove the outdoor scenery, forest, lake, deer, mountains, sky and trees. The background behind the panes is simply a dark petrol wall with a soft pool of warm light from the left. No moon. Retain the composition of the glass panes and the handwritten digit three."
 authors = ["Michael T. Pearce*", "Thomas Dooms*", "Alice Rigg", "Jose Oramas", "Lee Sharkey"]
 
 paper = "https://arxiv.org/pdf/2410.08417"

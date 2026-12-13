@@ -529,45 +529,56 @@ body:has(.voyage dialog[open]) {
 .biography .tooltip {
   position: static;
 }
-.journal .record {
-  gap: clamp(0.65rem, 2.7cqw, 1.1rem);
-  padding-block: 0.8rem;
+/* All work uses one of two scales, including papers with companion posts. */
+.journal li {
+  --cover-width: clamp(4rem, 19cqw, 7.5rem);
+  --title-size: clamp(0.91rem, 3.9cqw, 1.18rem);
+  --space: clamp(0.7rem, 2.2cqw, 0.9rem);
 }
-.record img {
-  width: clamp(4.25rem, 23cqw, 9rem);
+.journal .headline {
+  --cover-width: clamp(4.75rem, 32cqw, 13.75rem);
+  --title-size: clamp(1rem, 4.95cqw, 1.65rem);
+  --space: clamp(1rem, 3cqw, 1.25rem);
+}
+.journal .record {
+  grid-template-columns: minmax(0, 1fr) var(--cover-width);
+  gap: clamp(0.5rem, 2.7cqw, 1.1rem);
+  padding-block: var(--space);
+}
+.journal .record :is(img, .miniature) {
+  width: 100%;
+  aspect-ratio: 5 / 3;
   border-radius: 0.45rem;
 }
-.headline .record {
-  padding-block: clamp(1rem, 2.9cqw, 1.3rem);
+.record-copy {
+  display: grid;
+  gap: 0.3rem;
 }
-.headline .record-title {
-  font-size: clamp(1.16rem, 4cqw, 1.65rem);
-  letter-spacing: -0.04em;
+.record-meta {
+  display: flex;
+  align-items: baseline;
+  column-gap: 0.8rem;
+  color: var(--color-secondary);
+  font-size: 0.8rem;
+}
+.journal .record-title {
+  font-size: var(--title-size);
   line-height: 1.18;
 }
-.headline {
-  --cover-width: min(33cqw, 13.75rem);
-}
-.headline img {
-  width: var(--cover-width);
+.headline .record-title {
+  letter-spacing: -0.04em;
 }
 .work-links {
   display: flex;
-  gap: 1.1rem;
-  font-size: 0.875rem;
-  color: var(--color-secondary);
+  gap: 0.8rem;
 }
 .work-links a {
-  padding-block: 0.38rem;
   text-decoration: underline;
   text-underline-offset: 0.2em;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
 }
 .paired {
   position: relative;
-}
-.pair .record-title {
-  display: block;
 }
 /* The title opens the paper. The illustration opens the companion post. */
 .work-links a::after {
@@ -586,51 +597,22 @@ body:has(.voyage dialog[open]) {
 .paired:has(a:first-child:hover) .record-title {
   color: var(--color-primary);
 }
-.pair {
-  margin-bottom: -0.38rem;
-}
-@container (width < 34rem) {
-  .journal .record {
-    grid-template-columns: 1fr auto;
-    gap: 0.32rem 0.65rem;
-  }
-  .journal time {
-    align-self: end;
-  }
-  .record-title,
-  .pair {
-    grid-column: 1;
-    align-self: start;
-  }
-  .record img,
-  .journal .detail {
-    grid-column: 2;
-    grid-row: 1/3;
-  }
-  .headline .record-title {
-    font-size: clamp(1.08rem, 6.05cqw, 1.4rem);
-  }
-  .headline {
-    --cover-width: 31cqw;
-  }
-}
-@container (width < 26rem) {
-  .journal .detail {
-    display: none;
-  }
-  .headline .record:not(:has(img)) .record-title {
-    font-size: clamp(1rem, 7cqw, 1.35rem);
-  }
-}
-@container (width < 18rem) {
-  .headline {
+@container (width < 22rem) {
+  .journal .headline {
     --cover-width: 26cqw;
+    --title-size: min(5.45cqw, 1.12rem);
   }
-  .record-title {
-    font-size: 0.95rem;
+  .journal li {
+    --cover-width: 19cqw;
+    --title-size: min(4.95cqw, 0.94rem);
   }
-  .headline .record-title {
-    font-size: 1.04rem;
+  .record-meta,
+  .work-links {
+    gap: 0.5rem;
+    font-size: 0.72rem;
+  }
+  .record-meta time {
+    font-size: 0.67rem;
   }
 }
 .journal p a {
@@ -655,10 +637,6 @@ body:has(.voyage dialog[open]) {
     gap: 0.4rem;
     padding-block: 1rem;
   }
-}
-.detail {
-  font-size: 0.78rem;
-  color: var(--color-secondary);
 }
 
 .voyage .archive {
@@ -761,6 +739,9 @@ body:has(.voyage dialog[open]) {
   }
 }
 @media (max-width: 370px), (max-width: 760px) and (max-height: 480px) and (min-width: 540px) {
+  .reading {
+    padding-inline: 1rem;
+  }
   .profile h1 {
     font-size: 1.62rem;
   }

@@ -237,8 +237,8 @@ export async function loadJournal() {
       text: [
         'Ward Gauderis and I share our work on the geometry of language models at ',
         update('compinterp', 'CompInterp'),
-        '. I released an ',
-        update('bae-explorer', 'interactive viewer'),
+        '. I built a ',
+        update('bae-explorer', '3D viewer'),
         ' for bilinear autoencoder latents. I mentored students with Logan Riggs at ',
         update('mars', 'MARS'),
         ' and ',

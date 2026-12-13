@@ -2,11 +2,22 @@
 import { Image } from 'astro:assets'
 import Icon from '@/components/Icon.svelte'
 import { faEnvelope, faFileLines } from '@fortawesome/free-solid-svg-icons'
-import { faGithub, faLinkedin, faXTwitter } from '@fortawesome/free-brands-svg-icons'
+import {
+  faGithub,
+  faGoogleScholar,
+  faLinkedin,
+  faXTwitter,
+} from '@fortawesome/free-brands-svg-icons'
 import profileImg from '../assets/profile/main.jpg'
 import skiImg from '../assets/profile/ski.jpg'
 import goodfireSvg from '../assets/goodfire.svg?raw'
 import Tooltip from '../components/Tooltip.astro'
+interface Props {
+  scholar: string
+}
+
+const { scholar } = Astro.props
+
 // `external` gates target="_blank" (site convention: explicit flag, never a
 // protocol heuristic). Email and Resume stay in-tab.
 const contactLinks = [
@@ -16,6 +27,7 @@ const contactLinks = [
     href: 'mailto:doomsthomas@gmail.com',
     external: false,
   },
+  { icon: faGoogleScholar, label: 'Google Scholar', href: scholar, external: true },
   {
     icon: faXTwitter,
     label: 'X',

@@ -162,6 +162,20 @@
   text-decoration: underline;
   text-underline-offset: 0.23em;
 }
+.voyage:has(.archive:target) .wake {
+  opacity: 0;
+}
+.voyage .island[data-preview] span {
+  color: var(--color-primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voyage .wake,
+  .voyage .island span {
+    transition:
+      opacity 0.45s ease,
+      color 0.25s ease;
+  }
+}
 .reading {
   grid-column: 2;
   padding-inline: var(--inset);
@@ -386,7 +400,7 @@ body:has(.voyage dialog[open]) {
   .voyage .sea .island:nth-of-type(even) span {
     left: calc(100% + var(--right) + 0.62rem);
   }
-  .voyage .sea .island[aria-current] span {
+  .voyage .sea .island:is([aria-current], [data-preview]) span {
     color: var(--color-primary);
   }
   .voyage .sea .boat .sailboat {

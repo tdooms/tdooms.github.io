@@ -6,6 +6,7 @@ import WorkRow from '@/components/WorkRow.astro'
 import Shore from '../components/Shore.astro'
 import News from '../components/News.astro'
 import { Image } from 'astro:assets'
+import { faGoogleScholar } from '@fortawesome/free-brands-svg-icons'
 import { faExpand, faXmark } from '@fortawesome/free-solid-svg-icons'
 import Layout from '@/layouts/Layout.astro'
 import Masthead from '@/components/Masthead.astro'
@@ -16,6 +17,7 @@ import older from '@/assets/profile/old.jpg'
 import { venue } from '@/lib/format'
 import '../assets/journey.css'
 
+const scholar = 'https://scholar.google.com/citations?user=PPakd2AAAAAJ&hl=en'
 const [papers, blogs, news] = await Promise.all([
   getCollection('papers'),
   getCollection('blogs'),
@@ -405,7 +407,7 @@ function newsStop(id: string) {
     </aside>
     <div class="reading">
       <div class="story">
-        <Profile />
+        <Profile {scholar} />
         <div class="journal">
           {topics.map(({ id, island, text, work }) => (
             <section id={id} tabindex="-1" aria-labelledby={id + '-title'}>
@@ -468,10 +470,21 @@ function newsStop(id: string) {
       </div>
       {archives.map(({ id, title, entries }) => (
         <section id={id} class="archive" tabindex="-1">
-          <h2 class="section-title">
-            {title}
+          <div class="section-title">
+            <h2>{title}</h2>
             {id === 'blog' && <Shore />}
-          </h2>
+            {id === 'papers' && (
+              <a
+                class="order-last inline-flex items-center gap-1.5 py-2 text-secondary font-sans text-sm tracking-normal"
+                href={scholar}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon icon={faGoogleScholar} class="text-base" />
+                Google Scholar
+              </a>
+            )}
+          </div>
           <ul class="work-list">
             {entries.map(({ item, stop }) => (
               <WorkRow item={item} stop={stop} />

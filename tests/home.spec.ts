@@ -12,6 +12,19 @@ test.describe('homepage', () => {
     await page.goto('/')
     const github = page.locator('a[href="https://github.com/tdooms"]')
     await expect(github).toBeVisible()
+    const scholar = page.getByRole('link', { name: 'Google Scholar' })
+    for (const section of ['.contacts', '#papers']) {
+      if (section === '#papers')
+        await page.getByRole('link', { name: 'Papers', exact: true }).click()
+      const link = page.locator(section).locator(scholar)
+      await expect(link).toBeVisible()
+      await expect(link).toHaveAttribute(
+        'href',
+        'https://scholar.google.com/citations?user=PPakd2AAAAAJ&hl=en',
+      )
+      await expect(link).toHaveAttribute('target', '_blank')
+      await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
   })
 
   test('news section renders entries', async ({ page }) => {

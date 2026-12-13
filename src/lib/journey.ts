@@ -25,15 +25,19 @@ const sections = Array.from(page.querySelectorAll<HTMLElement>('.journal section
 const expand = page.querySelector<HTMLButtonElement>('.expand')!
 const overview = page.querySelector('dialog')!
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+let frame = 0
 let current = -1
 let starts: number[] = []
-let archiveRows: { start: number; stop: number }[] = []
-let frame = 0
+const archives = Array.from(page.querySelectorAll<HTMLElement>('.archive'))
+// A scroll frame can run before hashchange when following a native link.
+function inArchive() {
+  return archives.some((section) => section.matches(':target'))
+}
 
 function activate(index: number) {
   sections[current]?.removeAttribute('data-current')
   current = index
-  sections[index]!.setAttribute('data-current', '')
+  sections[index]?.setAttribute('data-current', '')
   islands.forEach((link, i) => {
     if (i === index) link.setAttribute('aria-current', 'step')
     else link.removeAttribute('aria-current')
@@ -44,16 +48,20 @@ function activate(index: number) {
 // than a viewport, so a fraction of document height would drift off course.
 function measure() {
   if (overview.open) return
-  const archive = page.querySelector('.archive:target')
-  const offset = parseFloat(getComputedStyle(archive ?? sections[0]!).scrollMarginTop)
-  archiveRows = Array.from(archive?.querySelectorAll<HTMLElement>('[data-stop]') ?? [], (row) => ({
-    start: Math.round(row.getBoundingClientRect().top + window.scrollY - offset),
-    stop: sections.findIndex((s) => s.id === row.dataset.stop),
-  }))
+  cancelAnimationFrame(frame)
+  frame = 0
+  // Publication dates don't follow the route. Keep the last scene exactly
+  // where it was, or the original harbour on a direct visit to an index.
+  if (inArchive()) {
+    cancelTrip()
+    if (current !== -1) activate(-1)
+    return
+  }
+  preview()
+  const offset = parseFloat(getComputedStyle(sections[0]!).scrollMarginTop)
   starts = sections.map((section) =>
     Math.round(section.getBoundingClientRect().top + window.scrollY - offset),
   )
-  cancelAnimationFrame(frame)
   draw(performance.now(), true)
 }
 // A map click steers the page and the boat on the same clock. Keep native
@@ -97,7 +105,7 @@ let position = 0
 let lastTime = 0
 function draw(now: number, snap = false) {
   frame = 0
-  if (overview.open) return
+  if (overview.open || inArchive()) return
   const sailing = sail(now)
   const y = Math.max(0, window.scrollY)
   const chapter = Math.max(
@@ -111,10 +119,7 @@ function draw(now: number, snap = false) {
     0,
     Math.min(1, (y - starts[chapter]!) / (starts[chapter + 1]! - starts[chapter]!)),
   )
-  // Indexes are ordered by publication date, so consecutive works may
-  // belong to different parts of the route.
-  const row = archiveRows.findLast((r) => r.start <= y + 50) ?? archiveRows[0]
-  const target = row ? row.stop : chapter + fraction
+  const target = chapter + fraction
   const index = Math.round(target)
   if (index !== current) activate(index)
 
@@ -239,7 +244,7 @@ page.addEventListener('click', (event) => {
   )
     return
   const a = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
-  if (!a || archiveRows.length) return
+  if (!a || inArchive()) return
   const i = sections.findIndex((s) => '#' + s.id === a.hash)
   if (i < 0 && a.hash !== '#top') return
   event.preventDefault()
@@ -271,7 +276,35 @@ window.addEventListener('keydown', (event) => {
   )
     cancelTrip()
 })
-window.addEventListener('scroll', schedule, { passive: true })
+// Preview only the name. A stationary pointer should not select successive
+// islands as the reader scrolls through a list.
+let highlighted: HTMLAnchorElement | undefined
+function preview(target?: EventTarget | null) {
+  const id =
+    target instanceof Element ? target.closest<HTMLElement>('[data-stop]')?.dataset.stop : undefined
+  const island = id ? islands.find((link) => link.hash === '#' + id) : undefined
+  if (highlighted === island) return
+  highlighted?.removeAttribute('data-preview')
+  island?.setAttribute('data-preview', '')
+  highlighted = island
+}
+for (const archive of archives) {
+  archive.addEventListener('pointermove', (event) => {
+    if (event.pointerType === 'mouse') preview(event.target)
+  })
+  archive.addEventListener('pointerleave', () => preview())
+  archive.addEventListener('focusin', (event) => preview(event.target))
+  archive.addEventListener('focusout', () => preview())
+}
+window.addEventListener(
+  'scroll',
+  () => {
+    if (inArchive()) {
+      if (highlighted && !document.activeElement?.matches('.archive :focus-visible')) preview()
+    } else schedule()
+  },
+  { passive: true },
+)
 window.addEventListener('pageshow', (event) => {
   measure()
   // WebKit can restore the top of the page after a reload of a pushed

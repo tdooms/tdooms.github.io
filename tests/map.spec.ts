@@ -453,3 +453,72 @@ test('every publication and update has an island and a newest-first index', asyn
   await expect(page.locator('#life-sciences h2')).toBeInViewport()
   await expect(page.locator('.island[aria-current]')).toHaveText('Helix Grove')
 })
+
+test('indexes leave the boat and scenery at rest until the timeline resumes', async ({
+  page,
+  browserName,
+}) => {
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#weights')
+  const boat = page.locator('.boat')
+  const active = page.locator('.island[aria-current]')
+  const preview = page.locator('.island[data-preview]')
+  const scene = () =>
+    page
+      .locator('.boat, .gondola, .beacon, .spokes, .kingfisher')
+      .evaluateAll((parts) => parts.map((part) => part.getAttribute('transform')))
+  await expect(active).toHaveText('Bilinear Peaks')
+  await expect(boat).toHaveAttribute('transform', /^translate\(72[78]/)
+  const still = await scene()
+  for (const id of ['blog', 'papers', 'news']) {
+    await page.locator('.collections [href="#' + id + '"]').click()
+    const archive = page.locator('#' + id)
+    await expect(archive).toBeVisible()
+    await expect(active).toHaveCount(0)
+    await expect(page.locator('.wake')).toHaveCSS('opacity', '0')
+    const row = archive.locator('[data-stop]').first()
+    const stop = await row.getAttribute('data-stop')
+    await row.hover()
+    await expect(preview).toHaveAttribute('href', '#' + stop)
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+    await expect(archive.locator('[data-stop]').last()).toBeInViewport()
+    await expect(preview).toHaveCount(0)
+    await expect(active).toHaveCount(0)
+    expect(await scene()).toEqual(still)
+    await archive.focus()
+    await page.keyboard.press(tab)
+    if (id === 'papers') {
+      await expect(archive.getByRole('link', { name: 'Google Scholar' })).toBeFocused()
+      await expect(preview).toHaveCount(0)
+      await page.keyboard.press(tab)
+    }
+    await expect(row.locator('a')).toBeFocused()
+    await expect(preview).toHaveAttribute('href', '#' + stop)
+    expect(await scene()).toEqual(still)
+  }
+  await page.locator('.island[href="#cpp"]').click()
+  await expect(active).toHaveText('Foundry Bay')
+  await expect(preview).toHaveCount(0)
+  await expect(page.locator('.wake')).toHaveCSS('opacity', '1')
+  expect(await scene()).not.toEqual(still)
+})
+
+test('opening an index directly starts at the harbour on mobile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto('/#papers')
+  const boat = page.locator('.boat')
+  await expect(boat).toHaveAttribute('transform', 'translate(594 386)')
+  await page.locator('#papers li').last().scrollIntoViewIfNeeded()
+  await page.getByRole('button', { name: 'Full map' }).click()
+  await expect(page.locator('dialog .boat')).toHaveAttribute('transform', 'translate(594 386)')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.sea .boat')).toHaveAttribute('transform', 'translate(594 386)')
+  await expect(page.locator('.island[aria-current]')).toHaveCount(0)
+  await page.getByRole('link', { name: 'Timeline', exact: true }).click()
+  await expect(page.locator('.island[aria-current]')).toHaveText('Spawn Point')
+  await page.locator('#learning').evaluate((el) => el.scrollIntoView())
+  await expect(page.locator('.island[aria-current]')).toHaveText('Gradient Pass')
+  await expect(boat).not.toHaveAttribute('transform', 'translate(594 386)')
+})

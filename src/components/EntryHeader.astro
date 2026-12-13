@@ -38,16 +38,16 @@ const { slug, title, date, venue } = Astro.props
     flex-wrap: wrap;
     gap: 0.4rem 1rem;
     font: 0.77rem/1.4 var(--font-mono);
-    color: color-mix(in oklab, var(--color-base-content) 70%, transparent);
+    color: var(--muted);
   }
   h1 {
     font: 500 clamp(2rem, 5.6vw, 2.8rem)/1.1 var(--font-serif);
     text-wrap: balance;
     letter-spacing: -0.05em;
-    margin-top: 0.8rem;
+    margin-top: var(--spacing-entry);
   }
   .paper h1 {
-    margin-bottom: 0.8rem;
+    margin-bottom: var(--spacing-entry);
   }
   @media (max-width: 42rem) {
     .intro {

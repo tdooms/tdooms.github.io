@@ -1,0 +1,98 @@
+/* Timeline, writing, papers and news share these two row sizes. */
+.work-list {
+  container-type: inline-size;
+  margin-top: 1.35rem;
+}
+.record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  padding-block: var(--space);
+}
+.journal .record {
+  border-top: 1px solid var(--color-base-300);
+}
+.record time {
+  color: var(--muted);
+  font: 400 var(--text-xs)/1.5 var(--font-mono);
+}
+.record-title {
+  font: 500 var(--title-size)/1.18 var(--font-serif);
+  letter-spacing: -0.023em;
+}
+
+@media (max-width: 475px) {
+  .record time {
+    font-size: 0.68rem;
+  }
+}
+
+.work-list li {
+  --title-size: clamp(0.91rem, 3.9cqw, 1.18rem);
+  --space: clamp(0.7rem, 2.2cqw, 0.9rem);
+}
+.work-list .headline {
+  --cover-width: clamp(4.75rem, 32cqw, 13.75rem);
+  --title-size: clamp(1rem, 4.95cqw, 1.65rem);
+  --space: clamp(1rem, 3cqw, 1.25rem);
+}
+.headline .record {
+  grid-template-columns: minmax(0, 1fr) var(--cover-width);
+  gap: clamp(0.5rem, 2.7cqw, 1.1rem);
+}
+.record-copy {
+  display: grid;
+  gap: 0.3rem;
+}
+.record-meta {
+  display: flex;
+  align-items: baseline;
+  column-gap: var(--spacing-entry);
+  color: var(--color-secondary);
+  font-size: 0.8rem;
+}
+.headline .record-title {
+  letter-spacing: -0.04em;
+}
+.record-subtitle {
+  color: var(--caption);
+  font-size: clamp(0.8rem, 2.55cqw, 0.96rem);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+@container (width < 30rem) {
+  .record-subtitle {
+    min-block-size: 2lh;
+  }
+}
+@container (width < 22rem) {
+  .work-list .headline {
+    --cover-width: 26cqw;
+    --title-size: min(5.45cqw, 1.12rem);
+  }
+  .work-list li {
+    --title-size: min(4.95cqw, 0.94rem);
+  }
+  .record-meta {
+    gap: 0.5rem;
+    font-size: 0.72rem;
+  }
+  .record-meta time {
+    font-size: 0.67rem;
+  }
+}
+
+#news .record-title {
+  font-size: clamp(1.125rem, 4cqw, 1.375rem);
+  line-height: 1.875rem;
+  text-wrap: pretty;
+}
+
+.archive .record {
+  padding-block: clamp(0.9rem, 2.5cqw, 1.15rem);
+}
+.archive .detail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}

@@ -1,0 +1,75 @@
+---
+title: 'Pathogenicity prediction'
+subtitle: 'Can Evo 2 explain why a DNA change might cause disease?'
+date: '2026-04-11'
+island: 'life-sciences'
+featured: true
+path: 'pathogenicity'
+full: 'Interpretable variant effect prediction from genomic foundation models'
+heading: 'ClinVar Variant Prediction'
+description: 'Predicting and explaining the pathogenicity of 4.2M genomic variants from ClinVar.'
+conference: 'bioRxiv'
+authors:
+  [
+    'Michael T. Pearce*',
+    'Thomas Dooms*',
+    'Ryo Yamamoto*',
+    'Joshua Meehl',
+    'Carl Molnar',
+    'Mark Bissell',
+    'Dron Hazra',
+    'Ching Fang',
+    'Nam Nguyen',
+    'Michael Anderson',
+    'Collin Osborne',
+    'Patrick Duffy',
+    'Bridget Toomey',
+    'Eric Klee',
+    'Elena Myasoedova',
+    'Alexander Ryu',
+    'Shant Ayanian',
+    'Panos Korfiatis',
+    'Matt Redlon',
+    'Archa Jain',
+    'Daniel Balsam',
+    'Nicholas K. Wang',
+  ]
+paper: 'https://www.biorxiv.org/content/10.64898/2026.04.10.717844v1.full.pdf'
+blog: 'https://www.goodfire.com/research/evee-explaining-genetic-variants'
+demo: 'https://evee.goodfire.ai/'
+news:
+  {
+    'outlet': 'TIME',
+    'url': 'https://time.com/article/2026/04/14/ai-disease-genetic-mayo-clinic-goodfire/',
+  }
+
+prompt: >-
+  A sculptural DNA double helix runs diagonally up from the bottom left to the upper right,
+  carved of two thin honey birch ribbons joined by a neat sequence of sage green glass rungs. A
+  SINGLE vivid vermilion glass rung among the green ones, dead centre, catches the sun. Macro
+  close up. Strong readable twist, generous clean cream backdrop, a few soft fern silhouettes
+  and dappled leaf shadows. Artful scientific model, one helix, no base, no other apparatus.
+
+night: >-
+  Light filters through the translucent teal rungs. Only the changed rung glows warm orange.
+  Keep the original plain tabletop with soft foliage shadows, now a deep petrol green paper, no
+  landscape of any kind. No mountains, horizon, moon, trees or buildings. A simple botanical
+  close-up.
+
+bibtex: |
+  @article{pearce2026evee,
+        title={EVEE: Interpretable variant effect prediction from genomic foundation model embeddings},
+        author={Michael T. Pearce and Thomas Dooms and Ryo Yamamoto and Joshua Meehl and Carl Molnar and Mark Bissell and Dron Hazra and Ching Fang and Nam Nguyen and Michael Anderson and Collin Osborne and Patrick Duffy and Bridget Toomey and Eric Klee and Elena Myasoedova and Alexander Ryu and Shant Ayanian and Panos Korfiatis and Matt Redlon and Archa Jain and Daniel Balsam and Nicholas K. Wang},
+        year={2026},
+        eprint={2026.04.10.717844},
+        archivePrefix={bioRxiv},
+        doi={10.64898/2026.04.10.717844},
+        url={https://www.biorxiv.org/content/10.64898/2026.04.10.717844v1},
+  }
+---
+
+{/* TODO: Replace this abstract with a personalized take on the paper. */}
+
+## Abstract
+
+Predicting the clinical significance of genetic variants remains a central challenge in genomic medicine, with most observed variants classified as variants of uncertain significance. Here we show that representations from Evo 2, a 7-billion-parameter genomic foundation model, support accurate and interpretable pathogenicity prediction across variant types from a single framework. An embedding-based classifier, or "probe", trained on Evo 2 embeddings achieves state-of-the-art performance across single nucleotide variant consequence types (0.997 overall AUROC on 839k ClinVar variants) and generalizes zero-shot to indels (0.991 AUROC), outperforming bioinformatic meta-predictors, protein models, and existing foundation model approaches. Performance is robust across conservation levels and transfers to deep mutational scanning datasets for BRCA1, BRCA2, TP53, and LDLR. To make these predictions interpretable, we train supervised annotation probes to quantify predicted disruptions caused by each variant, then synthesize these disruption profiles into natural language explanations using a frontier reasoning model. We provide pre-computed predictions and on-demand explanations for all 4.2 million ClinVar variants through the Evo Variant Effect Explorer (EVEE), an interactive web resource for the community. This work establishes that representations from genomic foundation models can serve as a unified substrate for both accurate variant effect prediction and mechanistic interpretation, reframing interpretability in computational genomics from a trade-off into a complementary product of learned biological structure.

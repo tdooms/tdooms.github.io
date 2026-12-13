@@ -1,0 +1,53 @@
+---
+title: 'Tensor similarity'
+subtitle: 'Can two networks with different weights do the same thing?'
+date: '2026-05-14'
+island: 'weights'
+featured: false
+full: 'When are two networks the same?'
+heading: 'Tensor Similarity'
+description: 'A weight-based similarity metric for neural networks, invariant to weight symmetries.'
+conference: "UAI'26"
+labels: ['workshop']
+workshop: 'Tractable Probabilistic Modeling'
+authors:
+  [
+    'ML Nissen Gonzalez*',
+    'Melwina Albuquerque*',
+    'Laurence Wroe*',
+    'Jacob Meyer Cohen',
+    'Ward Gauderis',
+    'Logan Riggs Smith†',
+    'Thomas Dooms†',
+  ]
+paper: 'https://tractable-probabilistic-modeling.github.io/tpm2026/papers/w72bKopyg3.pdf'
+preprint: 'https://arxiv.org/abs/2605.15183'
+
+prompt: >-
+  Two beautifully folded origami swans face each other, echoed in their still reflections on a
+  calm lake. One is warm honey birch veneer, one is a few simple angular planes of dark
+  pine-green folded paper. Their distinct folds make the exact same graceful silhouette. The two
+  birds fill the middle of the illustration, viewed side-on with a sliver of apricot sky, a
+  single quiet ripple and a distant low wooded shore. No mountains.
+
+night: >-
+  The two swans float on inky forest-green water. One catches amber light and one catches mint
+  light. A handful of small fireflies over the water.
+
+bibtex: |
+  @misc{gonzalez2026tensorsimilarity,
+        title={When Are Two Networks the Same? Tensor Similarity for Mechanistic Interpretability},
+        author={ML Nissen Gonzalez and Melwina Albuquerque and Laurence Wroe and Jacob Meyer Cohen and Logan Riggs Smith and Thomas Dooms},
+        year={2026},
+        eprint={2605.15183},
+        archivePrefix={arXiv},
+        primaryClass={cs.LG},
+        url={https://arxiv.org/abs/2605.15183},
+  }
+---
+
+{/* TODO: Add a personalized take on this paper. */}
+
+## Abstract
+
+Mechanistic interpretability aims to break models into meaningful parts; verifying that two such parts implement the same computation is a prerequisite. Existing similarity measures evaluate either empirical behaviour, leaving them blind to out-of-distribution mechanisms, or basis-dependent parameters, meaning they disregard weight-space symmetries. To address these issues for the class of tensor-based models, we introduce a weight-based metric, tensor similarity, that is invariant to such symmetries. This metric captures global functional equivalence and accounts for cross-layer mechanisms using an efficient recursive algorithm. Empirically, tensor similarity tracks functional training dynamics, such as grokking and backdoor insertion, with higher fidelity than existing metrics. This reduces measuring similarity and verifying faithfulness into a solved algebraic problem rather than one of empirical approximation.

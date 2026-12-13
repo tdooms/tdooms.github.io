@@ -1,3 +1,4 @@
+import type { Island } from '../islands'
 import headlands from '@/assets/map/headlands.avif'
 import headlandsNight from '@/assets/map/headlandsNight.avif'
 import banks from '@/assets/map/banks.avif'
@@ -57,5 +58,4 @@ export const scenes = {
     'M682 1352 C822 1387 812 1507 654 1532',
   ),
   safety: scene(bank, [1370, 1774], [410, 1510, 570], [385, 1551]),
-}
-export type IslandId = keyof typeof scenes
+} satisfies Record<Island, ReturnType<typeof scene>>

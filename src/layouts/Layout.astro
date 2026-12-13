@@ -34,7 +34,7 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
     <link rel="manifest" href="/site.webmanifest" />
     {/* base-100 per theme; the theme script below keeps it in sync with the
         manual dark toggle so the browser chrome matches the page surface. */}
-    <meta name="theme-color" content="#fffefa" />
+    <meta name="theme-color" />
 
     {/* Atlas uses native UI fonts so that data and chart code get the bandwidth. */}
     {!atlas && (
@@ -100,7 +100,9 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
           }
           // Browser-chrome tint follows the page surface (base-100 per theme).
           const meta = document.querySelector('meta[name="theme-color"]')
-          if (meta) meta.content = dark ? '#091d19' : '#fffefa'
+          if (meta && document.body) {
+            meta.content = getComputedStyle(root).getPropertyValue('--color-base-100').trim()
+          }
           // Sync every toggle (Masthead and Atlas toolbar) so the sun/moon
           // icon matches. No-op in <head> where the body isn't parsed yet.
           for (const el of document.querySelectorAll('input.theme-controller')) el.checked = dark

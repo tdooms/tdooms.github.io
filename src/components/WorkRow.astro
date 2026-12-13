@@ -8,12 +8,12 @@ import type { Work } from '@/lib/journal'
 
 interface Props {
   item: Work
-  stop?: string
+  archive?: boolean
 }
 
-const { item, stop } = Astro.props
-const archive = !!stop
-const subtitle = archive || !item.compact ? item.subtitle : undefined
+const { item, archive = false } = Astro.props
+const external = !item.href.startsWith('/')
+const subtitle = archive || item.featured ? item.subtitle : undefined
 const Title = archive ? 'h3' : 'span'
 const blog = archive && item.detail === 'Blog'
 function publicationName(url: string) {
@@ -22,16 +22,16 @@ function publicationName(url: string) {
   if (host === 'goodfire.com' || host === 'goodfire.ai') return 'Goodfire'
   return host
 }
-const detail = blog ? (item.external ? publicationName(item.href) : '') : item.detail
+const detail = blog ? (external ? publicationName(item.href) : '') : item.detail
 ---
 
-<li class:list={{ headline: !!subtitle }} data-stop={stop}>
+<li class:list={{ headline: !!subtitle }} data-stop={archive ? item.island : undefined}>
   <a
     class:list={['record', { 'publication-card': archive }]}
     title={item.full}
     href={item.href}
-    target={item.external ? '_blank' : undefined}
-    rel={item.external ? 'noopener noreferrer' : undefined}
+    target={external ? '_blank' : undefined}
+    rel={external ? 'noopener noreferrer' : undefined}
   >
     <div class="record-copy">
       <div class="record-meta">
@@ -41,9 +41,7 @@ const detail = blog ? (item.external ? publicationName(item.href) : '') : item.d
         {detail && (
           <span class="detail">
             {detail}
-            {archive && item.external && (
-              <Icon icon={faArrowUpRightFromSquare} class="text-[0.72em]" />
-            )}
+            {archive && external && <Icon icon={faArrowUpRightFromSquare} class="text-[0.72em]" />}
           </span>
         )}
         {item.coverage && !blog && <span class="text-primary font-medium">In {item.coverage}</span>}

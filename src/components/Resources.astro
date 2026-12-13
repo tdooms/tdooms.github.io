@@ -11,25 +11,14 @@ import {
   faPenNib,
 } from '@fortawesome/free-solid-svg-icons'
 
-interface Props {
-  paper?: string | undefined
-  code?: string | undefined
-  demo?: string | undefined
-  models?: string | undefined
-  video?: string | undefined
-  slides?: string | undefined
-  news?: { outlet: string; url: string } | undefined
-  blog?: string | undefined
-  preprint?: string | undefined
-  workshopPaper?: string | undefined
-}
+import type { CollectionEntry } from 'astro:content'
+type Props = CollectionEntry<'papers'>['data']
 
-const { paper, code, demo, models, video, slides, news, blog, preprint, workshopPaper } =
-  Astro.props
+const { paper, code, demo, models, video, slides, news, blog, preprint, earlier } = Astro.props
 
 const resources = [
   { url: paper, icon: faFile, label: 'Paper' },
-  { url: workshopPaper, icon: faFile, label: 'Workshop paper' },
+  { url: earlier, icon: faFile, label: 'Workshop paper' },
   { url: blog, icon: faPenNib, label: 'Blog' },
   { url: preprint, icon: faFile, label: 'arXiv' },
   { url: code, icon: faCode, label: 'Code' },

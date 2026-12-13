@@ -1,7 +1,4 @@
 .voyage {
-  --paper: var(--color-base-100);
-  --ink: var(--color-base-content);
-  isolation: isolate;
   --tide: #418486;
   --bank: #174451;
   --haze: #db8045;
@@ -14,6 +11,7 @@
   --hull: #183b42;
   --far: #9fbab0;
   --lamp: #ffda89;
+  isolation: isolate;
   --seawidth: min(47vw, 80svh);
   --inset: max(3vw, calc((100vw - var(--seawidth) - 44rem) / 2));
   --header: 4.5rem;
@@ -40,6 +38,33 @@
   --far: #186055;
   --lamp: #ffcf74;
 }
+.atlas-art {
+  --steel: #364f58;
+  --roof: #ffe2b2;
+  --shell: #eb9469;
+  --shadow-side: #b56250;
+  --porcelain: #ffe4c1;
+  --trim: #ffcd87;
+  --sunlit: #fb8a37;
+  --shadow: #af3e1b;
+  --shade: #704438;
+  --glass-high: #456575;
+  --glass-low: #9bc6c5;
+}
+[data-theme='dark'] .atlas-art {
+  --steel: #123d46;
+  --roof: #f8c687;
+  --shell: #b06549;
+  --shadow-side: #623c38;
+  --porcelain: #f9cf8c;
+  --trim: #ffd67b;
+  --sunlit: #be602b;
+  --shadow: #75301c;
+  --shade: #193737;
+  --glass-high: #efa455;
+  --glass-low: #ffe6a1;
+}
+
 .voyage header,
 .sidecar {
   position: sticky;
@@ -57,7 +82,7 @@
   pointer-events: auto;
   padding-inline: var(--inset);
   height: var(--header);
-  background: linear-gradient(90deg, transparent, var(--paper) var(--inset));
+  background: linear-gradient(90deg, transparent, var(--color-base-100) var(--inset));
   mask-image: linear-gradient(180deg, black 83%, transparent);
 }
 .voyage a:hover {
@@ -132,8 +157,8 @@
   color: var(--color-secondary);
   font: 500 clamp(0.63rem, 2.68cqw, 1.24rem)/1.1 var(--font-serif);
   text-shadow:
-    0 0 5px var(--paper),
-    0 0 1px var(--paper);
+    0 0 5px var(--color-base-100),
+    0 0 1px var(--color-base-100);
 }
 .voyage .island:is(:hover, :focus-visible, [aria-current]) span {
   color: var(--color-primary);
@@ -201,7 +226,7 @@
   height: 11px;
   width: 11px;
   border-radius: 100%;
-  background: var(--paper);
+  background: var(--color-base-100);
   border: 2px solid var(--color-secondary);
 }
 .journal section:last-of-type::before {
@@ -221,13 +246,13 @@
   background: var(--color-primary);
   border-color: var(--color-primary);
   box-shadow:
-    0 0 0 4px var(--paper),
+    0 0 0 4px var(--color-base-100),
     0 0 0 5px color-mix(in srgb, var(--color-primary) 45%, transparent);
 }
 .journal p {
   font-size: clamp(1rem, 1.4vw, 1.08rem);
   line-height: 1.55;
-  color: color-mix(in srgb, var(--ink) 85%, transparent);
+  color: color-mix(in srgb, var(--color-base-content) 85%, transparent);
   text-wrap: pretty;
 }
 #gaming p {
@@ -261,28 +286,7 @@
   width: min(40vw, 9rem);
   aspect-ratio: 1.12;
   object-fit: cover;
-  border-radius: 0.45rem;
-}
-.work-list {
-  container-type: inline-size;
-  margin-top: 1.35rem;
-}
-.record {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  padding-block: var(--space);
-}
-.journal .record {
-  border-top: 1px solid var(--color-base-300);
-}
-.record time {
-  color: color-mix(in srgb, var(--ink) 72%, transparent);
-  font: 400 0.75rem/1.5 var(--font-mono);
-}
-.record-title {
-  font: 500 var(--title-size)/1.18 var(--font-serif);
-  letter-spacing: -0.023em;
+  border-radius: var(--radius-art);
 }
 @media (min-width: 540px) and (max-width: 760px) and (max-height: 480px) {
   .voyage {
@@ -317,17 +321,18 @@
     margin: 0;
     padding: 0;
     height: var(--side-height);
-    background: var(--paper);
+    background: var(--color-base-100);
   }
   .masthead {
-    background: var(--paper);
+    background: var(--color-base-100);
     mask: none;
   }
   .sidecar {
     padding: 0.4rem 0;
     overflow: clip;
     background:
-      radial-gradient(ellipse 68% 54% at 50% 50%, var(--shallows), transparent), var(--paper);
+      radial-gradient(ellipse 68% 54% at 50% 50%, var(--shallows), transparent),
+      var(--color-base-100);
   }
   .voyage .sea .island span {
     min-height: 24px;
@@ -365,11 +370,6 @@
     line-height: 1.45;
   }
 }
-@media (max-width: 475px) {
-  .record time {
-    font-size: 0.68rem;
-  }
-}
 @media (max-height: 560px) {
   .voyage {
     --header: 3.25rem;
@@ -391,33 +391,6 @@
     min-height: 0;
     padding-bottom: 2rem;
   }
-}
-
-.atlas-art {
-  --steel: #364f58;
-  --roof: #ffe2b2;
-  --shell: #eb9469;
-  --shadow-side: #b56250;
-  --porcelain: #ffe4c1;
-  --trim: #ffcd87;
-  --sunlit: #fb8a37;
-  --shadow: #af3e1b;
-  --shade: #704438;
-  --glass-high: #456575;
-  --glass-low: #9bc6c5;
-}
-[data-theme='dark'] .atlas-art {
-  --steel: #123d46;
-  --roof: #f8c687;
-  --shell: #b06549;
-  --shadow-side: #623c38;
-  --porcelain: #f9cf8c;
-  --trim: #ffd67b;
-  --sunlit: #be602b;
-  --shadow: #75301c;
-  --shade: #193737;
-  --glass-high: #efa455;
-  --glass-low: #ffe6a1;
 }
 
 .profile {
@@ -443,78 +416,12 @@
 .biography .tooltip {
   position: static;
 }
-/* All work uses one of two scales. */
-.work-list li {
-  --title-size: clamp(0.91rem, 3.9cqw, 1.18rem);
-  --space: clamp(0.7rem, 2.2cqw, 0.9rem);
-}
-.work-list .headline {
-  --cover-width: clamp(4.75rem, 32cqw, 13.75rem);
-  --title-size: clamp(1rem, 4.95cqw, 1.65rem);
-  --space: clamp(1rem, 3cqw, 1.25rem);
-}
-.headline .record {
-  grid-template-columns: minmax(0, 1fr) var(--cover-width);
-  gap: clamp(0.5rem, 2.7cqw, 1.1rem);
-}
-.work-list .record img {
-  width: 100%;
-  aspect-ratio: 5 / 3;
-  border-radius: 0.45rem;
-}
-.record-copy {
-  display: grid;
-  gap: 0.3rem;
-}
-.record-meta {
-  display: flex;
-  align-items: baseline;
-  column-gap: 0.8rem;
-  color: var(--color-secondary);
-  font-size: 0.8rem;
-}
-.headline .record-title {
-  letter-spacing: -0.04em;
-}
-.record-subtitle {
-  color: color-mix(in srgb, var(--ink) 74%, var(--paper));
-  font-size: clamp(0.8rem, 2.55cqw, 0.96rem);
-  line-height: 1.4;
-  text-wrap: balance;
-}
-@container (width < 30rem) {
-  .record-subtitle {
-    min-block-size: 2lh;
-  }
-}
-@container (width < 22rem) {
-  .work-list .headline {
-    --cover-width: 26cqw;
-    --title-size: min(5.45cqw, 1.12rem);
-  }
-  .work-list li {
-    --title-size: min(4.95cqw, 0.94rem);
-  }
-  .record-meta {
-    gap: 0.5rem;
-    font-size: 0.72rem;
-  }
-  .record-meta time {
-    font-size: 0.67rem;
-  }
-}
 .journal p a {
   white-space: nowrap;
   text-decoration: underline;
   text-underline-offset: 0.17em;
   text-decoration-color: color-mix(in srgb, var(--color-secondary) 55%, transparent);
 }
-#news .record-title {
-  font-size: clamp(1.125rem, 4cqw, 1.375rem);
-  line-height: 1.875rem;
-  text-wrap: pretty;
-}
-
 .voyage .archive {
   scroll-margin-top: var(--start);
   min-height: calc(100svh - var(--start));
@@ -537,14 +444,6 @@
 .archive:not(:target),
 .reading:has(.archive:target) :is(.journal, .profile-photo, .contacts, .biography) {
   display: none;
-}
-.archive .record {
-  padding-block: clamp(0.9rem, 2.5cqw, 1.15rem);
-}
-.archive .detail {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
 }
 @media (max-width: 940px) {
   .masthead {

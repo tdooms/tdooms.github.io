@@ -1,0 +1,70 @@
+---
+title: 'Simple stories'
+subtitle: 'A library of short stories for training tiny language models.'
+date: '2025-10-01'
+island: 'learning'
+featured: true
+path: 'simple-stories'
+full: 'Parameterized synthetic text generation with SimpleStories'
+heading: 'Introducing SimpleStories'
+description: 'A synthetic dataset of diverse yet simple stories for training small language models.'
+conference: "NeurIPS'25"
+labels: ['dataset']
+authors:
+  [
+    'Lennart Finke',
+    'Chandan Sreedhara',
+    'Thomas Dooms',
+    'Mat Allen',
+    'Emerald Zhang',
+    'Juan Diego Rodriguez',
+    'Noa Nabeshima',
+    'Thomas Marshall',
+    'Dan Braun',
+  ]
+paper: 'https://openreview.net/attachment?id=JO8CtTXOsH&name=pdf'
+models: 'https://huggingface.co/datasets/SimpleStories/SimpleStories'
+
+prompt: >-
+  An open birch-bound storybook seen at a low angle on a pale oak desk, a miniature folded paper
+  red fox with white tail tip stepping out of a pop-up forest of spruce trees growing directly
+  from the blank pages. Fox large and expressive in profile. Playful papercraft shadows. Warm,
+  magical and very simple with the book and fox filling the centre. Absolutely no writing.
+
+night: >-
+  Soft amber light comes from between the pages and catches the fox, with moonlight through the
+  spruces.
+
+bibtex: |
+  @misc{finke2025parameterizedsynthetictextgeneration,
+        title={Parameterized Synthetic Text Generation with SimpleStories},
+        author={Lennart Finke and Chandan Sreedhara and Thomas Dooms and Mat Allen and Emerald Zhang and Juan Diego Rodriguez and Noa Nabeshima and Thomas Marshall and Dan Braun},
+        year={2025},
+        eprint={2504.09184},
+        archivePrefix={arXiv},
+        primaryClass={cs.CL},
+        url={https://arxiv.org/abs/2504.09184},
+  }
+---
+
+To interpret deep neural networks, one needs to answer two questions simultaneously: "what to look for and how?".
+It is both unknown what deep model's internal mechanisms are and how they are represented.
+This stems from a lack of structure in most datasets, containing random scraps of data from the internet.
+Hence, there is increasing need for structured datasets that can help guide interpretability research toward concrete goals.
+
+One milestone toward this is [TinyStories](https://arxiv.org/abs/2305.07759), a dataset containing millions of children's stories.
+Tiny language models (~10 million parameters) trained on this dataset can generate coherent and creative stories.
+The combination of tiny models and constrained problem space forms a perfect testbed for understanding these models.
+
+Unfortunately, this dataset suffers from a few issues:
+
+- Stories are generated using old models, leading to formulaic and/or incoherent plots.
+- Some stories are 'corrupted', containing large amounts of nonsense characters.
+- The vocabulary isn't constrained enough, leading to complex or even misspelled words.
+
+Furthermore, there are ample opportunities for improvement:
+
+- Fine-grained labels about aspects of the story (tone, moral, topic) that can serve for supervised probing/finetuning.
+- Strong focus on simplicity, while retaining diversity.
+
+Keeping this in mind, we created SimpleStories.

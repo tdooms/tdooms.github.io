@@ -1,9 +1,10 @@
 ---
 import { getImage } from 'astro:assets'
-import { scenes, type IslandId } from '@/lib/coast'
+import { scenes } from '@/lib/coast'
+import type { Island } from '@/islands'
 
 interface Props {
-  topics: { id: IslandId; label: string; island: string }[]
+  topics: { id: Island; label: string; island: string }[]
 }
 const { topics } = Astro.props
 

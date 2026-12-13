@@ -1,7 +1,51 @@
+---
+title: 'Bilinear layers'
+subtitle: 'Which pen strokes tell a network it’s looking at a three?'
+date: '2024-10-01'
+island: 'weights'
+featured: true
+full: 'Bilinear MLPs enable weight-based mechanistic interpretability'
+heading: 'Bilinear MLPs'
+description: 'Using bilinear MLPs to reverse-engineer image and language models from their weights.'
+conference: "ICLR'25"
+labels: ['spotlight']
+authors: ['Michael T. Pearce*', 'Thomas Dooms*', 'Alice Rigg', 'Jose Oramas', 'Lee Sharkey']
+paper: 'https://arxiv.org/pdf/2410.08417'
+code: 'https://github.com/tdooms/bilinear-decomposition'
+models: 'https://huggingface.co/collections/tdooms/bilinear-transformers-tinystories-670e352e0f552bab121d861f'
+earlier: 'https://arxiv.org/abs/2406.03947'
+
+prompt: >-
+  A handmade optical puzzle. Two offset upright rectangular translucent amber and sea-green
+  panes, in delicate slim birch frames, set at an angle on an ivory worktable. Each carries
+  different dark ink pen strokes. Where the panes overlap in the centre, the strokes align into
+  one striking, large handwritten numeral 3 in dark petrol. One numeral only, no other
+  typography. Beautiful long transparent overlapping shadows. Minimal Scandinavian desk still
+  life, cinematic oblique angle.
+
+night: >-
+  The handwritten three is a glowing amber stroke on jade glass. Make this an indoor lamplit
+  writing desk in a cosy dark study. Remove the outdoor scenery, forest, lake, deer, mountains,
+  sky and trees. The background behind the panes is simply a dark petrol wall with a soft pool
+  of warm light from the left. No moon. Retain the composition of the glass panes and the
+  handwritten digit three.
+
+bibtex: |
+  @misc{pearce2025bilinearmlpsenableweightbased,
+        title={Bilinear MLPs enable weight-based mechanistic interpretability},
+        author={Michael T. Pearce and Thomas Dooms and Alice Rigg and Jose M. Oramas and Lee Sharkey},
+        year={2025},
+        eprint={2410.08417},
+        archivePrefix={arXiv},
+        primaryClass={cs.LG},
+        url={https://arxiv.org/abs/2410.08417},
+  }
+---
+
 import { Image } from 'astro:assets'
-import comparison from '../../../assets/research/bilinear/comparison.svg'
-import subspace from '../../../assets/research/bilinear/subspace.svg'
-import Eigenvectors from '../../../components/Eigenvectors.svelte'
+import comparison from '../../assets/research/bilinear/comparison.svg'
+import subspace from '../../assets/research/bilinear/subspace.svg'
+import Eigenvectors from '../../components/Eigenvectors.svelte'
 
 ## Background
 

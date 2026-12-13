@@ -4,6 +4,8 @@
 /* Atlas also reads these tokens directly when painting its canvases. */
 @theme static {
   --container-reading: 47rem;
+  --radius-art: 0.45rem;
+  --spacing-entry: 0.8rem;
   --font-serif: var(--font-spectral), Georgia, serif;
   --font-sans: var(--font-fira-sans), system-ui, sans-serif;
   --font-mono: var(--font-fira-code), monospace;
@@ -17,6 +19,8 @@
 }
 
 html {
+  --muted: color-mix(in srgb, var(--color-base-content) 72%, transparent);
+  --caption: color-mix(in srgb, var(--color-base-content) 74%, var(--color-base-100));
   color-scheme: light;
   color: var(--color-base-content);
   background-color: var(--color-base-100);

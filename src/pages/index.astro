@@ -12,8 +12,9 @@ import Coast from '@/components/Coast.astro'
 import young from '@/assets/profile/young.jpg'
 import older from '@/assets/profile/old.jpg'
 import '../assets/journey.css'
+import '../assets/records.css'
 
-const { topics, archives, news, newsStop } = await loadJournal()
+const { topics, archives, news } = await loadJournal()
 ---
 
 <Layout section="timeline">
@@ -83,7 +84,7 @@ const { topics, archives, news, newsStop } = await loadJournal()
               {work.length > 0 && (
                 <ul class="work-list">
                   {work.map((item) => (
-                    <WorkRow item={item} />
+                    <WorkRow {item} />
                   ))}
                 </ul>
               )}
@@ -102,8 +103,8 @@ const { topics, archives, news, newsStop } = await loadJournal()
             <Shore scene={id} />
           </div>
           <ul class="work-list">
-            {entries.map(({ item, stop }) => (
-              <WorkRow item={item} stop={stop} />
+            {entries.map((item) => (
+              <WorkRow {item} archive />
             ))}
           </ul>
         </section>
@@ -117,7 +118,7 @@ const { topics, archives, news, newsStop } = await loadJournal()
         </div>
         <ul class="work-list">
           {news.map((item) => (
-            <li data-stop={newsStop(item)}>
+            <li data-stop={item.data.island}>
               <News {...item.data} />
             </li>
           ))}

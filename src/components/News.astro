@@ -3,7 +3,8 @@ import { formatMonthYear } from '@/lib/format'
 import type { CollectionEntry } from 'astro:content'
 
 type Props = CollectionEntry<'news'>['data']
-const { title, date, link, external } = Astro.props
+const { title, date, link } = Astro.props
+const external = link && !link.startsWith('/')
 const Tag = link ? 'a' : 'div'
 ---
 

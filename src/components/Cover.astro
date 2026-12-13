@@ -16,8 +16,20 @@ const dark = covers[`../assets/thumbnails/${slug}-dark.webp`]?.default
 if (!light || !dark)
   throw new Error(`Missing artwork for ${slug}. Run bun run cover ${slug} for prompts.`)
 
+// Nine original covers were painted on shared sheets, at 530 × 318 per scene.
+const { width, height } = light
+if (
+  dark.width !== width ||
+  dark.height !== height ||
+  !((width === 950 && height === 570) || (width === 530 && height === 318))
+) {
+  throw new Error('Expected matching 5:3 covers for ' + slug + '. Run bun run cover ' + slug)
+}
+
 const source = async (src: ImageMetadata) =>
-  compact ? (await getImage({ src, width: 600, format: 'webp', quality: 82 })).src : src.src
+  compact && width > 600
+    ? (await getImage({ src, width: 600, format: 'webp', quality: 82 })).src
+    : src.src
 const [day, night] = await Promise.all([source(light), source(dark)])
 ---
 
@@ -26,9 +38,9 @@ const [day, night] = await Promise.all([source(light), source(dark)])
   data-light={day}
   data-dark={night}
   alt=""
-  width={light.width}
-  height={light.height}
-  class="bg-base-200 block aspect-[5/3] w-full rounded-lg object-cover"
+  {width}
+  {height}
+  class="bg-base-200 block aspect-[5/3] w-full rounded-art object-cover"
   loading={eager ? 'eager' : 'lazy'}
   decoding="async"
 />

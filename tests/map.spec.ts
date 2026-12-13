@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { parseFrontmatter } from '@astrojs/markdown-remark'
+import { islands } from '../src/islands'
 import { test, expect } from '@playwright/test'
 
 test('research map follows scrolling and keeps each topic directly reachable', async ({ page }) => {
@@ -40,7 +43,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(snapshots).toBeInViewport({ ratio: 0.99 })
   await computer.blur()
   await expect(snapshots).toBeHidden()
-  await expect(page.locator('#cpp .record')).toHaveCount(2)
+  await expect(page.locator('#cpp .record[href^="https://github.com/tdooms/"]')).toHaveCount(2)
   await expect(page.locator('#cpp').getByRole('link', { name: /C compiler/ })).toHaveAttribute(
     'href',
     'https://github.com/tdooms/o4-compiler',
@@ -166,7 +169,7 @@ test('the timeline stays chronological and the map follows the writing', async (
   await page.goto('/map/')
   // Primer was published after the safety posts, as a follow-up to the
   // earlier life-sciences work. Keep it in its original research chapter.
-  const primer = page.locator('#life-sciences li:last-child .record')
+  const primer = page.locator('#life-sciences .record[href*="primer-steering"]')
   await expect(primer).toHaveText(/Steering peptide generation/)
   await expect(primer.locator('time')).toHaveAttribute('datetime', '2026-12-10')
   await expect(primer).toHaveAttribute('href', 'https://www.goodfire.com/research/primer-steering')
@@ -180,11 +183,6 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(page.locator('#geometry .record[href="/bilinear-autoencoders"] .detail')).toHaveText(
     "NeurIPS'25 workshop",
   )
-  await expect(page.locator('#life-sciences .record-title')).toHaveText([
-    'Covariance pooling',
-    'Pathogenicity prediction',
-    'Steering peptide generation',
-  ])
   // Research topics overlap, so verify both topic order and the dates in each list.
   const records = page.locator('.journal li:first-child .record')
   for (const list of await page.locator('.journal ul').all()) {
@@ -205,19 +203,6 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(questions).toBeInViewport()
   expect((await map.boundingBox())!.y).toBeCloseTo(start!.y, 0)
   await expect(questions).toHaveAttribute('href', '/questions')
-  await expect(page.locator('#learning .record-title')).toHaveText([
-    'Forward-forward networks',
-    'Deep learning questions',
-    'Interpretability and the body',
-    'Tokenized autoencoders',
-    'Simple stories',
-  ])
-  await expect(page.locator('#weights .record-title')).toHaveText([
-    'Bilinear layers',
-    'Deep interpretable models',
-    'Tensor networks',
-    'Tensor similarity',
-  ])
   await expect(page.locator('#weights .record[href="/bilinear"]')).toHaveCount(1)
   const paired = page.locator('#learning li').filter({ hasText: 'Tokenized autoencoders' })
   await expect(paired.locator('.record-title')).toHaveCount(1)
@@ -251,22 +236,54 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
 })
 
+test('every publication appears once on its island and in the right archives', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Static content is the same in every engine')
+  await page.goto('/')
+  let count = 0
+  for (const folder of ['blogs', 'papers']) {
+    const dir = 'src/content/' + folder
+    for (const file of readdirSync(dir).filter(
+      (name) => !name.startsWith('_') && name.endsWith('.mdx'),
+    )) {
+      const { frontmatter: data } = parseFrontmatter(readFileSync(dir + '/' + file, 'utf8'))
+      const href = data.external ?? '/' + (data.path ?? file.slice(0, -4))
+      const link = 'a.record[href=' + JSON.stringify(href) + ']'
+      const row = page.locator('.journal #' + data.island + ' ' + link)
+      await expect(row.locator('.record-title'), file).toHaveText(data.title)
+      await expect(row.locator('img')).toHaveCount(data.featured ? 1 : 0)
+      if (data.featured) await expect(row.locator('.record-subtitle')).toHaveText(data.subtitle)
+      for (const archive of ['blog', 'papers']) {
+        const card = page.locator('#' + archive + ' ' + link)
+        const included =
+          archive === 'blog' ? folder === 'blogs' || !!data.posted : folder === 'papers'
+        await expect(card, file).toHaveCount(Number(included))
+        if (included) await expect(card.locator('.record-subtitle')).toHaveText(data.subtitle)
+      }
+      count++
+    }
+  }
+  const projects = Object.values(islands).reduce(
+    (total, section) => total + ('projects' in section ? section.projects.length : 0),
+    0,
+  )
+  await expect(page.locator('.journal .record')).toHaveCount(count + projects)
+})
+
 test('timeline has two sizes and only headline works use covers', async ({ page }) => {
   await page.goto('/')
   const journal = page.locator('.journal')
-  await expect(journal.locator('#safety .headline')).toHaveCount(2)
   await expect(journal.locator('a[href="/pathogenicity"] img[data-light][data-dark]')).toHaveCount(
     1,
   )
-  await expect(journal.locator('.headline .record-subtitle')).toHaveCount(11)
+  const headlines = journal.locator('.headline')
+  await expect(headlines.locator('.record-subtitle')).toHaveCount(await headlines.count())
   await expect(journal.locator('li:not(.headline) .record-subtitle')).toHaveCount(0)
   const dash = journal.locator('a[href="/bazinga"]')
   await expect(dash.locator('.record-title')).toHaveText('Bazinga emdash')
   await expect(dash.locator('img,svg')).toHaveCount(0)
-  await expect(journal.locator('li:not(.headline) .record')).toHaveCount(9)
-  await expect(journal.locator('#safety li:not(.headline) .record-title')).toHaveText(
-    'Mechanistic shaping',
-  )
   await expect(journal.locator('li:not(.headline) img')).toHaveCount(0)
   await expect(page.locator('#blog a[href="/bazinga"] img')).toHaveCount(1)
   for (const width of [320, 390, 800, 1536, 1920]) {

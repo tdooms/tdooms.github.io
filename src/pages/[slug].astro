@@ -1,5 +1,5 @@
 ---
-import { getEntry, render } from 'astro:content'
+import { render } from 'astro:content'
 import { venue } from '../lib/format'
 import { readingPages } from '@/lib/journal'
 import EntryHeader from '@/components/EntryHeader.astro'
@@ -13,12 +13,10 @@ export async function getStaticPaths() {
   return readingPages()
 }
 
-const { entry, companion, prev, next } = Astro.props
+const { entry, prev, next } = Astro.props
 const paper = entry.collection === 'papers' ? entry.data : undefined
-const body = entry.collection === 'papers' ? await getEntry('papersContent', entry.id) : entry
-if (!body) throw new Error('Missing content.mdx for paper ' + entry.id)
-const { Content, headings } = await render(body)
-const title = paper?.shortTitle ?? entry.data.title
+const { Content, headings } = await render(entry)
+const title = entry.data.heading ?? entry.data.title
 const numbered = !!paper && headings.filter((h) => h.depth === 2).length > 1
 const venueName = paper?.workshop
   ? `Workshop on ${paper.workshop} at ${paper.conference}`
@@ -33,7 +31,7 @@ const venueName = paper?.workshop
       {paper && (
         <>
           <Authors authors={paper.authors} />
-          <Resources {...paper} blog={companion} />
+          <Resources {...paper} />
         </>
       )}
     </EntryHeader>
@@ -57,7 +55,7 @@ const venueName = paper?.workshop
     content: counter(section, decimal-leading-zero);
     font: 400 0.8rem/1 var(--font-mono);
     color: var(--color-primary);
-    margin-right: 0.8rem;
+    margin-right: var(--spacing-entry);
     letter-spacing: 0;
     vertical-align: 0.35em;
   }

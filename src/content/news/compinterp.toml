@@ -1,4 +1,4 @@
 title = "The CompInterp website went live"
 date = "2025-04-05"
 link = "https://compinterp.github.io/"
-external = true
+island = "geometry"

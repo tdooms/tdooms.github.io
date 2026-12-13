@@ -1,3 +1,5 @@
+import type { Island } from '../islands'
+
 const page = document.querySelector<HTMLElement>('.voyage')!
 const sea = page.querySelector<HTMLElement>('.sea')!
 const map = sea.querySelector<HTMLElement>('.terrain')!
@@ -7,7 +9,18 @@ const wireLength = wire.getTotalLength()
 const grip = atlas.querySelector<SVGPathElement>('.grip')!
 const gondola = atlas.querySelector<SVGGElement>('.gondola')!
 const islands = Array.from(map.querySelectorAll<HTMLAnchorElement>('.island'))
-const summit = islands.findIndex((a) => a.hash === '#weights')
+function stop(id: Island) {
+  const index = islands.findIndex((a) => a.hash === '#' + id)
+  if (index < 0) throw new Error('Missing island: ' + id)
+  return index
+}
+const spawn = stop('gaming')
+const foundry = stop('cpp')
+const pass = stop('learning')
+const summit = stop('weights')
+const arch = stop('geometry')
+const grove = stop('life-sciences')
+const cape = stop('safety')
 const routes = Array.from(map.querySelectorAll<SVGPathElement>('.course'))
 const lengths = routes.map((leg) => leg.getTotalLength())
 const flock = map.querySelector<SVGGElement>('.flock')!
@@ -155,22 +168,23 @@ function setAttributeIfChanged(el: SVGElement, name: string, value: string) {
 // Each detail only moves while the boat is nearby. Use the same eased position
 // for all of them, so they stay in sync when scrolling backwards or jumping.
 function scenery(at: number, boatPoint: DOMPoint) {
-  const near = (island: number) => Math.max(0, Math.min(1, at - island + 0.5))
-  const flight = Math.min(at / 1.25, 1)
+  const near = (island: number, span = 1) =>
+    Math.max(0, Math.min(1, (at - island + span / 2) / span))
+  const flight = Math.max(0, Math.min((at - spawn) / 1.25, 1))
   setAttributeIfChanged(
     flock,
     'transform',
     `translate(${flight * 236} ${-32 * Math.sin(Math.PI * flight) + flight * 45})`,
   )
-  setAttributeIfChanged(spokes, 'transform', `rotate(${Math.min(at, 2) * 88})`)
+  setAttributeIfChanged(spokes, 'transform', `rotate(${near(foundry, 2) * 2 * 88})`)
 
-  const flow = near(2)
+  const flow = near(pass)
   setAttributeIfChanged(spray, 'stroke-dashoffset', String(-132 * flow))
   setAttributeIfChanged(ripple, 'transform', `translate(0 ${flow * 15})`)
   setAttributeIfChanged(ripple, 'opacity', String(0.75 * Math.sin(Math.PI * flow)))
 
   // A shallow dive through the opening. The ripple stays at the point of contact.
-  const dive = Math.max(0, Math.min(1, (at - 3.35) / 1.3))
+  const dive = near(arch, 1.3)
   const angle = Math.PI * dive
   const x = 455 - 292 * dive
   const y = 171 + 59 * Math.sin(angle) ** 2
@@ -191,7 +205,7 @@ function scenery(at: number, boatPoint: DOMPoint) {
   setAttributeIfChanged(rings, 'transform', `scale(${0.28 + spread})`)
 
   // Two leaves trace opposite sides of a helix beside the twisted trunk.
-  const fall = Math.max(0, Math.min(1, (at - 4.25) / 1.5))
+  const fall = near(grove, 1.5)
   setAttributeIfChanged(leaves, 'opacity', String(Math.min(1, fall * 7, (1 - fall) * 7)))
   if (fall > 0 && fall < 1)
     pair.forEach((leaf, i) => {
@@ -205,9 +219,7 @@ function scenery(at: number, boatPoint: DOMPoint) {
       )
     })
   const bearing =
-    at >= routes.length - 1
-      ? (Math.atan2(boatPoint.y - 1303, boatPoint.x - 385) * 180) / Math.PI
-      : 9.37
+    at >= cape - 1 ? (Math.atan2(boatPoint.y - 1303, boatPoint.x - 385) * 180) / Math.PI : 9.37
   setAttributeIfChanged(beacon, 'transform', `rotate(${bearing})`)
 }
 function schedule() {

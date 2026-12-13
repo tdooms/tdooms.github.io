@@ -56,13 +56,49 @@ function measure() {
   cancelAnimationFrame(frame)
   draw(performance.now(), true)
 }
-// Follow the reader with a short, frame-rate independent glide. A deep
-// link, history restoration or reduced motion should settle immediately.
+// A map click steers the page and the boat on the same clock. Keep native
+// scrolling in charge as soon as the reader takes over.
+let trip:
+  | {
+      fromY: number
+      fromStop: number
+      index: number
+      start: number
+      duration: number
+      lastY: number
+    }
+  | undefined
+
+function cancelTrip() {
+  trip = undefined
+}
+
+function destination(index: number) {
+  return index < 0 ? 0 : starts[index]!
+}
+
+function sail(now: number) {
+  if (!trip) return
+  if (Math.abs(window.scrollY - trip.lastY) > 2) return cancelTrip()
+  const { fromY, fromStop, index, start, duration } = trip
+  const t = reduce.matches ? 1 : Math.min(1, Math.max(0, (now - start) / duration))
+  // Ease through the first and last quarters with a steady cruise between.
+  const progress =
+    t < 0.25 ? (8 * t * t) / 3 : t > 0.75 ? 1 - (8 * (1 - t) ** 2) / 3 : (4 * t - 0.5) / 3
+  const top = fromY + (destination(index) - fromY) * progress
+  window.scrollTo({ top, behavior: 'instant' })
+  trip.lastY = window.scrollY
+  if (t === 1) cancelTrip()
+  else schedule()
+  return fromStop + (Math.max(0, index) - fromStop) * progress
+}
+
 let position = 0
 let lastTime = 0
 function draw(now: number, snap = false) {
   frame = 0
   if (overview.open) return
+  const sailing = sail(now)
   const y = Math.max(0, window.scrollY)
   const chapter = Math.max(
     0,
@@ -83,12 +119,14 @@ function draw(now: number, snap = false) {
   if (index !== current) activate(index)
 
   const remaining = target - position
-  if (snap || reduce.matches || Math.abs(remaining) < 0.001) {
+  if (sailing !== undefined) {
+    position = sailing
+  } else if (snap || reduce.matches || Math.abs(remaining) < 0.001) {
     position = target
   } else {
     const dt = Math.max(0, Math.min(48, now - lastTime))
-    const delta = remaining * (1 - Math.exp(-dt / 220))
-    position += Math.sign(delta) * Math.min(Math.abs(delta), dt / 420)
+    const delta = remaining * (1 - Math.exp(-dt / 310))
+    position += Math.sign(delta) * Math.min(Math.abs(delta), dt / 620)
     schedule()
   }
   lastTime = now
@@ -203,13 +241,35 @@ page.addEventListener('click', (event) => {
   const a = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
   if (!a || archiveRows.length) return
   const i = sections.findIndex((s) => '#' + s.id === a.hash)
-  if (i < 0) return
+  if (i < 0 && a.hash !== '#top') return
   event.preventDefault()
   if (location.hash !== a.hash) history.pushState(null, '', a.hash)
-  sections[i]!.focus({ preventScroll: true })
-  sections[i]!.scrollIntoView({
-    behavior: !reduce.matches && Math.abs(i - current) === 1 ? 'smooth' : 'instant',
-  })
+  const focus = sections[i] ?? page.querySelector<HTMLElement>('.signature')!
+  focus.focus({ preventScroll: true })
+  const pixels = Math.abs(destination(i) - window.scrollY)
+  const stops = Math.abs(Math.max(0, i) - position)
+  // Roughly a second for a neighbouring island, up to four for the entire map.
+  const duration = Math.min(4000, 460 + Math.max(stops * 580, pixels * 0.72))
+  trip = {
+    fromY: window.scrollY,
+    lastY: window.scrollY,
+    fromStop: position,
+    index: i,
+    start: performance.now(),
+    duration,
+  }
+  schedule()
+})
+for (const event of ['wheel', 'touchstart', 'pointerdown', 'popstate', 'hashchange', 'pagehide']) {
+  window.addEventListener(event, cancelTrip, { passive: true })
+}
+window.addEventListener('keydown', (event) => {
+  if (
+    ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ', 'Escape', 'Tab'].includes(
+      event.key,
+    )
+  )
+    cancelTrip()
 })
 window.addEventListener('scroll', schedule, { passive: true })
 window.addEventListener('pageshow', (event) => {
@@ -222,7 +282,7 @@ window.addEventListener('pageshow', (event) => {
   // Its history restoration can run one paint after pageshow.
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
-      if (window.scrollY === 0 && location.hash === '#' + target.id) {
+      if (!trip && window.scrollY === 0 && location.hash === '#' + target.id) {
         target.scrollIntoView({ behavior: 'instant' })
         measure()
       }

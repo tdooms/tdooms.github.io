@@ -72,6 +72,46 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(page.getByRole('link', { name: 'Back to top' })).toHaveAttribute('href', '#top')
 })
 
+test('clicks ease the page and boat together, and manual input takes over', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#cpp')
+  const ship = page.locator('.boat')
+  // Scroll offsets can round by a pixel when following a fragment.
+  const distanceFrom = (x: number, y: number) =>
+    ship.evaluate(
+      (el, [x, y]: [number, number]) => {
+        const { e, f } = (el as SVGGElement).transform.baseVal.getItem(0).matrix
+        return Math.hypot(e - x, f - y)
+      },
+      [x, y] as [number, number],
+    )
+  await expect.poll(() => distanceFrom(735, 502)).toBeLessThan(2)
+  const initial = await page.evaluate(() => scrollY)
+  await page.locator('.island[href="#safety"]').click()
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(initial + 40)
+  expect(await distanceFrom(735, 502)).toBeGreaterThan(3)
+  expect(await distanceFrom(654, 1532)).toBeGreaterThan(100)
+  const during = await page.evaluate(() => scrollY)
+  expect(during).toBeGreaterThan(initial)
+  expect(during).toBeLessThan(
+    await page.locator('#geometry').evaluate((el) => el.getBoundingClientRect().top + scrollY),
+  )
+  await page.keyboard.press('Escape')
+  const stopped = await page.evaluate(() => scrollY)
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+  )
+  expect(await page.evaluate(() => scrollY)).toBe(stopped)
+  await page.locator('.island[href="#learning"]').click()
+  await expect.poll(() => distanceFrom(471, 766)).toBeLessThan(2)
+  const distance = await page
+    .locator('#learning')
+    .evaluate(
+      (el) => el.getBoundingClientRect().top - parseFloat(getComputedStyle(el).scrollMarginTop),
+    )
+  expect(Math.abs(distance)).toBeLessThan(2)
+})
+
 test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.emulateMedia({ reducedMotion: 'reduce' })

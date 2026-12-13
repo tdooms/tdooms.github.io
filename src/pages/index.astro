@@ -87,13 +87,12 @@ const { topics, archives, news, newsStop } = await loadJournal()
                   ))}
                 </ul>
               )}
-              {id === 'safety' && (
-                <a class="demo" href="#top">
-                  Back to top
-                </a>
-              )}
             </section>
           ))}
+          <footer>
+            <h2>The future</h2>
+            <p>Solve alignment.</p>
+          </footer>
         </div>
       </div>
       {archives.map(({ id, title, entries }) => (

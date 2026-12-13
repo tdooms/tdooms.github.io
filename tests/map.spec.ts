@@ -70,7 +70,10 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(marks).toHaveText('Foundry Bay')
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect(marks).toHaveText('Cape Sentinel')
-  await expect(page.getByRole('link', { name: 'Back to top' })).toHaveAttribute('href', '#top')
+  await expect(page.getByRole('link', { name: 'Back to top' })).toHaveCount(0)
+  const ending = page.locator('.journal footer')
+  await expect(ending.getByRole('heading', { name: 'The future' })).toBeInViewport()
+  await expect(ending.locator('p')).toHaveText('Solve alignment.')
 })
 
 test('clicks ease the page and boat together, and manual input takes over', async ({ page }) => {
@@ -392,7 +395,7 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
       })
       .toBe(true)
     const wraps = await page
-      .locator('.record-title, .journal h2, .journal .demo')
+      .locator('.record-title, .journal h2')
       .evaluateAll((items) =>
         items
           .filter(

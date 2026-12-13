@@ -70,7 +70,11 @@ const scenes = [
 
   <!-- Low sun over the headlands. Leave clear water at the centre of the passage. -->
   <circle cx="875" cy="216" r="196" fill="url(#sunlight)" />
-  <circle cx="875" cy="216" r="73" fill="var(--sun)" />
+  <path
+    class="moon"
+    fill="var(--glint)"
+    d="M948 98l2 10 8 2-8 2-2 10-2-10-8-2 8-2ZM983 156l1.5 6 5 1.5-5 1.5-1.5 6-1.5-6-5-1.5 5-1.5Z"
+  />
   <path
     fill="url(#distance)"
     opacity=".64"
@@ -150,6 +154,18 @@ const scenes = [
     <use href="#spruce" transform="translate(118 1463) scale(.6)" />
   </g>
 </svg>
+
+<!-- Keep the two discs on the same patch of sky as the light on the water. -->
+<div class="horizon">
+  <svg viewBox="725 48 300 252" fill="var(--sun)" aria-hidden="true">
+    <circle class="daylight" cx="875" cy="216" r="73" />
+    <path
+      class="moon"
+      transform="translate(875 164)"
+      d="M-14-58.34A60 60 0 1 0 54.8 24.43A54 54 0 0 1-14-58.34Z"
+    />
+  </svg>
+</div>
 
 {scenes.map(([source, day, night, top, bottom, cx, cy, width], i) => {
   const row = bottom - top
@@ -319,6 +335,17 @@ const scenes = [
     width: 100%;
     height: 100%;
     pointer-events: none;
+  }
+  .horizon {
+    position: absolute;
+    left: 56.640625%;
+    top: 3%;
+    width: 23.4375%;
+    pointer-events: none;
+  }
+  :global([data-theme='light']) .moon,
+  :global([data-theme='dark']) .daylight {
+    display: none;
   }
   .waters {
     position: absolute;

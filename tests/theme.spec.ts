@@ -10,7 +10,8 @@ test('dark theme persists across navigation and reload', async ({ page }) => {
   await page.goto('/')
   // The checkbox itself is visually hidden inside its label.
   await page.locator('label[aria-label="Toggle dark mode"]').click()
-  expect(await colorScheme(page)).toBe('dark')
+  // A view transition applies the palette in its next rendering callback.
+  await expect.poll(() => colorScheme(page)).toBe('dark')
 
   await page.getByRole('link', { name: 'Papers', exact: true }).click()
   await page.locator('#papers a[href^="/research/"]').first().click()
@@ -65,4 +66,38 @@ test('reading pages have a still background that scrolls with the text', async (
   await expect(page.locator('.profile-photo')).toHaveCSS('rotate', '0deg')
   await page.goto('/bae/')
   await expect(page.locator('body')).toHaveCSS('background-image', 'none')
+})
+
+test('the map trades the sun for a crescent only on a deliberate theme change', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const toggle = page.getByRole('checkbox', { name: 'Toggle dark mode' })
+  const sun = page.locator('.horizon .daylight')
+  const moon = page.locator('.horizon .moon')
+  const movingSky = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .some((a) => a instanceof CSSAnimation && a.animationName === 'set-disc'),
+    )
+  await expect(sun).toBeVisible()
+  await expect(moon).toBeHidden()
+  await toggle.press('Space')
+  await expect(moon).toBeVisible()
+  await expect(sun).toBeHidden()
+  if (await page.evaluate(() => 'startViewTransition' in document)) {
+    await expect.poll(movingSky).toBe(true)
+    await page.mouse.wheel(0, 120)
+    await expect.poll(movingSky, { timeout: 1500 }).toBe(false)
+  }
+  await page.reload()
+  await expect(moon).toBeVisible()
+  expect(await movingSky()).toBe(false)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await toggle.press('Space')
+  await expect(sun).toBeVisible()
+  await expect(moon).toBeHidden()
+  expect(await movingSky()).toBe(false)
 })

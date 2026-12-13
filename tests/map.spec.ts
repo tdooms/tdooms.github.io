@@ -28,7 +28,14 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(topics.locator('h2 a, .place-name')).toHaveCount(0)
   await expect(page.locator('.journal .record svg')).toHaveCount(0)
   await expect(page.locator('main')).not.toContainText('Welcome to my new website')
-  await expect(topics.first().getByRole('img')).toHaveCount(2)
+  const snapshots = topics.first().getByRole('tooltip')
+  await expect(snapshots).toBeHidden()
+  const computer = topics.first().locator('[aria-describedby="tip-snapshots"]')
+  await computer.focus()
+  await expect(snapshots.getByRole('img')).toHaveCount(2)
+  await expect(snapshots).toBeInViewport({ ratio: 0.99 })
+  await computer.blur()
+  await expect(snapshots).toBeHidden()
   await expect(page.locator('#cpp .record')).toHaveCount(2)
   await expect(page.locator('#cpp').getByRole('link', { name: /C compiler/ })).toHaveAttribute(
     'href',

@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content'
 import Profile from '@/components/Profile.astro'
+import Tooltip from '@/components/Tooltip.astro'
 import BlogCover from '@/components/BlogCover.astro'
 import Shore from '../components/Shore.astro'
 import News from '../components/News.astro'
@@ -92,7 +93,9 @@ const topics = [
     label: 'Gaming',
     island: 'Spawn Point',
     text: [
-      'I grew up playing video games. Eventually I wanted to know how to draw a world of my own, one pixel at a time.',
+      'I grew up in Antwerp and wanted to be an architect. Depending on the game, I’d spend hours ',
+      { photos: 'at the computer' },
+      ' designing houses, laying out entire cities or theorycrafting builds.',
     ],
     work: [],
     x: 350,
@@ -255,7 +258,7 @@ function stopFor(href: string) {
 function newsStop(id: string) {
   return topics.find(
     (topic) =>
-      topic.text.some((part) => typeof part !== 'string' && part.id === id) ||
+      topic.text.some((part) => typeof part !== 'string' && 'id' in part && part.id === id) ||
       topic.work.some((item) => 'milestone' in item && item.milestone === id),
   )?.id
 }
@@ -403,6 +406,31 @@ function newsStop(id: string) {
                 {text.map((part) =>
                   typeof part === 'string' ? (
                     part
+                  ) : 'photos' in part ? (
+                    <Tooltip below id="tip-snapshots">
+                      <span slot="trigger" class="hl">
+                        {part.photos}
+                      </span>
+                      <span class="snapshots">
+                        <Image
+                          src={young}
+                          width={320}
+                          height={320}
+                          alt="Me at the computer as a kid"
+                          loading="lazy"
+                        />
+                        <Image
+                          src={older}
+                          width={320}
+                          height={320}
+                          alt="Working at my laptop years later"
+                          loading="lazy"
+                        />
+                      </span>
+                      <span class="text-base-content/70 mt-2 block text-xs">
+                        Gradually more locked in
+                      </span>
+                    </Tooltip>
                   ) : (
                     <a
                       href={part.link}
@@ -414,24 +442,6 @@ function newsStop(id: string) {
                   ),
                 )}
               </p>
-              {id === 'gaming' && (
-                <div class="snapshots">
-                  <Image
-                    src={young}
-                    width={320}
-                    height={320}
-                    alt="Me at the computer as a kid"
-                    loading="eager"
-                  />
-                  <Image
-                    src={older}
-                    width={320}
-                    height={320}
-                    alt="Working at my laptop years later"
-                    loading="eager"
-                  />
-                </div>
-              )}
               {work.length > 0 && (
                 <ul>
                   {work.map((item: Work & { subtitle?: string }) => {

@@ -231,13 +231,35 @@
   color: color-mix(in srgb, var(--ink) 85%, transparent);
   text-wrap: pretty;
 }
+#gaming p {
+  position: relative;
+}
+#gaming .tooltip {
+  position: static;
+  anchor-name: --snapshots;
+}
+#gaming .hl {
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+}
+@supports (position-area: bottom) {
+  #gaming .tooltip:is(:hover, :focus-within) #tip-snapshots {
+    position: fixed;
+    inset: auto;
+    position-anchor: --snapshots;
+    position-area: bottom span-all;
+    justify-self: anchor-center;
+    position-try-fallbacks: flip-block;
+    translate: none;
+    margin: 0 0.75rem;
+  }
+}
 .snapshots {
   display: flex;
-  gap: 0.72rem;
-  margin-top: 1.35rem;
+  gap: 0.4rem;
 }
 .snapshots img {
-  width: min(45%, 9.75rem);
+  width: min(40vw, 9rem);
   aspect-ratio: 1.12;
   object-fit: cover;
   border-radius: 0.45rem;
@@ -772,5 +794,70 @@ body:has(.voyage dialog[open]) {
 @media (max-width: 370px) {
   .journal h2 {
     font-size: 0.65rem;
+  }
+}
+
+.horizon,
+::view-transition-group(horizon) {
+  clip-path: polygon(0 0, 100% 0, 100% 70%, 68% 88%, 30% 100%, 0 100%);
+}
+/* The water and islands fall into shadow first. The last light stays
+   over Antwerp, then the next disc rises behind the ridge. */
+@media (prefers-reduced-motion: no-preference) {
+  .setting .horizon {
+    view-transition-name: horizon;
+  }
+  ::view-transition {
+    pointer-events: none;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    mask-image: linear-gradient(169deg, transparent 29%, #0002 43%, #000e 57%, #000 71%);
+    mask-size: 100% 400%;
+    animation: dusk 2.6s cubic-bezier(0.27, 0.16, 0.73, 0.84) both;
+  }
+  [data-theme='light']::view-transition-new(root) {
+    mask-image: linear-gradient(169deg, #000 29%, #000e 43%, #0002 57%, transparent 71%);
+    animation-direction: reverse;
+  }
+
+  ::view-transition-old(horizon),
+  .rising .horizon svg {
+    mix-blend-mode: normal;
+    animation: set-disc 1.45s ease-in both;
+  }
+  .rising .horizon svg {
+    animation-delay: 1.15s;
+    animation-direction: reverse;
+  }
+  [data-theme='dark']::view-transition-old(horizon),
+  [data-theme='light'].rising .horizon svg {
+    animation-name: set-disc, sunset;
+  }
+  @keyframes sunset {
+    75%,
+    100% {
+      filter: saturate(2) sepia(0.35) hue-rotate(-23deg) drop-shadow(0 0 14px #ff8844);
+    }
+  }
+  @keyframes dusk {
+    from {
+      mask-position: 0 0;
+    }
+    to {
+      mask-position: 0 100%;
+    }
+  }
+  @keyframes set-disc {
+    from {
+      translate: 0 0;
+    }
+    to {
+      translate: 0 85%;
+    }
   }
 }

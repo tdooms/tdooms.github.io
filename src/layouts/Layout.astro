@@ -124,7 +124,35 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
           } catch {
             /* private mode — theme still applies for this page */
           }
-          set(el.checked)
+          const dark = el.checked
+          if (
+            !document.startViewTransition ||
+            !el.closest('.voyage') ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches
+          ) {
+            set(dark)
+            return
+          }
+          // Only a deliberate change on the map gets a sunset. Never replay
+          // an old snapshot over the reader if they start moving.
+          const root = document.documentElement
+          root.classList.remove('rising')
+          root.classList.add('setting')
+          const transition = document.startViewTransition(() => {
+            set(dark)
+            root.classList.replace('setting', 'rising')
+          })
+          const controller = new AbortController()
+          for (const type of ['scroll', 'pointerdown', 'keydown', 'pagehide']) {
+            window.addEventListener(type, () => transition.skipTransition(), {
+              passive: true,
+              signal: controller.signal,
+            })
+          }
+          transition.finished.finally(() => {
+            controller.abort()
+            root.classList.remove('rising')
+          })
         })
       })()
     </script>

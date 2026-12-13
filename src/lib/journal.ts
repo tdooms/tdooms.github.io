@@ -1,4 +1,4 @@
-import { getCollection } from 'astro:content'
+import { getCollection, type CollectionEntry } from 'astro:content'
 import { venue } from './format'
 
 export interface Work {
@@ -15,6 +15,52 @@ export interface Work {
   milestone?: string | undefined
 }
 
+type Entry = CollectionEntry<'blogs'> | CollectionEntry<'papers'>
+
+function slug({ id, data }: Entry) {
+  return data.path ?? id
+}
+
+function destination(entry: Entry) {
+  const { external } = entry.data
+  return { href: external ?? '/' + slug(entry), external: !!external }
+}
+
+function byDate(a: { data: { date: string } }, b: { data: { date: string } }) {
+  return b.data.date.localeCompare(a.data.date)
+}
+
+// Use a single namespace, keeping adjacent links within each archive.
+export async function readingPages() {
+  const [blogs, papers] = await Promise.all([getCollection('blogs'), getCollection('papers')])
+  const used = new Set(['bae', 'map', 'resume', 'index'])
+  function pages(collection: Entry[]) {
+    const entries = collection.filter((entry) => !entry.data.external).sort(byDate)
+    const links = entries.map((entry) => ({
+      href: destination(entry).href,
+      title:
+        entry.collection === 'papers'
+          ? (entry.data.shortTitle ?? entry.data.title)
+          : entry.data.title,
+    }))
+    return entries.map((entry, i) => {
+      const path = slug(entry)
+      if (used.has(path))
+        throw new Error('Duplicate or reserved path /' + path + ' for ' + entry.id)
+      used.add(path)
+      const companion =
+        entry.collection === 'papers'
+          ? (entry.data.blog ?? blogs.find((post) => post.id === entry.id)?.data.external)
+          : undefined
+      return {
+        params: { slug: path },
+        props: { entry, companion, prev: links[i - 1] ?? null, next: links[i + 1] ?? null },
+      }
+    })
+  }
+  return [...pages(blogs), ...pages(papers)]
+}
+
 // One assignment of publications to islands for the timeline, archives and return links.
 export async function loadJournal() {
   const [papers, blogs, news] = await Promise.all([
@@ -23,7 +69,7 @@ export async function loadJournal() {
     getCollection('news'),
   ])
   for (const entries of [papers, blogs, news]) {
-    entries.sort((a, b) => b.data.date.localeCompare(a.data.date))
+    entries.sort(byDate)
   }
 
   function find<T extends { id: string }>(entries: T[], id: string) {
@@ -38,7 +84,8 @@ export async function loadJournal() {
     subtitle: string,
     { milestone }: { milestone?: string } = {},
   ): Work {
-    const { data } = find(papers, id)
+    const entry = find(papers, id)
+    const { data } = entry
     return {
       id,
       title,
@@ -48,12 +95,12 @@ export async function loadJournal() {
       coverage: data.news?.outlet,
       date: milestone ? find(news, milestone).data.date : data.date,
       detail: venue(data),
-      href: `/research/${id}`,
-      external: false,
+      ...destination(entry),
     }
   }
   function post(id: string, title: string, subtitle: string): Work {
-    const { data } = find(blogs, id)
+    const entry = find(blogs, id)
+    const { data } = entry
     return {
       id,
       title,
@@ -61,8 +108,7 @@ export async function loadJournal() {
       full: data.title,
       date: data.date,
       detail: 'Blog',
-      href: data.external ?? `/blog/${id}`,
-      external: !!data.external,
+      ...destination(entry),
     }
   }
   function project(id: string, title: string, date: string): Work {
@@ -256,6 +302,13 @@ export async function loadJournal() {
           'Biosecurity monitoring',
           'How do you screen the proteins an AI agent sees?',
         ),
+        compact(
+          paper(
+            'shaping',
+            'Mechanistic shaping',
+            'Can I change which concepts a model uses to make a decision?',
+          ),
+        ),
         post(
           'kimi',
           'Monitoring Kimi K3.1',
@@ -267,16 +320,15 @@ export async function loadJournal() {
 
   // The same publications appear by subject on the route and newest first
   // in the indexes. Keep one assignment for both views.
-  const route = topics.flatMap(({ id, island, work }) =>
-    work.map((item) => ({ id: item.id, island: { id, name: island }, item })),
+  const route = topics.flatMap(({ id, work }) =>
+    work.map((item) => ({ id: item.id, stop: id, item })),
   )
-  const islandFor = (id: string) => find(route, id).island
   // Posts and papers sharing a topic ID lead to the same local research page.
   function publication(id: string, date: string, blog = false) {
-    const { item, island } = find(route, id)
+    const { item, stop } = find(route, id)
     if (!item.subtitle) throw new Error('Missing subtitle for ' + id)
     return {
-      stop: island.id,
+      stop,
       item: { ...item, date, detail: blog ? 'Blog' : item.detail },
     }
   }
@@ -301,5 +353,5 @@ export async function loadJournal() {
     )?.id
   }
 
-  return { topics, archives, news, newsStop, papers, blogs, islandFor }
+  return { topics, archives, news, newsStop }
 }

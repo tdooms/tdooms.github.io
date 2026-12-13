@@ -228,8 +228,10 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
     display: none;
   }
 
-  html:has(.post-nav) {
-    scroll-padding-top: 5rem;
+  /* Only reading targets need clearance. Scroll padding on the document
+     also scrolls the sticky theme control when its checkbox receives focus. */
+  .post-nav + main :global(:is([id], :focus-visible)) {
+    scroll-margin-top: 5rem;
   }
   .post-nav {
     background: var(--color-base-100);

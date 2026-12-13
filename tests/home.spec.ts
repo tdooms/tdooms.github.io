@@ -5,6 +5,7 @@ test.describe('homepage', () => {
     await page.goto('/')
     await expect(page.locator('h1', { hasText: 'Thomas Dooms' })).toBeVisible()
     await expect(page.locator('.biography')).toContainText(/interpretability/i)
+    await expect(page.locator('.biography')).toContainText('Welcome to my little world.')
     await expect(page.locator('#learning p')).toContainText('PhD')
   })
 

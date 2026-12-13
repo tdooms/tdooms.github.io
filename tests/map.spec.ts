@@ -60,7 +60,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(marks).toHaveText('Helix Grove')
   await expect(
     page.locator('#life-sciences').getByRole('link', { name: /Pathogenicity prediction/ }),
-  ).toHaveAttribute('href', '/research/evee')
+  ).toHaveAttribute('href', '/pathogenicity')
   await expect(
     page.locator('#life-sciences').getByRole('link', { name: /Steering peptide generation/ }),
   ).toHaveAttribute('href', 'https://www.goodfire.com/research/primer-steering')
@@ -162,7 +162,7 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(page.locator('.journal .updates')).toHaveCount(0)
   await expect(page.locator('.journal section > p')).toHaveCount(7)
   await expect(page.locator('.journal')).not.toContainText(/\bwe\b/i)
-  await expect(page.locator('#geometry .record[href="/research/bae"] .detail')).toHaveText(
+  await expect(page.locator('#geometry .record[href="/bilinear-autoencoders"] .detail')).toHaveText(
     "NeurIPS'25 workshop",
   )
   await expect(page.locator('#life-sciences .record-title')).toHaveText([
@@ -189,7 +189,7 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(page.locator('.island[aria-current]')).toHaveText('Gradient Pass')
   await expect(questions).toBeInViewport()
   expect((await map.boundingBox())!.y).toBeCloseTo(start!.y, 0)
-  await expect(questions).toHaveAttribute('href', '/blog/questions')
+  await expect(questions).toHaveAttribute('href', '/questions')
   await expect(page.locator('#learning .record-title')).toHaveText([
     'Forward-forward networks',
     'Deep learning questions',
@@ -203,12 +203,12 @@ test('the timeline stays chronological and the map follows the writing', async (
     'Tensor networks',
     'Tensor similarity',
   ])
-  await expect(page.locator('#weights .record[href="/research/bilinear"]')).toHaveCount(1)
+  await expect(page.locator('#weights .record[href="/bilinear"]')).toHaveCount(1)
   const paired = page.locator('#learning li').filter({ hasText: 'Tokenized autoencoders' })
   await expect(paired.locator('.record-title')).toHaveCount(1)
   await expect(paired.locator('img')).toHaveCount(1)
   await expect(paired.getByRole('link')).toHaveCount(1)
-  await expect(paired.getByRole('link')).toHaveAttribute('href', '/research/tokenized')
+  await expect(paired.getByRole('link')).toHaveAttribute('href', '/tokenized')
   // The image, date and title are all part of the same clickable row.
   for (const selector of ['time', '.record-title', 'img']) {
     const node = paired.locator(selector)
@@ -223,14 +223,12 @@ test('the timeline stays chronological and the map follows the writing', async (
             ?.getAttribute('href')
         }),
       )
-      .toBe('/research/tokenized')
+      .toBe('/tokenized')
   }
-  await expect(page.locator('#blog a[href="/research/tokenized"]')).toHaveCount(1)
-  await expect(page.locator('#weights a[href="/research/similarity"] .detail')).toHaveText(
-    "UAI'26 workshop",
-  )
+  await expect(page.locator('#blog a[href="/tokenized"]')).toHaveCount(1)
+  await expect(page.locator('#weights a[href="/similarity"] .detail')).toHaveText("UAI'26 workshop")
   for (const section of ['#life-sciences', '#papers']) {
-    const row = page.locator(section + ' a[href="/research/evee"]')
+    const row = page.locator(section + ' a[href="/pathogenicity"]')
     await expect(row).toContainText('In TIME')
     await expect(row.locator('a')).toHaveCount(0)
   }
@@ -242,17 +240,20 @@ test('timeline has two sizes and only headline works use covers', async ({ page 
   await page.goto('/')
   const journal = page.locator('.journal')
   await expect(journal.locator('#safety .headline')).toHaveCount(2)
-  await expect(journal.locator('a[href="/research/evee"] img[data-light][data-dark]')).toHaveCount(
+  await expect(journal.locator('a[href="/pathogenicity"] img[data-light][data-dark]')).toHaveCount(
     1,
   )
   await expect(journal.locator('.headline .record-subtitle')).toHaveCount(11)
   await expect(journal.locator('li:not(.headline) .record-subtitle')).toHaveCount(0)
-  const dash = journal.locator('a[href="/blog/bazinga"]')
+  const dash = journal.locator('a[href="/bazinga"]')
   await expect(dash.locator('.record-title')).toHaveText('Bazinga emdash')
   await expect(dash.locator('img,svg')).toHaveCount(0)
-  await expect(journal.locator('li:not(.headline) .record')).toHaveCount(8)
+  await expect(journal.locator('li:not(.headline) .record')).toHaveCount(9)
+  await expect(journal.locator('#safety li:not(.headline) .record-title')).toHaveText(
+    'Mechanistic shaping',
+  )
   await expect(journal.locator('li:not(.headline) img')).toHaveCount(0)
-  await expect(page.locator('#blog a[href="/blog/bazinga"] img')).toHaveCount(1)
+  await expect(page.locator('#blog a[href="/bazinga"] img')).toHaveCount(1)
   for (const width of [320, 390, 800, 1536, 1920]) {
     await page.setViewportSize({ width, height: 850 })
     const sizes = await journal.locator('.record').evaluateAll(async (rows) => {

@@ -14,6 +14,11 @@ import { atlas, dataOrigin } from './scripts/atlas.mjs'
 
 export default defineConfig({
   site: 'https://tdooms.github.io',
+  // URLs printed in the bilinear autoencoder paper and poster.
+  redirects: {
+    '/demos/manifolds': '/bae/',
+    '/research/bae': '/bilinear-autoencoders/',
+  },
   // Dev-only chrome, disabled: its lazy-loaded chunks 504 ("Outdated Optimize
   // Dep") after every Vite re-optimization, polluting the console on each
   // config/lockfile change. Its audit features duplicate the real gates

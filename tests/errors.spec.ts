@@ -2,17 +2,17 @@ import { test, expect } from '@playwright/test'
 
 const PAGES = [
   '/',
-  '/blog/tensors',
+  '/tensors',
   '/resume',
-  '/research/bilinear',
-  '/research/evee',
-  '/research/bae',
+  '/bilinear',
+  '/pathogenicity',
+  '/bilinear-autoencoders',
   '/bae',
   // Composite 1627 exercises the full Atlas data path (feather + meta fetch,
   // WebGL scene). It deliberately has no cluster.json on the bucket — that
   // 404 is handled in code and allowlisted below.
   '/bae/?composite=1627',
-  '/research/simplestories',
+  '/simple-stories',
 ]
 
 for (const url of PAGES) {

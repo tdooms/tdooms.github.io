@@ -14,8 +14,8 @@ test('dark theme persists across navigation and reload', async ({ page }) => {
   await expect.poll(() => colorScheme(page)).toBe('dark')
 
   await page.getByRole('link', { name: 'Papers', exact: true }).click()
-  await page.locator('#papers a[href^="/research/"]').first().click()
-  await page.waitForURL('**/research/**')
+  await page.locator('#papers a.publication-card[href^="/"]').first().click()
+  await expect(page.locator('article header h1')).toBeVisible()
   const paperURL = page.url()
   expect(await colorScheme(page)).toBe('dark')
   // The sun/moon icon must match the restored theme, not the fresh checkbox.
@@ -100,4 +100,28 @@ test('the map trades the sun for a crescent only on a deliberate theme change', 
   await expect(sun).toBeVisible()
   await expect(moon).toBeHidden()
   expect(await movingSky()).toBe(false)
+})
+
+test('changing the theme preserves the reading position', async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 740 })
+    for (const url of ['/tokenized', '/medicine', '/#papers']) {
+      await page.goto(url)
+      await page.evaluate(async () => {
+        await document.fonts.ready
+        // Wait for the initial fragment navigation to finish before reading.
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        window.scrollTo(0, 840)
+      })
+      const y = await page.evaluate(() => window.scrollY)
+      expect(y).toBeGreaterThan(400)
+      const before = await colorScheme(page)
+      await page.locator('label[aria-label="Toggle dark mode"]').click()
+      await expect.poll(() => colorScheme(page)).not.toBe(before)
+      await page.evaluate(async () => {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      })
+      expect(Math.abs((await page.evaluate(() => window.scrollY)) - y), url).toBeLessThanOrEqual(1)
+    }
+  }
 })

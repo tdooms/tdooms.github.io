@@ -4,8 +4,8 @@ test.describe('site behavior regressions', () => {
   test('paper-card → back to home round-trip works', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('link', { name: 'Papers', exact: true }).click()
-    await page.locator('#papers a[href^="/research/"]').first().click()
-    await page.waitForURL('**/research/**')
+    await page.locator('#papers a.publication-card[href^="/"]').first().click()
+    await expect(page.locator('article header h1')).toBeVisible()
     // The home link is the house icon in the site navigation.
     await page.locator('a[aria-label="Home"]').click()
     await page.waitForURL((u) => u.pathname === '/')
@@ -31,7 +31,7 @@ test.describe('site behavior regressions', () => {
     // Pure HTTP checks via page.request — nothing engine-specific. One pass
     // is enough; per-browser repeats just triple the external-host flake.
     test.skip(browserName !== 'chromium', 'HTTP-only test, engine-independent')
-    await page.goto('/research/bilinear')
+    await page.goto('/bilinear')
     const resourceLinks = page.locator('a[target="_blank"][href^="http"]')
     const count = await resourceLinks.count()
     expect(count).toBeGreaterThan(0)
@@ -93,7 +93,7 @@ test.describe('site behavior regressions', () => {
   })
 
   test('paper page renders authors', async ({ page }) => {
-    await page.goto('/research/evee')
+    await page.goto('/pathogenicity')
     const authorsPara = page.locator('main h1 + p')
     await expect(authorsPara).toBeVisible()
     for (const author of ['Michael T. Pearce', 'Thomas Dooms', 'Nicholas K. Wang']) {
@@ -113,8 +113,8 @@ test.describe('site behavior regressions', () => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/')
     await page.getByRole('link', { name: 'Papers', exact: true }).click()
-    await page.locator('#papers a[href="/research/bilinear"]').click()
-    await expect(page).toHaveURL(/\/research\/bilinear\/?$/)
+    await page.locator('#papers a[href="/bilinear"]').click()
+    await expect(page).toHaveURL(/\/bilinear\/?$/)
 
     const copyButton = page.getByRole('button', { name: 'Copy citation' })
     await expect(copyButton).toBeVisible()
@@ -143,13 +143,13 @@ test.describe('site behavior regressions', () => {
     })
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
-    await page.goto('/research/bilinear')
+    await page.goto('/bilinear')
     const citation = page.locator('.cite-content')
     const original = await citation.textContent()
     const copyButton = page.getByRole('button', { name: 'Copy citation' })
     await expect(copyButton).toBeVisible()
     await copyButton.click()
-    await expect(page.getByRole('status')).toHaveText('Copy failed. Select the citation below.')
+    await expect(page.getByRole('status')).toHaveText('Copy failed. Select the citation above.')
     await expect(copyButton).toBeEnabled()
     await expect(citation).toBeVisible()
     expect(await citation.textContent()).toBe(original)

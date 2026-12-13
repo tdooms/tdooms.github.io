@@ -28,7 +28,7 @@ test.describe('blog', () => {
         await cover.evaluate((image: HTMLImageElement) => image.decode())
       }
     }
-    const local = page.locator('#blog a[href^="/blog/"]').first()
+    const local = page.locator('#blog a.publication-card[href^="/"]').first()
     const night = await local.locator('img').getAttribute('data-dark')
     const day = await local.locator('img').getAttribute('data-light')
     expect(night).not.toBe(day)
@@ -58,7 +58,7 @@ test.describe('blog', () => {
   }) => {
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 800 })
-      await page.goto('/blog/medicine')
+      await page.goto('/medicine')
       await page.evaluate(() => document.fonts.ready.then(() => true))
       const nav = page.getByRole('navigation', { name: 'Site' })
       await expect(nav.locator('[aria-current]')).toHaveText('Blog')
@@ -81,13 +81,10 @@ test.describe('blog', () => {
       expect(menu.x + menu.width).toBeLessThan(toggle.x)
       const footer = page.getByRole('navigation', { name: 'More writing' })
       await footer.scrollIntoViewIfNeeded()
-      await expect(footer.getByRole('link', { name: /Newer/ })).toHaveAttribute(
-        'href',
-        '/blog/tensors',
-      )
+      await expect(footer.getByRole('link', { name: /Newer/ })).toHaveAttribute('href', '/tensors')
       await expect(footer.getByRole('link', { name: /Older/ })).toHaveAttribute(
         'href',
-        '/blog/questions',
+        '/questions',
       )
       await expect(nav).toBeInViewport({ ratio: 1 })
       await nav.getByRole('link', { name: 'Papers' }).click()
@@ -100,7 +97,9 @@ test.describe('blog', () => {
       await page.setViewportSize({ width, height: 812 })
       for (const name of ['Home', 'Back to home']) {
         await page.goto('/#blog')
-        const post = page.locator('#blog a[href^="/blog/"]:not([target="_blank"])').first()
+        const post = page
+          .locator('#blog a.publication-card[href^="/"]:not([target="_blank"])')
+          .first()
         const href = await post.getAttribute('href')
         await post.click()
         await page.waitForURL(`**${href}`)

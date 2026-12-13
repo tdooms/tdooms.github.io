@@ -1,4 +1,6 @@
 ---
+import Shore from './Shore.astro'
+
 interface NavItem {
   href: string
   title: string
@@ -18,24 +20,39 @@ const links = [
 ---
 
 <nav
-  class="mx-auto mt-12 max-w-reading print:hidden"
+  class="mx-auto mt-8 grid max-w-reading grid-cols-2 items-start gap-5 border-t border-base-300 pt-7 sm:grid-cols-[1fr_9rem_1fr] print:hidden"
   aria-label={blog ? 'More writing' : 'More papers'}
 >
-  <slot />
-  <div class="mt-6 grid grid-cols-2 gap-5 sm:gap-12">
-    {links.map(
-      ({ item, label }, i) =>
-        item && (
-          <a
-            href={item.href}
-            class:list={['hover:text-primary', i === 1 && 'col-start-2 text-right']}
-          >
-            <span class="text-secondary block font-mono text-xs mb-1">{label}</span>
-            <span class="font-serif font-medium text-lg sm:text-xl leading-tight text-balance block break-words">
-              {item.title}
-            </span>
-          </a>
-        ),
-    )}
-  </div>
+  {links.map(
+    ({ item, label }, i) =>
+      item && (
+        <a
+          href={item.href}
+          class:list={[
+            'hover:text-primary',
+            'row-start-1',
+            i === 1 && 'col-start-2 text-right sm:col-start-3',
+          ]}
+        >
+          <span class="text-secondary block font-mono text-xs mb-1">{label}</span>
+          <span class="font-serif font-medium text-lg sm:text-xl leading-tight text-balance block break-words">
+            {item.title}
+          </span>
+        </a>
+      ),
+  )}
+  <a
+    class="return col-span-2 mx-auto w-36 sm:col-span-1 sm:col-start-2 sm:row-start-1"
+    href={blog ? '/#blog' : '/#papers'}
+    aria-label={blog ? 'Back to home' : 'Back to papers'}
+    title={blog ? 'Back to Blog' : 'Back to Papers'}
+  >
+    <Shore scene={blog ? 'blog' : 'papers'} />
+  </a>
 </nav>
+<style>
+  .return :global(.shore) {
+    position: static;
+    width: 100%;
+  }
+</style>

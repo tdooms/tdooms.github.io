@@ -1,4 +1,5 @@
 title = "Bilinear autoencoders find interpretable manifolds"
+path = "bilinear-autoencoders"
 shortTitle = "Bilinear Autoencoders"
 date = "2026-05-28"
 conference = "NeurIPS'25"
@@ -9,6 +10,7 @@ nightDetail = "A luminous amber thread traces the edge, with soft jade reflectio
 authors = ["Thomas Dooms*", "Ward Gauderis*", "Geraint A. Wiggins", "Jose Oramas"]
 
 paper = "https://arxiv.org/abs/2605.08891"
+workshopPaper = "https://openreview.net/attachment?id=ybJXIh4vcF&name=pdf"
 code = "https://github.com/tdooms/bae"
 demo = "/bae"
 models = "https://huggingface.co/tdooms/qwen3-0.6b-base-scope"

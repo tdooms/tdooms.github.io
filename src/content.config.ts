@@ -4,6 +4,17 @@ import { z } from 'astro/zod'
 
 const paperIdFromEntry = ({ entry }: { entry: string }) => entry.split('/')[0] ?? entry
 
+// The internal ID still names the artwork and pairs related posts and papers.
+const publication = {
+  title: z.string(),
+  date: z.string(),
+  path: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
+    .optional(),
+  external: z.url().optional(),
+}
+
 const papers = defineCollection({
   loader: glob({
     pattern: '*/metadata.toml',
@@ -11,9 +22,8 @@ const papers = defineCollection({
     generateId: paperIdFromEntry,
   }),
   schema: z.object({
-    title: z.string(),
+    ...publication,
     shortTitle: z.string().optional(),
-    date: z.string(),
     conference: z.string(),
     labels: z.array(z.string()).optional(),
     description: z.string(),
@@ -23,6 +33,8 @@ const papers = defineCollection({
     video: z.string().optional(),
     slides: z.string().optional(),
     paper: z.string().optional(),
+    workshopPaper: z.url().optional(),
+    blog: z.url().optional(),
     models: z.string().optional(),
     news: z.object({ outlet: z.string(), url: z.url() }).optional(),
     preprint: z.url().optional(),
@@ -43,13 +55,10 @@ const papersContent = defineCollection({
 const blogs = defineCollection({
   loader: glob({ pattern: '**/[^_]*.mdx', base: './src/content/blogs' }),
   schema: z.object({
-    title: z.string(),
-    date: z.string(),
+    ...publication,
     description: z.string().optional(),
     imagePrompt: z.string().trim().min(1),
     nightDetail: z.string().optional(),
-    // When set, the blog card links out to this URL and no local page is generated.
-    external: z.url().optional(),
   }),
 })
 

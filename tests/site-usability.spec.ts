@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 test('eigenvector selections survive leaving the page and browser Back', async ({ page }) => {
-  await page.goto('/research/bilinear?model=rotate-medium&index=-3')
+  await page.goto('/bilinear?model=rotate-medium&index=-3')
   const demo = page.getByRole('region', { name: 'Eigenvector browser' })
   await demo.scrollIntoViewIfNeeded()
   const image = demo.getByRole('img')
@@ -26,14 +26,14 @@ test('eigenvector selections survive leaving the page and browser Back', async (
 
   await page.goForward()
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Thomas Dooms')
-  await page.locator('a[href="/research/bilinear"]').first().click()
+  await page.locator('a[href="/bilinear"]').first().click()
   await demo.scrollIntoViewIfNeeded()
   await expect(image).toHaveAttribute('src', '/eigenvectors/noise-strong/pos1.svg')
 })
 
 test('eigenvector browser fits a phone and rejects malformed query values', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto('/research/bilinear?model=unknown&index=2invalid')
+  await page.goto('/bilinear?model=unknown&index=2invalid')
   const demo = page.getByRole('region', { name: 'Eigenvector browser' })
   await demo.scrollIntoViewIfNeeded()
   await expect(page.locator('astro-island').filter({ has: demo })).not.toHaveAttribute('ssr')
@@ -94,7 +94,7 @@ test('photo tooltips do not widen a phone page', async ({ page }) => {
 })
 
 test('Zalgo can spill out of the article while navigation remains usable', async ({ page }) => {
-  await page.goto('/blog/bazinga')
+  await page.goto('/bazinga')
   const article = page.locator('main .prose')
   await expect(article).toContainText('While many worry about AI stealing our jobs')
   await expect(article).toContainText(/[\u0300-\u036f]/)
@@ -108,8 +108,8 @@ test('pages expose their heading hierarchy and language names', async ({ page })
   for (const [url, title] of [
     ['/resume', 'Resume'],
     ['/', 'Thomas Dooms'],
-    ['/blog/medicine', 'Interpretability and the human body'],
-    ['/blog/questions', 'Reflecting on deep learning questions'],
+    ['/medicine', 'Interpretability and the human body'],
+    ['/questions', 'Reflecting on deep learning questions'],
   ] as const) {
     await page.goto(url)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title)

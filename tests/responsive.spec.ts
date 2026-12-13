@@ -13,7 +13,7 @@ test.describe('responsive layout', () => {
   test('home paper grid renders at both desktop and mobile viewports', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('link', { name: 'Papers', exact: true }).click()
-    const card = page.locator('#papers a[href^="/research/"]').first()
+    const card = page.locator('#papers a.publication-card[href^="/"]').first()
 
     await page.setViewportSize({ width: 1280, height: 800 })
     await expect(card).toBeVisible()
@@ -23,7 +23,7 @@ test.describe('responsive layout', () => {
   })
 
   test('subpages render the home icon in the top-left', async ({ page }) => {
-    await page.goto('/research/bilinear')
+    await page.goto('/bilinear')
     const home = page.locator('a[aria-label="Home"]')
     await expect(home).toBeVisible()
   })

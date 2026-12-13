@@ -1,0 +1,72 @@
+---
+import { getEntry, render } from 'astro:content'
+import { venue } from '../lib/format'
+import { readingPages } from '@/lib/journal'
+import EntryHeader from '@/components/EntryHeader.astro'
+import Layout from '../layouts/Layout.astro'
+import Authors from '../components/Authors.astro'
+import Resources from '../components/Resources.astro'
+import Cite from '../components/Cite.astro'
+import EntryNav from '../components/EntryNav.astro'
+
+export async function getStaticPaths() {
+  return readingPages()
+}
+
+const { entry, companion, prev, next } = Astro.props
+const paper = entry.collection === 'papers' ? entry.data : undefined
+const body = entry.collection === 'papers' ? await getEntry('papersContent', entry.id) : entry
+if (!body) throw new Error('Missing content.mdx for paper ' + entry.id)
+const { Content, headings } = await render(body)
+const title = paper?.shortTitle ?? entry.data.title
+const numbered = !!paper && headings.filter((h) => h.depth === 2).length > 1
+const venueName = paper?.workshop
+  ? `Workshop on ${paper.workshop} at ${paper.conference}`
+  : paper
+    ? venue(paper)
+    : undefined
+---
+
+<Layout section={paper ? 'papers' : 'blog'} {title} description={entry.data.description}>
+  <article class:list={{ 'mx-auto max-w-reading': !paper }}>
+    <EntryHeader {title} slug={entry.id} date={entry.data.date} venue={venueName}>
+      {paper && (
+        <>
+          <Authors authors={paper.authors} />
+          <Resources {...paper} blog={companion} />
+        </>
+      )}
+    </EntryHeader>
+    <div class:list={['prose sm:prose-lg max-w-none', { 'paper-copy': !!paper, numbered }]}>
+      <Content />
+    </div>
+    {paper?.bibtex && <Cite bib={paper.bibtex} preprint={!!paper.preprint} />}
+  </article>
+  <EntryNav {prev} {next} blog={!paper} />
+</Layout>
+
+<style>
+  .paper-copy.numbered {
+    counter-reset: section;
+  }
+  .numbered > :global(h2) {
+    position: relative;
+    counter-increment: section;
+  }
+  .numbered > :global(h2)::before {
+    content: counter(section, decimal-leading-zero);
+    font: 400 0.8rem/1 var(--font-mono);
+    color: var(--color-primary);
+    margin-right: 0.8rem;
+    letter-spacing: 0;
+    vertical-align: 0.35em;
+  }
+  @media (min-width: 56rem) {
+    .numbered > :global(h2)::before {
+      position: absolute;
+      right: 100%;
+      top: 0.9rem;
+      margin-right: 1.2rem;
+    }
+  }
+</style>

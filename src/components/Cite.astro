@@ -10,22 +10,22 @@ interface Props {
 const { bib, preprint } = Astro.props
 ---
 
-<div class="citation mx-auto mt-12 max-w-reading rounded-lg bg-secondary/[.055] px-4 py-2">
+<div class="citation relative mx-auto mt-9 max-w-reading text-secondary">
   <button
     type="button"
-    class="cite-copy float-right inline-flex h-11 cursor-pointer items-center gap-2 text-sm font-medium text-secondary hover:text-primary disabled:cursor-wait"
+    class="cite-copy absolute top-0 right-0 inline-flex h-11 cursor-pointer items-center gap-2 text-sm font-medium text-secondary hover:text-primary disabled:cursor-wait"
     aria-label="Copy citation"
   >
     <Icon icon={faCopy} />
-    Copy BibTeX
+    Copy
   </button>
-  <p role="status" class="cite-status text-sm text-secondary"></p>
   <details>
-    <summary class="cursor-pointer font-serif text-xl font-medium hover:text-primary">
-      {preprint ? 'Preprint citation' : 'Citation'}
+    <summary class="cursor-pointer text-sm font-medium hover:text-primary">
+      {preprint ? 'Preprint BibTeX' : 'BibTeX'}
     </summary>
-    <pre class="cite-content clear-both my-3 whitespace-pre-wrap text-xs leading-relaxed wrap-anywhere select-all">{bib}</pre>
+    <pre class="cite-content rounded-lg bg-secondary/[.055] text-base-content mt-2 p-4 whitespace-pre-wrap text-xs leading-relaxed wrap-anywhere select-all">{bib}</pre>
   </details>
+  <p role="status" class="cite-status text-sm"></p>
 </div>
 
 <style>
@@ -35,7 +35,7 @@ const { bib, preprint } = Astro.props
     gap: 0.55rem;
     min-height: 2.75rem;
     width: fit-content;
-    letter-spacing: -0.03em;
+    max-width: calc(100% - 5rem);
   }
   summary::-webkit-details-marker {
     display: none;
@@ -53,7 +53,7 @@ const { bib, preprint } = Astro.props
     transform: rotate(45deg) translateY(-2px);
   }
   .cite-status:not(:empty) {
-    padding: 0.6rem 0;
+    margin-top: 0.4rem;
   }
 </style>
 
@@ -75,7 +75,7 @@ const { bib, preprint } = Astro.props
       status.textContent = 'Citation copied.'
     } catch {
       card.querySelector('details')!.open = true
-      status.textContent = 'Copy failed. Select the citation below.'
+      status.textContent = 'Copy failed. Select the citation above.'
     } finally {
       btn.disabled = false
     }

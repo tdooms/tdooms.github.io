@@ -3,7 +3,6 @@ import headlandsNight from '@/assets/map/headlandsNight.avif'
 import banks from '@/assets/map/banks.avif'
 import banksNight from '@/assets/map/banksNight.avif'
 
-// Share the sprite bounds between the map and each paper's return link.
 // Coordinates are measured on the original 1280 × 1600 chart.
 const ridge = { day: headlands, night: headlandsNight, small: 592 }
 const bank = { day: banks, night: banksNight, small: 496 }

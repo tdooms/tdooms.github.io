@@ -1,6 +1,6 @@
 # Island artwork
 
-The seven cutouts share a 1280 × 1600 coordinate system with the boat and cable in `src/pages/index.astro`. Use ImageGen with a transparent background. Export as AVIF at quality 63, preserving alpha. Check row boundaries in Coast.astro, the waterline, the mill hub, both lift terminals and the bicycle in light and dark modes.
+The seven cutouts share a 1280 × 1600 coordinate system with the boat and cable in `src/components/Coast.astro`. Use ImageGen with a transparent background. Export as AVIF at quality 63, preserving alpha. Check row boundaries in `src/lib/coast.ts`, the waterline, the mill hub, both lift terminals and the bicycle in light and dark modes.
 
 ## Daylight style
 

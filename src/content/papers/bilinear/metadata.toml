@@ -9,6 +9,7 @@ nightDetail = "The handwritten three is a glowing amber stroke on jade glass. Ma
 authors = ["Michael T. Pearce*", "Thomas Dooms*", "Alice Rigg", "Jose Oramas", "Lee Sharkey"]
 
 paper = "https://arxiv.org/pdf/2410.08417"
+workshopPaper = "https://arxiv.org/abs/2406.03947"
 code = "https://github.com/tdooms/bilinear-decomposition"
 models = "https://huggingface.co/collections/tdooms/bilinear-transformers-tinystories-670e352e0f552bab121d861f"
 

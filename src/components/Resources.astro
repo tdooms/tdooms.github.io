@@ -21,12 +21,15 @@ interface Props {
   news?: { outlet: string; url: string } | undefined
   blog?: string | undefined
   preprint?: string | undefined
+  workshopPaper?: string | undefined
 }
 
-const { paper, code, demo, models, video, slides, news, blog, preprint } = Astro.props
+const { paper, code, demo, models, video, slides, news, blog, preprint, workshopPaper } =
+  Astro.props
 
 const resources = [
   { url: paper, icon: faFile, label: 'Paper' },
+  { url: workshopPaper, icon: faFile, label: 'Workshop paper' },
   { url: blog, icon: faPenNib, label: 'Blog' },
   { url: preprint, icon: faFile, label: 'arXiv' },
   { url: code, icon: faCode, label: 'Code' },

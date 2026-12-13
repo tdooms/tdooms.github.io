@@ -27,7 +27,7 @@ Layout owns the global CSS and KaTeX stylesheet. Avoid importing those styles ag
 
 Small screens expose every Atlas panel through native buttons. Use native popovers for explanations and keep scrolling regions keyboard reachable. Honor reduced motion in CSS and canvas renderers; automatic rotation can be explicitly enabled by the visitor.
 
-Keep citations available on phones. Blog posts use icon-only home links back to `/#blog`; the homepage section is the only blog listing. Keep the page structure small. Atlas return links preserve the search.
+Keep citations available on phones. The small footer illustrations return to `/#blog` or `/#papers`. Keep the homepage sections as the only listings. Keep the page structure small. Atlas return links preserve the search.
 
 Explanation cards open on desktop hover as well as touch and keyboard activation. Position them before their first visible paint, including after viewport changes. Keep them readable while the pointer moves into the card, and preserve Escape and outside-click dismissal.
 
@@ -35,19 +35,53 @@ Overview dot tooltips use a consistent width and stay above their point, constra
 
 Personal styling belongs in the existing photos, writing and birch and solarpunk details. Keep figures still and hover movements small. Do not add an animation library for decorative effects.
 
-The Zalgo in `/blog/bazinga` deliberately spills into the navigation. Keep article overflow visible; the apparent corruption is part of the joke.
+The Zalgo in `/bazinga` deliberately spills into the navigation. Keep article overflow visible; the apparent corruption is part of the joke.
 
 Keep the introduction conversational and curious; avoid forceful metaphors such as "pry it out."
 
 Keep Google Analytics and its deferred loading; Thomas uses it.
 
-- Blogs: `src/content/blogs/*.mdx`; an initial underscore excludes drafts. Slugs are single words.
-- Each post's `imagePrompt` describes the scene. Optional `nightDetail` describes its technology. When asked to generate or revise artwork, run `bun run cover <slug>` to print both prompts. Generate the light cover with ImageGen, then use it as the reference image for the dark prompt. Inspect both, then run `bun run cover <slug> light.png dark.png` with the two output paths. Check the pair in both themes and include both WebPs in the change. Builds and page views use these static files.
-- Papers: `src/content/papers/<id>/metadata.toml` plus `content.mdx`. Derive local page URLs from the ID; paper cards show text only. Paper bodies start at h2; the page supplies h1.
+- Blogs: `src/content/blogs/*.mdx`; an initial underscore excludes drafts. The filename is the default URL slug.
+- Papers live in `src/content/papers/<id>/metadata.toml`. Local papers also have `content.mdx` starting at h2. The page supplies h1. Set `external` to a full URL for a paper or blog hosted elsewhere. It will appear in the archive without a local page. Use `paper` for the resource linked from a local paper page. An earlier workshop paper can be attached with `workshopPaper`.
+- Local blog and paper entries share `src/pages/[slug].astro` and a single URL namespace. The default URL is `/<id>/`. Use the optional `path` field for a more descriptive slug or to avoid a collision. Keep the ID and art unchanged. The Atlas owns `/bae/`, the paper is `/bilinear-autoencoders/`. The paper and poster printed `/demos/manifolds` and `/research/bae`. Keep the two redirects in `astro.config.mjs` working.
+- Assign each work to an island in `src/lib/journal.ts`. Use `compact(...)` for a text-only timeline item. Both archives use illustrated cards. When a paper and a related external post share an ID, a single local research page can collect both resources. Check the two archive links after adding shared IDs.
 - Titles and headings use sentence case. Paper `shortTitle` uses title case for cards and page headings. Descriptions are one sentence ending in a period, 80–91 characters.
 - Preserve published BibTeX and author forms. Use one display name per author; BibTeX may differ.
 - News lives in TOML. `**bold**` emphasizes the named thing announced, not the verb. Titles have no trailing period.
 - External links open in a new tab with `rel="noopener noreferrer"`. Astro components use an explicit external flag; MDX gets these attributes from the configured rehype plugin.
+
+## Illustration guide
+
+**Nordic cut-paper landscapes and miniature scientific models, with soft solarpunk night lighting.** Think of a handmade object in a Scandinavian room overlooking the same water as the map. The scene should suggest what the work is about even at 160 pixels wide. Use the following references from this repository before drafting a prompt. Compare both `-light.webp` and `-dark.webp` under `src/assets/thumbnails/`.
+
+- `evee` shows how a single vermilion rung in a wooden helix can explain variation. This is the reference for a close-up.
+- `similarity` uses two differently folded swans with the same silhouette. This is the reference for a visual analogy.
+- `shaping` sets a glass prism beside the water. Use it for the balance of tabletop, landscape and light.
+- `medicine` turns a heart into a grove. `compositional` uses fitted pieces of a kingfisher. Both leave space around the subject.
+
+### Map and headings
+
+For island art, read [the seven island prompts](src/assets/map/prompts.md). Use the transparent AVIF sheets as visual references. The moving parts live in `src/components/Coast.astro` and `src/lib/journey.ts`. The crop boundaries, label positions and sailing paths live in `src/lib/coast.ts`. Keep the original silhouettes aligned in both themes. Test with reduced motion, then follow the boat in both directions. Check the lift cable endpoints, the wheel axle, the arch opening and the beam pivot before replacing artwork.
+
+The archive illustrations are native SVG. Draw on the existing 220 × 62 viewBox. The shore meets the rule at y=48. Use `currentColor` for silhouettes, the shared mist gradient for distance and `--light` for windows and reflections. Check at 120px wide. Keep SVG IDs unique across the hidden archives too.
+
+### Compose the pair
+
+1. Write the idea in one sentence. Pick a concrete object and one visible change, relationship or physical action that expresses it. Give each work a distinct motif. A reader should recognise the subject from its silhouette. Skip generic neural-network diagrams, floating symbols, text, frames and watermarks.
+2. Compose a full-bleed **5:3 landscape**. Keep the important parts near the centre with clear margins for cropping. Build depth from a few overlapping planes, sharp cast shadows, delicate cut edges and fine wood grain. Reserve detail for the focal point. Distant scenery fades into mist. Use a plain tabletop when a landscape would distract. Snowy peaks belong to particular places like Bilinear Peaks.
+3. For day, use warm ivory, pale apricot haze, honey birch, dark petrol pine and sage. One persimmon accent can pick out the key detail. Materials include folded paper, translucent glass and brushed brass. Aim for the graphic clarity of a vintage wilderness poster. Avoid pixel art, heavy outlines, photorealistic product shots and borrowed game landmarks.
+4. For night, edit the approved day image. Preserve the crop, viewpoint, object count, geometry and scale. Light the same materials with deep emerald shadows, jade mist, a mint rim and sparse amber windows or glowing seams. Keep the subject readable. Use a moon only when the sky is visible. Leave out neon circuitry and elaborate technology.
+5. Keep the rest of the site quiet. The map's personal landmarks include Antwerp Cathedral, the tiny gondola and the lighthouse that follows the boat. The three archive headings are hand-drawn SVG in `src/components/Shore.astro`. Blog has a writing cabin, Papers an observatory and News a coastal radio station. Reuse their shared colours, waterline and sun or crescent. Keep these small enough to sit on the heading rule. The résumé stays plain.
+
+### Generate and inspect a cover
+
+The source of the shared day and night wording is `scripts/cover.mjs`. Each entry supplies an `imagePrompt` for the scene and an optional `nightDetail` for the lighting change. Store them in blog MDX frontmatter or paper metadata. If the same ID has both, the blog prompt currently wins. Use the same illustration wherever that work appears.
+
+1. Run `bun run cover <id>` with no image arguments. For example, `bun run cover shaping` prints both prompts without writing files.
+2. Generate one opaque image with ImageGen using the entire LIGHT prompt. Inspect the result before continuing. Check the silhouette, meaning and any mechanical or optical details. If an important adjustment is needed, save it in the source prompt too.
+3. Pass the selected day image as the editing reference to ImageGen with the entire DARK prompt. Check that switching between the two leaves the composition steady. Regeneration is approximate. Keep the reviewed WebPs for exact reproduction.
+4. Run `bun run cover <id> /path/to/light.png /path/to/dark.png`. The **day file comes first**. This replaces both outputs at `src/assets/thumbnails/<id>-{light,dark}.webp`, cropped to 950 × 570 at quality 84 for full-size inputs. Commit both WebPs and the prompt together. The site serves static assets and never calls an image model at runtime.
+5. Inspect the pair on the archive, on the timeline if featured, and on the local page if one exists. Check a phone and a wide desktop, including a reload in dark mode. Ensure that the small crop reads clearly and that no text, captions or unrelated scenery slipped in.
 
 ## Verification
 

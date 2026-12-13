@@ -4,13 +4,18 @@
 // silently re-parsed as JSON.
 //
 // The caller supplies fetch so loading has an explicit network boundary.
+import indexFiles from './index-files.json'
 import { BASE, NAME } from './manifest'
 
 type Fetch = typeof globalThis.fetch
 
-const root = `${import.meta.env.VITE_DATA_URL}/${BASE}/${NAME}`
-
-export const dataUrl = (path: string): string => `${root}/${path}`
+// Native same-origin preloads without a crossorigin attribute use no-cors
+// with credentials. WebKit downloads them twice if the fetch modes differ.
+export const localIndex = import.meta.env.VITE_LOCAL_INDEX === true
+export const dataUrl = (path: string): string => {
+  const origin = localIndex && indexFiles.includes(path) ? '' : import.meta.env.VITE_DATA_URL
+  return `${origin}/${BASE}/${NAME}/${path}`
+}
 
 export const padId = (id: number | string): string => String(id).padStart(5, '0')
 

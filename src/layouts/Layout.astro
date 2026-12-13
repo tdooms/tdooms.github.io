@@ -20,7 +20,7 @@ const { title, description, homeHref = '/', bleed = false } = Astro.props
 
 const SITE_NAME = 'Thomas Dooms'
 const SITE_DESCRIPTION =
-  "Thomas Dooms studies neural network interpretability on Goodfire's life sciences team."
+  'Thomas Dooms studies the inner workings of AI models and how to keep them safe.'
 const TWITTER_HANDLE = '@thomasdooms'
 
 const pageTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME
@@ -41,15 +41,17 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
         manual dark toggle so the browser chrome matches the page surface. */}
     <meta name="theme-color" content="#fffefa" />
 
-    {/* Preload every Fira Sans weight the pages use — a used-but-unpreloaded
-        weight is only discovered after the render-blocking CSS and its swap
-        repaints the text LCP (the home bio links are weight 500). */}
-    <Font
-      cssVariable="--font-fira-sans"
-      preload={[{ weight: 400 }, { weight: 500 }, { weight: 600 }, { weight: 700 }]}
-    />
-    <Font cssVariable="--font-fira-code" />
-    <Font cssVariable="--font-spectral" preload={bleed ? false : [{ weight: 500 }]} />
+    {/* Atlas uses native UI fonts so that data and chart code get the bandwidth. */}
+    {!bleed && (
+      <>
+        <Font
+          cssVariable="--font-fira-sans"
+          preload={[{ weight: 400 }, { weight: 500 }, { weight: 600 }, { weight: 700 }]}
+        />
+        <Font cssVariable="--font-fira-code" />
+        <Font cssVariable="--font-spectral" preload={[{ weight: 500 }]} />
+      </>
+    )}
     <slot name="head" />
 
     <meta name="generator" content={Astro.generator} />
@@ -136,20 +138,27 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
       function loadAnalytics() {
         const script = document.createElement('script')
         script.async = true
+        script.fetchPriority = 'low'
         script.src = 'https://www.googletagmanager.com/gtag/js?id=G-7H9E0Y121Q'
         document.head.appendChild(script)
         gtag('js', new Date())
         gtag('config', 'G-7H9E0Y121Q')
       }
 
-      if ('requestIdleCallback' in window) {
-        requestIdleCallback(loadAnalytics, { timeout: 2000 })
-      } else {
-        window.addEventListener('load', loadAnalytics, { once: true })
-      }
+      window.addEventListener(
+        'load',
+        () => {
+          if ('requestIdleCallback' in window) {
+            requestIdleCallback(loadAnalytics, { timeout: 2000 })
+          } else {
+            loadAnalytics()
+          }
+        },
+        { once: true },
+      )
     </script>
   </head>
-  <body class:list={['flex min-h-screen flex-col', !bleed && 'reading-page']}>
+  <body id="top" class:list={['flex min-h-screen flex-col', !bleed && 'reading-page']}>
     {!bleed && (
       <a
         href="#main-content"
@@ -168,7 +177,7 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
     }
 
     {bleed ? (
-      <div class="flex h-dvh flex-col overflow-hidden">
+      <div class="flex h-dvh flex-col overflow-hidden font-sans [--font-fira-sans:system-ui] [--font-fira-code:ui-monospace]">
         <slot />
       </div>
     ) : (

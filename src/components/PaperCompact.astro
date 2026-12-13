@@ -11,15 +11,15 @@ const {
 } = Astro.props.entry
 ---
 
-<a href={`/research/${id}`} class="publication-card border border-base-300 bg-base-100 p-4 gap-2">
-  <div class="text-base-content/70 flex items-center gap-2 text-xs font-semibold tracking-wider uppercase">
+<a href={`/research/${id}`} class="publication-card gap-2.5 border-t border-base-300 pt-5 pb-2">
+  <div class="text-primary flex items-center gap-2 font-mono text-xs">
     <span>{conference}</span>
     {labels.map((label) => (
-      <span class="inline-flex h-5 items-center rounded-lg bg-base-200 px-2.5 text-[10px] font-medium tracking-wide normal-case">
-        {label}
-      </span>
+      <span class="text-base-content/70 before:mr-2 before:content-['·']">{label}</span>
     ))}
   </div>
-  <h3 class="font-semibold text-base">{shortTitle ?? title}</h3>
-  <p class="text-base-content/75 text-sm leading-snug">{description}</p>
+  <h3 class="font-serif text-[1.35rem] leading-tight font-medium tracking-tight">
+    {shortTitle ?? title}
+  </h3>
+  <p class="text-base-content/75 text-[0.9375rem] leading-relaxed">{description}</p>
 </a>

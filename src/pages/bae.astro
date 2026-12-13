@@ -1,7 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import Explorer from '../components/Explorer.svelte'
-import { dataUrl } from '../components/bae/lib/data'
+import { BASE_DISPLAY, NAME_DISPLAY } from '../components/bae/lib/manifest'
+import indexFiles from '../components/bae/lib/index-files.json'
+import { dataUrl, localIndex } from '../components/bae/lib/data'
 ---
 
 <Layout
@@ -10,13 +12,25 @@ import { dataUrl } from '../components/bae/lib/data'
   bleed
 >
   <Fragment slot="head">
-    {['index.feather', 'curated.json', 'clusters.json'].map((path) => (
-      <link rel="preload" as="fetch" href={dataUrl(path)} crossorigin="anonymous" />
+    {indexFiles.map((path) => (
+      <link
+        rel="preload"
+        as="fetch"
+        fetchpriority="high"
+        href={dataUrl(path)}
+        crossorigin={localIndex ? undefined : 'anonymous'}
+      />
     ))}
   </Fragment>
   <Explorer client:only="svelte">
-    <main slot="fallback" class="flex h-full flex-col items-center justify-center gap-3 px-6">
+    <main
+      slot="fallback"
+      class="flex h-full flex-col items-center justify-center gap-3 px-6 text-center"
+    >
       <h1 class="text-2xl font-medium">Atlas</h1>
+      <p class="text-balance">
+        {BASE_DISPLAY} · {NAME_DISPLAY} · Bilinear autoencoder
+      </p>
       <p role="status" class="text-base-content/70">
         Loading the atlas…
       </p>

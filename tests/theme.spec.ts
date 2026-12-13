@@ -12,7 +12,7 @@ test('dark theme persists across navigation and reload', async ({ page }) => {
   await page.locator('label[aria-label="Toggle dark mode"]').click()
   expect(await colorScheme(page)).toBe('dark')
 
-  await page.locator('a[href^="/research/"]').first().click()
+  await page.locator('#papers a[href^="/research/"]').first().click()
   await page.waitForURL('**/research/**')
   const paperURL = page.url()
   expect(await colorScheme(page)).toBe('dark')

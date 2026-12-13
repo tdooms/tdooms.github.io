@@ -1,7 +1,7 @@
 {
   "name": "Thomas Dooms",
   "short_name": "tdooms",
-  "description": "Thomas Dooms — PhD researcher in compositional interpretability of neural networks.",
+  "description": "Thomas Dooms studies the inner workings of AI models and how to keep them safe.",
   "start_url": "/",
   "display": "minimal-ui",
   "background_color": "#fffefa",

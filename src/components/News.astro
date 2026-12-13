@@ -44,12 +44,14 @@ const tagProps = link
   : {}
 ---
 
-<Tag class:list={['flex items-center gap-3 py-3', link && 'news-link']} {...tagProps}>
-  <div class="flex h-8 w-8 shrink-0 items-center justify-center">
+<Tag class:list={['flex items-baseline gap-3 py-4', link && 'news-link']} {...tagProps}>
+  <div class="flex w-6 shrink-0 self-center items-center justify-center">
     <Icon icon={newsIcons[icon]} class="text-primary text-sm" />
   </div>
   <div class="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
     <h3 class="text-base-content/85 text-base" set:html={renderedTitle} />
-    <time class="text-base-content/65 shrink-0 text-sm">{formattedDate}</time>
+    <time datetime={date} class="text-base-content/75 shrink-0 font-mono text-xs">
+      {formattedDate}
+    </time>
   </div>
 </Tag>

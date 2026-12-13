@@ -1,7 +1,7 @@
 <script lang="ts">
   // Loads the Atlas index and selected composite; child views receive typed data.
   import { getAbortSignal, type Component } from 'svelte'
-  import { dataUrl, fetchJson, fetchOptionalJson, fetchBuffer, padId } from '$lib/data'
+  import { dataUrl, localIndex, fetchJson, fetchOptionalJson, fetchBuffer, padId } from '$lib/data'
   import { parseIPC } from '$lib/arrow'
   import { dequantize } from '$lib/manifold'
   import type { AtlasIndex, AtlasComposite, Composite, Meta } from '$lib/types'
@@ -20,9 +20,9 @@
     umap_y: Float32Array
   }
 
-  let layoutData = $state<AtlasIndex | null>(null)
+  let layoutData = $state.raw<AtlasIndex | null>(null)
   let layoutError = $state<string | null>(null)
-  let compositeData = $state<AtlasComposite | null>(null)
+  let compositeData = $state.raw<AtlasComposite | null>(null)
   let compositeError = $state<string | null>(null)
   let CompositeView = $state<Component<{ data: AtlasIndex & AtlasComposite }> | null>(null)
   // Context text is needed only by composite views; reuse it after the first load.
@@ -33,7 +33,13 @@
   // Load the shared index once on mount.
   $effect(() => {
     const signal = getAbortSignal()
-    const request: typeof fetch = (url, options) => fetch(url, { ...options, signal })
+    const request: typeof fetch = (url, options) =>
+      fetch(
+        url,
+        localIndex
+          ? { ...options, signal, mode: 'no-cors', credentials: 'include' }
+          : { ...options, signal },
+      )
     void (async () => {
       try {
         const [idxBuf, curated, clustered] = await Promise.all([

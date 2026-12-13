@@ -58,7 +58,7 @@ test('news titles remain fully readable on a phone', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/')
   const news = page.locator('section', {
-    has: page.getByRole('heading', { name: 'News.', exact: true }),
+    has: page.getByRole('heading', { name: 'News', exact: true }),
   })
   const titles = news.getByRole('heading', { level: 3 })
   expect(await titles.count()).toBeGreaterThan(0)

@@ -27,7 +27,12 @@ interface ChartHandle {
  */
 export function bindChart(node: HTMLElement): ChartHandle {
   const chart = init(node)
-  const ro = new ResizeObserver(() => chart.resize())
+  // The observer also fires on initial layout, after init has already sized the chart.
+  const ro = new ResizeObserver(() => {
+    if (chart.getWidth() !== node.clientWidth || chart.getHeight() !== node.clientHeight) {
+      chart.resize()
+    }
+  })
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   const updateMotion = () =>
     chart.setOption({

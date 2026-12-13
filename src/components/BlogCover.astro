@@ -1,9 +1,10 @@
 ---
 interface Props {
   slug: string
+  eager?: boolean
 }
 
-const { slug } = Astro.props
+const { slug, eager = false } = Astro.props
 const covers = import.meta.glob<{ default: ImageMetadata }>('../assets/thumbnails/*.webp', {
   eager: true,
 })
@@ -21,6 +22,6 @@ if (!light || !dark)
   width={light.width}
   height={light.height}
   class="bg-base-200 block aspect-[5/3] w-full rounded-lg object-cover"
-  loading="lazy"
+  loading={eager ? 'eager' : 'lazy'}
   decoding="async"
 />

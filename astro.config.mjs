@@ -10,7 +10,8 @@ import rehypeKatex from 'rehype-katex'
 import rehypeExternalLinks from 'rehype-external-links'
 import { unified } from '@astrojs/markdown-remark'
 
-// https://astro.build/config
+import { atlas, dataOrigin } from './scripts/atlas.mjs'
+
 export default defineConfig({
   site: 'https://tdooms.github.io',
   // Dev-only chrome, disabled: its lazy-loaded chunks 504 ("Outdated Optimize
@@ -39,7 +40,7 @@ export default defineConfig({
       cssVariable: '--font-fira-sans',
       provider: fontProviders.google(),
       // Exactly the weights the site uses (font-medium/semibold/bold + body).
-      // All four are preloaded in Layout.astro: a weight that is used but only
+      // Reading pages preload all four in Layout.astro. A weight used but only
       // discovered via the render-blocking CSS arrives late and repaints the
       // text LCP past the 1 s budget (this bit us with 500/600).
       weights: [400, 500, 600, 700],
@@ -62,7 +63,7 @@ export default defineConfig({
       ],
     }),
   },
-  integrations: [svelte(), mdx(), sitemap()],
+  integrations: [svelte(), mdx(), sitemap(), atlas()],
   vite: {
     plugins: [tailwindcss()],
     build: {
@@ -80,9 +81,7 @@ export default defineConfig({
       // Bake in the R2 public bucket so we don't need a .env file for prod
       // or dev. Override on the command line (`VITE_DATA_URL=... bun run dev`)
       // to point at a local data server during data-format work.
-      'import.meta.env.VITE_DATA_URL': JSON.stringify(
-        process.env.VITE_DATA_URL ?? 'https://pub-d5f674c4bd644b7d93b17b2b68f31a22.r2.dev',
-      ),
+      'import.meta.env.VITE_DATA_URL': JSON.stringify(dataOrigin),
     },
   },
 })

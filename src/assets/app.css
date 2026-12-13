@@ -70,7 +70,7 @@ html[data-theme='dark'] {
   }
 
   .publication-card {
-    @apply flex h-full flex-col rounded-lg;
+    @apply flex h-full flex-col;
   }
 
   kbd {
@@ -104,12 +104,9 @@ html[data-theme='dark'] {
   font-weight: 500;
 }
 
-/* Themed keyword highlight for prose: <span class="hl">term</span>.
-   Tracks --color-primary, so it matches the section-header dot and retunes
-   with the brand. */
+/* Inline terms with extra context. */
 .hl {
-  background-color: color-mix(in oklch, var(--color-primary) 15%, transparent);
-  padding: 0 0.25rem;
+  color: var(--color-secondary);
   border-radius: 0.125rem;
   text-decoration: none;
   box-decoration-break: clone;
@@ -117,43 +114,105 @@ html[data-theme='dark'] {
 }
 
 .section-title {
+  position: relative;
   display: flex;
   align-items: center;
-  margin-bottom: 1.25rem;
+  gap: 1.5rem;
+  margin-bottom: 1.6rem;
   font: 500 2.25rem/1.15 var(--font-serif);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.045em;
 }
 
 .section-title::after {
   content: '';
-  margin-left: 1.25rem;
   flex: 1;
   border-top: 1px solid var(--color-base-300);
 }
 
-.biography .question {
-  font: 500 1.36rem/1.38 var(--font-serif);
-  letter-spacing: -0.025em;
-  color: var(--color-secondary);
-  text-wrap: pretty;
+#blog .section-title::after {
+  margin-right: clamp(135px, 37vw, 220px);
 }
 
-/* Personal details stay in the ordinary site, away from the Atlas controls. */
-.profile-photo {
-  rotate: -1deg;
+.biography .question {
+  font: 500 1.3rem/1.4 var(--font-serif);
+  letter-spacing: -0.02em;
+  color: var(--color-secondary);
+  text-wrap: balance;
+}
+
+.inline-link,
+.prose :where(a) {
+  color: var(--color-secondary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in oklab, currentColor 55%, transparent);
+  text-underline-offset: 0.18em;
+}
+
+.inline-link:hover,
+.prose :where(a:hover) {
+  color: var(--color-primary);
+  text-decoration-color: currentColor;
+}
+
+.reading-page :focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 4px;
+}
+
+.prose :where(h2, h3):not(.not-prose *) {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.prose :where(h2):not(.not-prose *) {
+  font-size: 1.85em;
+  margin-bottom: 0.65em;
+}
+
+.prose :where(h3):not(.not-prose *) {
+  font-size: 1.4em;
+}
+
+/* Keep diagrams legible in both themes and scroll long equations locally. */
+.prose :where(figure img, p > img):not(.not-prose *) {
+  margin-inline: auto;
+  background: white;
+  border-radius: 0.5rem;
+}
+
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.4em;
+}
+
+/* Text and citations share a reading measure. The interactive demo can expand. */
+.paper-copy > :not(.not-prose) {
+  max-width: 47rem;
+  margin-inline: auto;
+}
+
+.paper-copy > :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+@media (width < 48rem) {
+  .section-title {
+    font-size: 1.95rem;
+    margin-bottom: 1.125rem;
+  }
+  .prose,
+  .biography {
+    overflow-wrap: anywhere;
+  }
 }
 
 .biography .tooltip .hl {
   text-decoration: underline dotted var(--color-secondary);
   text-underline-offset: 0.2em;
-}
-
-.publication-card:focus-visible,
-.news-link:focus-visible,
-.contact-link:focus-visible,
-.site-home:focus-visible {
-  outline: 2px solid var(--color-secondary);
-  outline-offset: 4px;
 }
 
 .publication-card:focus-visible h3 {
@@ -204,18 +263,12 @@ html[data-theme='dark'] {
       color 180ms ease-out,
       background-color 180ms ease-out;
   }
-  .profile-photo {
-    transition: rotate 220ms ease-out;
-  }
   .site-home svg {
     transition: rotate 180ms ease-out;
   }
   @media (hover: hover) and (pointer: fine) {
     .publication-card:hover {
       translate: 0 -2px;
-    }
-    .profile-photo:hover {
-      rotate: 0deg;
     }
     .site-home:hover svg {
       rotate: -6deg;

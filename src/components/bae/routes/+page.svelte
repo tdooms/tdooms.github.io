@@ -1,8 +1,8 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
   import { MediaQuery } from 'svelte/reactivity'
   import { route } from '$lib/navigation.svelte'
   import { NAME_DISPLAY } from '$lib/manifest'
-  import Overview from '$lib/components/Overview.svelte'
   import CompositeList from '$lib/components/CompositeList.svelte'
   import StatTip from '$lib/components/StatTip.svelte'
   import PanelPicker from '$lib/components/PanelPicker.svelte'
@@ -28,6 +28,12 @@
   let query = $derived(route.url.searchParams.get('q') ?? '')
   const wide = new MediaQuery('(min-width: 768px)')
   let panel = $state('overview-plot')
+  // Let search and the list paint before the chart renderer starts work.
+  let ready = $state(false)
+  onMount(() => {
+    const frame = requestAnimationFrame(() => (ready = true))
+    return () => cancelAnimationFrame(frame)
+  })
   $effect(() => {
     if (query.trim()) panel = 'overview-results'
   })
@@ -91,8 +97,14 @@
         ? 'flex'
         : 'hidden'}"
     >
-      {#if wide.current || panel === 'overview-plot'}
-        <Overview {composites} {labelOf} />
+      {#if ready && (wide.current || panel === 'overview-plot')}
+        {#await import('$lib/components/Overview.svelte')}
+          <p role="status">Loading the plot…</p>
+        {:then { default: Overview }}
+          <Overview {composites} {labelOf} />
+        {:catch}
+          <p role="alert">The plot couldn’t load. Reload the page to try again.</p>
+        {/await}
       {/if}
     </section>
     <div

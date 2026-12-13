@@ -18,9 +18,9 @@ const { icon, title, start, end, text, grade, subject, advisor } = Astro.props
 const dateRange = `${formatMonthYear(start)} — ${end ? formatMonthYear(end) : 'Present'}`
 ---
 
-<div class="bg-base-100 ring-base-300/60 flex-1 rounded-xl p-5 shadow-sm ring-1">
+<div class="relative border-b border-base-300/80 py-4 pl-14 last:border-0">
   <div class="flex items-start gap-4">
-    <figure class="h-10 w-10 shrink-0">
+    <figure class="absolute left-0 top-4 size-10 rounded-lg bg-white p-1">
       <Image
         src={icon}
         alt={`${title} logo`}
@@ -30,11 +30,11 @@ const dateRange = `${formatMonthYear(start)} — ${end ? formatMonthYear(end) : 
       />
     </figure>
     <div class="min-w-0 flex-1">
-      <h3 class="text-base-content text-lg font-bold">{title}</h3>
-      <p class="text-base-content/70 text-xs font-semibold tracking-wider uppercase">{dateRange}</p>
+      <h3 class="text-base-content text-lg font-medium leading-tight">{title}</h3>
+      <p class="text-base-content/70 mt-1 font-mono text-xs">{dateRange}</p>
     </div>
   </div>
-  {text && <p class="text-base-content/85 mt-3 text-sm">{text}</p>}
+  {text && <p class="text-base-content/85 mt-2 text-sm">{text}</p>}
   {subject && (
     <p class="text-base-content/85 mt-2 text-sm">
       <span class="font-semibold">Subject:</span> {subject}

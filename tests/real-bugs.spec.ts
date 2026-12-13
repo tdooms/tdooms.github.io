@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test.describe('site behavior regressions', () => {
   test('paper-card → back to home round-trip works', async ({ page }) => {
     await page.goto('/')
-    await page.locator('a[href^="/research/"]').first().click()
+    await page.locator('#papers a[href^="/research/"]').first().click()
     await page.waitForURL('**/research/**')
     // The home link is the house icon in the site navigation.
     await page.locator('a[aria-label="Home"]').click()

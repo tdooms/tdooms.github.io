@@ -48,9 +48,9 @@ const readTheme = (): Theme => {
     // so the UMAP follows the chosen palette.
     // Mix from already-resolved hexes: canvas fillStyle can't resolve `var()`,
     // so a var()-based color-mix here would silently fall back to white.
-    primarySoft: toHex(`color-mix(in oklch, ${primary} 18%, ${base100})`),
-    muted: toHex(`color-mix(in oklch, ${baseContent} 55%, white)`),
-    faint: toHex(`color-mix(in oklch, ${baseContent} 35%, white)`),
+    primarySoft: toHex(`color-mix(in oklch, ${primary} 42%, ${base100})`),
+    muted: toHex(`color-mix(in oklch, ${baseContent} 75%, ${base100})`),
+    faint: toHex(`color-mix(in oklch, ${baseContent} 68%, ${base100})`),
   }
 }
 

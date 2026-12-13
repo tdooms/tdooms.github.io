@@ -12,7 +12,7 @@ test.describe('responsive layout', () => {
 
   test('home paper grid renders at both desktop and mobile viewports', async ({ page }) => {
     await page.goto('/')
-    const card = page.locator('a[href^="/research/"]').first()
+    const card = page.locator('#papers a[href^="/research/"]').first()
 
     await page.setViewportSize({ width: 1280, height: 800 })
     await expect(card).toBeVisible()

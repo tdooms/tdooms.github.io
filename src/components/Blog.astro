@@ -24,14 +24,14 @@ const formattedDate = formatDate(date)
   class="publication-card"
 >
   <BlogCover {slug} />
-  <div class="flex flex-col gap-1 pt-3">
+  <div class="flex flex-col gap-1.5 pt-3">
     <div class="flex items-center justify-between gap-3">
-      <time datetime={date} class="text-base-content/75 font-mono text-xs">
+      <time datetime={date} class="text-base-content/70 font-mono text-xs">
         {formattedDate}
       </time>
       {external && <Icon icon={faArrowUpRightFromSquare} class="text-base-content/65 text-xs" />}
     </div>
-    <h3 class="font-serif text-[1.35rem] leading-tight font-medium tracking-tight text-balance">
+    <h3 class="font-serif text-[1.375rem] leading-tight font-medium tracking-tight text-balance">
       {title}
     </h3>
   </div>

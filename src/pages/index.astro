@@ -10,6 +10,7 @@ import oldImg from '../assets/profile/old.jpg'
 import youngImg from '../assets/profile/young.jpg'
 import goodfireSvg from '../assets/goodfire.svg?raw'
 import Tooltip from '../components/Tooltip.astro'
+import Shore from '../components/Shore.astro'
 import News from '../components/News.astro'
 import PaperCompact from '../components/PaperCompact.astro'
 import Blog from '../components/Blog.astro'
@@ -35,7 +36,7 @@ const contactLinks = [
   },
   {
     icon: faXTwitter,
-    label: 'Twitter',
+    label: 'X',
     href: 'https://x.com/thomasdooms',
     external: true,
   },
@@ -46,92 +47,72 @@ const contactLinks = [
     href: 'https://www.linkedin.com/in/thomas-dooms-5518a4169/',
     external: true,
   },
-  { icon: faFileLines, label: 'Resume', href: '/resume', external: false },
+  { icon: faFileLines, label: 'Résumé', href: '/resume', external: false },
 ]
 ---
 
 <Layout>
-  <!-- Hero -->
-  <section class="mt-5 grid grid-cols-1 items-start gap-9 lg:grid-cols-[280px_1fr] lg:gap-14">
-    <!-- Profile -->
-    <div class="flex flex-col items-center text-center lg:items-start lg:text-left">
-      <div class="profile-photo bg-base-200 rounded-md">
-        <Image
-          src={profileImg}
-          alt="Thomas Dooms"
-          class="h-40 w-40 rounded-md object-cover lg:h-44 lg:w-44"
-          width={320}
-          height={320}
-          loading="eager"
-        />
+  <section class="mt-8 grid items-start gap-7 md:mt-12 md:grid-cols-[15rem_1fr] md:gap-12 lg:grid-cols-[18rem_1fr] lg:gap-20">
+    <div class="grid grid-cols-[auto_1fr] items-center gap-x-4 md:block">
+      <Image
+        src={profileImg}
+        alt="Thomas Dooms"
+        class="profile-photo size-20 rounded-xl object-cover sm:size-24 md:mb-5 md:size-30"
+        width={240}
+        height={240}
+        loading="eager"
+      />
+      <div>
+        <h1 class="whitespace-nowrap font-serif text-[clamp(1.75rem,7vw,2.25rem)] leading-tight font-medium tracking-[-0.055em] lg:text-[2.8rem]">
+          Thomas Dooms
+        </h1>
+        <p class="text-base-content/80 mt-1 text-[.8125rem] sm:text-sm leading-relaxed">
+          Member of Technical Staff at{' '}
+          <a
+            href="https://www.goodfire.ai/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="text-base-content hover:text-primary inline-flex items-baseline gap-1 whitespace-nowrap font-medium"
+          >
+            Goodfire
+            <span
+              class="text-primary inline-block h-3.5 w-[0.72rem] translate-y-px [&>svg]:h-full [&>svg]:w-full"
+              set:html={goodfireSvg}
+            />
+          </a>
+        </p>
+        <p class="text-base-content/75 text-[.8125rem] sm:text-sm leading-relaxed">
+          PhD in interpretable AI
+        </p>
       </div>
-      <h1 class="text-base-content mt-5 font-serif text-[2.65rem] leading-tight font-medium tracking-[-0.05em]">
-        Thomas Dooms
-      </h1>
-      <p class="text-base-content/70 mt-1 text-sm font-medium">
-        Member of Technical Staff{' '}
-        <a
-          href="https://www.goodfire.ai/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hover:text-primary text-base-content/85 inline-flex items-baseline gap-1.5 whitespace-nowrap transition-colors"
-        >
-          Goodfire
-          <span
-            class="text-primary inline-block h-3.5 w-[0.72rem] translate-y-px [&>svg]:h-full [&>svg]:w-full"
-            set:html={goodfireSvg}
-          />
-        </a>
-      </p>
-      <p class="text-base-content/70 text-sm">PhD in interpretable AI</p>
-
-      <div class="text-base-content/75 mt-5 grid grid-cols-3 justify-items-center gap-x-4 gap-y-2 text-sm lg:justify-items-start">
+      <div class="text-base-content/80 col-span-2 mt-3 flex items-center gap-2">
         {contactLinks.map(({ icon, label, href, external }) => (
           <a
             href={href}
-            class="contact-link hover:text-primary focus-visible:text-primary inline-flex items-center gap-1.5"
+            aria-label={label}
+            title={label}
+            class="contact-link hover:text-primary inline-flex h-10 w-8 items-center justify-center text-base"
             target={external ? '_blank' : undefined}
             rel={external ? 'noopener noreferrer' : undefined}
           >
-            {/* Same box for every glyph, so icons and labels line up per column. */}
-            <Icon {icon} class="w-[1em] shrink-0" />
-            <span>{label}</span>
+            <Icon {icon} />
           </a>
         ))}
       </div>
     </div>
 
-    <!-- Bio -->
-    <div class="biography prose flex max-w-none flex-col gap-4 text-[1.0625rem] leading-[1.66] [&>p]:my-0 [&>p]:relative">
-      <p>
-        Hey, I'm Thomas. I work on interpretability at{' '}
-        <a href="https://www.goodfire.ai/" target="_blank" rel="noopener noreferrer" class="hl">
-          Goodfire
-        </a>
-        , as part of the life sciences team. Interpretability is the{' '}
-        <Tooltip id="tip-science" below>
-          <span slot="trigger" class="hl">
-            science
-          </span>
-          read dark art
-        </Tooltip>{' '}
-        of understanding what AI models have learned. These models can solve problems without us
-        fully understanding how they do it. My work starts with a question:
+    <div class="biography text-base-content/85 flex flex-col gap-4 text-base leading-[1.65] lg:text-[1.0625rem] [&>p]:relative">
+      <p class="text-base-content font-serif text-[1.55rem] leading-[1.28] font-medium tracking-[-0.035em] text-balance lg:text-[1.9rem]">
+        Hey, I’m Thomas. I work on interpretability at Goodfire.
       </p>
-
-      <p class="question border-primary/50 border-l-2 pl-5">
-        What do AI models know that we don't, and how can we learn from them?
-      </p>
-
       <p>
-        Models think in numbers and geometries; we think in concepts and compositions. My research
-        connects the two by studying the geometric structure of networks and how their parts
-        interact and recombine. My PhD developed the mathematical foundations for this work. Now I'm
-        applying them to open problems in the life sciences.
+        During my PhD, I studied the geometry of neural networks. I’m still fascinated by how much
+        structure these models learn. I think we can use it to understand how they work and help
+        keep AI safe.
       </p>
-
+      <p class="question">What do AI models know that we don't, and how can we learn from them?</p>
       <p>
-        When I'm not researching, you'll find me on a long bike ride,{' '}
+        I also like long bike rides,{' '}
         <Tooltip id="tip-gaming">
           <span slot="trigger" class="hl">
             gaming
@@ -159,10 +140,10 @@ const contactLinks = [
             doing the computer stuff since ...
           </span>
         </Tooltip>{' '}
-        with friends, skiing, wearing shorts, or some
+        with friends, and skiing. Occasionally{' '}
         <Tooltip id="tip-combination">
           <span slot="trigger" class="hl">
-            combination
+            in shorts
           </span>
           <Image
             src={skiImg}
@@ -176,25 +157,17 @@ const contactLinks = [
             It's a sunny day!
           </span>
         </Tooltip>
-        . I used to play a lot of Diablo 3, reaching{' '}
-        <Tooltip id="tip-top-1">
-          <span slot="trigger" class="hl">
-            top-1
-          </span>
-          suck it Elon
-        </Tooltip>{' '}
-        on the grift leaderboards.
+        .
       </p>
     </div>
   </section>
 
   <!-- Blog -->
   {blogs.length > 0 && (
-    <section id="blog" class="mt-14 scroll-mt-22">
+    <section id="blog" class="mt-12 scroll-mt-22 sm:mt-16">
       <h2 class="section-title">
-        <span>
-          Blog<span class="text-primary">.</span>
-        </span>
+        Blog
+        <Shore />
       </h2>
       <div class="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
         {blogs.map((blog) => (
@@ -205,13 +178,9 @@ const contactLinks = [
   )}
 
   <!-- Papers -->
-  <section id="papers" class="mt-16 scroll-mt-22">
-    <h2 class="section-title">
-      <span>
-        Papers<span class="text-primary">.</span>
-      </span>
-    </h2>
-    <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+  <section id="papers" class="mt-20 scroll-mt-22">
+    <h2 class="section-title">Papers</h2>
+    <div class="grid grid-cols-1 gap-x-9 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
       {papers.map((paper) => (
         <PaperCompact entry={paper} />
       ))}
@@ -219,16 +188,18 @@ const contactLinks = [
   </section>
 
   <!-- News -->
-  <section id="news" class="mt-16 scroll-mt-22">
-    <h2 class="section-title">
-      <span>
-        News<span class="text-primary">.</span>
-      </span>
-    </h2>
+  <section id="news" class="mt-20 scroll-mt-22">
+    <h2 class="section-title">News</h2>
     <div class="divide-base-300/70 divide-y">
       {news.map((item) => (
         <News {...item.data} />
       ))}
     </div>
   </section>
+  <footer class="mt-12 flex items-center justify-between border-t border-base-300 pt-6 text-sm text-base-content/75">
+    <span class="font-serif text-lg tracking-tight">Thomas Dooms</span>
+    <a class="hover:text-primary py-2" href="#top">
+      Back to top ↑
+    </a>
+  </footer>
 </Layout>

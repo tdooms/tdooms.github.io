@@ -21,11 +21,19 @@ const awardEntries = (await getCollection('awards')).sort((a, b) => a.data.order
   title="Resume"
   description="Education, work experience, languages, and awards for Thomas Dooms."
 >
-  <h1 class="mb-6 text-4xl font-bold">Resume</h1>
-  <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <header class="mb-10 border-b border-base-300 pt-4 pb-7">
+    <h1 class="font-serif text-5xl leading-tight tracking-[-0.045em] font-medium">Resume</h1>
+    <p class="mt-2 text-base-content/75">
+      Thomas Dooms ·{' '}
+      <a class="inline-link" href="mailto:doomsthomas@gmail.com">
+        doomsthomas@gmail.com
+      </a>
+    </p>
+  </header>
+  <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
     <!-- Education Column -->
     <div class="flex flex-col gap-3 lg:col-span-5">
-      <h2 class="mb-1 ml-2 text-xl font-bold">Education</h2>
+      <h2 class="font-serif text-3xl font-medium tracking-tight">Education</h2>
       {educationEntries.map((study) => (
         <Media {...study.data} />
       ))}
@@ -33,27 +41,29 @@ const awardEntries = (await getCollection('awards')).sort((a, b) => a.data.order
 
     <!-- Work Experience Column -->
     <div class="flex flex-col gap-3 lg:col-span-7">
-      <h2 class="mb-1 ml-2 text-xl font-bold">Work experience</h2>
+      <h2 class="font-serif text-3xl font-medium tracking-tight">Work experience</h2>
       {workEntries.map((job) => (
         <Media {...job.data} />
       ))}
     </div>
   </div>
 
-  <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+  <div class="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
     <!-- Languages Column -->
     <div class="flex flex-col lg:col-span-5">
-      <h2 class="mb-4 ml-2 text-xl font-bold">Languages</h2>
+      <h2 class="mb-6 font-serif text-3xl font-medium tracking-tight">Languages</h2>
 
-      <div class="rounded-lg bg-base-100 flex-1 p-6 shadow-md">
+      <div class="flex-1">
         {languageEntries.map((language) => (
           <div>
             <div class="flex items-center justify-between py-0">
-              <strong id={`language-${language.id}`}>{language.data.name}</strong>
+              <strong class="font-medium" id={`language-${language.id}`}>
+                {language.data.name}
+              </strong>
               <span class="text-base-content/75">{language.data.level}</span>
             </div>
             <progress
-              class="mb-4 h-2 w-full overflow-hidden rounded-full bg-primary/20 accent-primary"
+              class="mb-4 h-1 w-full overflow-hidden rounded-full bg-base-300 appearance-none"
               max="100"
               value={language.data.percent}
               aria-labelledby={`language-${language.id}`}
@@ -68,12 +78,12 @@ const awardEntries = (await getCollection('awards')).sort((a, b) => a.data.order
 
     <!-- Awards Column -->
     <div class="flex flex-col lg:col-span-7">
-      <h2 class="mb-4 ml-2 text-xl font-bold">Awards</h2>
+      <h2 class="mb-6 font-serif text-3xl font-medium tracking-tight">Awards</h2>
 
-      <div class="rounded-lg bg-base-100 flex-1 p-6 shadow-md">
+      <div class="flex-1">
         {awardEntries.map((award) => (
-          <div class="mb-3 flex items-center gap-3">
-            <span class="text-primary text-2xl">
+          <div class="mb-5 flex items-baseline gap-3">
+            <span class="text-primary text-base">
               <Icon icon={faAward} />
             </span>
             <span>
@@ -92,3 +102,42 @@ const awardEntries = (await getCollection('awards')).sort((a, b) => a.data.order
     </div>
   </div>
 </Layout>
+
+<style>
+  progress::-webkit-progress-bar {
+    background: var(--color-base-300);
+  }
+  progress::-webkit-progress-value {
+    background: var(--color-secondary);
+  }
+  progress::-moz-progress-bar {
+    background: var(--color-secondary);
+  }
+  @media print {
+    :global(nav) {
+      display: none;
+    }
+    header {
+      margin-bottom: 1rem;
+      padding: 0 0 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin-top: 1.5rem;
+    }
+    .grid > div {
+      grid-column: auto;
+    }
+    :global(html[data-theme]) {
+      color-scheme: light;
+      --color-base-100: white;
+      --color-base-content: #202820;
+      --color-base-300: #d1d8d1;
+      --color-primary: #78401d;
+      --color-secondary: #295440;
+      font-size: 12px;
+    }
+  }
+</style>

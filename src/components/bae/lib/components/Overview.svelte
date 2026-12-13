@@ -149,7 +149,7 @@
           type: 'scatter',
           data,
           symbolSize: symSize,
-          itemStyle: { opacity: 0.7 },
+          itemStyle: { opacity: 0.86 },
           emphasis: {
             focus: 'self',
             scale: 1.6,

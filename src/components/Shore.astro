@@ -1,0 +1,93 @@
+---
+/* The shoreline sits on the Blog rule. All colours follow the page theme. */
+const trees = [
+  [88, 14],
+  [96, 23],
+  [102, 17],
+  [111, 31],
+  [120, 20],
+  [128, 12],
+  [164, 18],
+  [171, 27],
+  [180, 39],
+  [189, 24],
+  [196, 16],
+] as const
+---
+
+<svg class="shore" aria-hidden="true" viewBox="0 0 220 62" fill="none">
+  <defs>
+    <path
+      id="fir"
+      d="M0 0 -1 0 -1 -4 -4 -3 -3 -5 -10 -4 -5 -11 -8 -10 -4 -15 -6 -15 -2 -21 -4 -20 0 -31 3 -21 2 -22 6 -15 4 -16 8 -10 5 -11 10 -4 4 -5 5 -3 1 -4 1 0Z"
+    />
+    <linearGradient id="mist">
+      <stop stop-color="currentColor" stop-opacity="0" />
+      <stop offset=".45" stop-color="currentColor" />
+    </linearGradient>
+  </defs>
+  <circle class="sun" cx="76" cy="25" r="11" fill="var(--light)" />
+  <path class="moon" d="M81 14A11 11 0 1 0 87 29A10 10 0 0 1 81 14Z" fill="var(--light)" />
+  <path
+    d="M1 48 Q18 44 33 34L44 31 58 24 72 32 78 34 108 24 132 34 155 28 174 32 200 48Z"
+    fill="var(--color-base-100)"
+  />
+  <path
+    d="M1 48 Q18 44 33 34L44 31 58 24 72 32 78 34 108 24 132 34 155 28 174 32 200 48Z"
+    fill="url(#mist)"
+    opacity=".18"
+  />
+  <path d="M4 48Q42 42 60 32L81 39 105 30 130 39 155 31 206 48Z" fill="url(#mist)" opacity=".23" />
+  <path
+    d="M42 48 85 43 119 41 139 39 160 43 187 39 209 46 220 48Z"
+    fill="currentColor"
+    opacity=".7"
+  />
+  <g fill="currentColor">
+    {trees.map(([x, h]) => (
+      <use href="#fir" transform={`translate(${x} 44) scale(${h / 37} ${h / 31})`} />
+    ))}
+    <path d="M123 44h38V31l-8-9h-22l-9 10h4v10Z" />
+  </g>
+  <path fill="var(--color-base-100)" d="M120 31.5 130.5 21h23L163 32l-2 1-8.5-9.5H131L122 33Z" />
+  <path d="m121 32 10-10h22l9 10m-17 0 8-10" stroke="currentColor" stroke-width="1.6" />
+  <path d="M136 21v-5h3v5" fill="currentColor" />
+  <path d="M137 13q-5-2-1-5t-3-6" stroke="currentColor" opacity=".45" />
+  <path fill="var(--light)" d="M149 33h3v5h-3zm5 0h3v5h-3zm-24 1h4v4h-4zm7 0h4v4h-4z" />
+  <path
+    d="M74 48H219m-98 4h31m6 0h12m-60 0h-6m32 4h22m16-4h11M54 52h40m-29 4h12m-4 4h10"
+    stroke="currentColor"
+    stroke-width=".9"
+    stroke-linecap="round"
+    opacity=".5"
+  />
+  <path
+    d="M148 52h6m-13 4h10m-6 4h8M68 52h15m-12 4h9"
+    stroke="var(--light)"
+    stroke-width="1.4"
+    stroke-linecap="round"
+  />
+</svg>
+
+<style>
+  .shore {
+    --light: #da8e48;
+    color: var(--color-secondary);
+    position: absolute;
+    right: 0;
+    bottom: calc(50% - clamp(9px, 2.35vw, 14px));
+    width: clamp(135px, 37vw, 220px);
+    pointer-events: none;
+  }
+  .moon,
+  :global([data-theme='dark']) .sun {
+    display: none;
+  }
+  :global([data-theme='dark']) .moon {
+    display: inline;
+  }
+  :global([data-theme='dark']) .shore {
+    --light: var(--color-secondary);
+    color: color-mix(in oklab, var(--color-primary) 70%, var(--color-base-100));
+  }
+</style>

@@ -1,4 +1,5 @@
-title = "Joined the **life sciences** team at Goodfire — check out our latest paper"
+title = "Shared our paper on predicting the effects of **genetic variants**"
 date = "2026-04-12"
-icon = "briefcase"
+icon = "flask"
 link = "https://www.biorxiv.org/content/10.64898/2026.04.10.717844v1.full.pdf"
+external = true

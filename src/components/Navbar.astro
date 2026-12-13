@@ -1,19 +1,12 @@
 ---
-// Regular pages share the home link and theme toggle; Atlas owns its navbar.
 import { faHouse } from '@fortawesome/free-solid-svg-icons'
 import Icon from './Icon.svelte'
 import ThemeToggle from './ThemeToggle.svelte'
-
-interface Props {
-  homeHref?: string
-}
-
-const { homeHref = '/' } = Astro.props
 ---
 
 <nav aria-label="Site">
   <div class="text-base-content/80 mx-auto flex h-18 w-full max-w-[1100px] items-center justify-between px-4">
-    <a href={homeHref} aria-label="Home" class="site-home icon-button">
+    <a href="/" aria-label="Home" class="site-home icon-button">
       <Icon icon={faHouse} class="h-4 w-4" />
     </a>
     <ThemeToggle class="size-10 rounded-full border border-base-300 text-secondary" />

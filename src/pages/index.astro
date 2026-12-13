@@ -8,8 +8,7 @@ import News from '../components/News.astro'
 import { Image } from 'astro:assets'
 import { faExpand, faXmark } from '@fortawesome/free-solid-svg-icons'
 import Layout from '@/layouts/Layout.astro'
-import Mark from '@/components/Mark.astro'
-import ThemeToggle from '@/components/ThemeToggle.svelte'
+import Masthead from '@/components/Masthead.astro'
 import Icon from '@/components/Icon.svelte'
 import Coast from '@/components/Coast.astro'
 import young from '@/assets/profile/young.jpg'
@@ -294,24 +293,12 @@ function newsStop(id: string) {
 <Layout fullWidth>
   <div class="voyage">
     <header>
-      <div class="masthead">
-        <nav aria-label="Site" class="collections">
-          <a href="#top" class="signature" aria-label="Thomas Dooms">
-            <Mark />
-          </a>
-          <a href="#top">Timeline</a>
-          <a href="#blog">Blog</a>
-          <a href="#papers">Papers</a>
-          <a href="#news">News</a>
-        </nav>
-        <div class="map-tools">
-          <button class="expand" aria-label="Full map" type="button" aria-haspopup="dialog" hidden>
-            <Icon icon={faExpand} />
-            <span>Full map</span>
-          </button>
-          <ThemeToggle class="size-10 rounded-full border border-base-content/20 text-base-content" />
-        </div>
-      </div>
+      <Masthead>
+        <button class="expand" aria-label="Full map" type="button" aria-haspopup="dialog" hidden>
+          <Icon icon={faExpand} />
+          <span>Full map</span>
+        </button>
+      </Masthead>
     </header>
 
     <aside class="sidecar" aria-label="Research map">

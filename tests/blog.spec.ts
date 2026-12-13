@@ -53,6 +53,48 @@ test.describe('blog', () => {
     await expect(first).toHaveAttribute('rel', /noopener/)
   })
 
+  test('article navigation stays aligned with the writing and available while reading', async ({
+    page,
+  }) => {
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/blog/medicine')
+      await page.evaluate(() => document.fonts.ready.then(() => true))
+      const nav = page.getByRole('navigation', { name: 'Site' })
+      await expect(nav.locator('[aria-current]')).toHaveText('Blog')
+      for (const [name, hash] of Object.entries({
+        Timeline: 'top',
+        Blog: 'blog',
+        Papers: 'papers',
+        News: 'news',
+      })) {
+        await expect(nav.getByRole('link', { name, exact: true })).toHaveAttribute(
+          'href',
+          '/#' + hash,
+        )
+      }
+      const menu = (await nav.boundingBox())!
+      const toggle = (await page.locator('label[aria-label="Toggle dark mode"]').boundingBox())!
+      const text = (await page.locator('article header').boundingBox())!
+      expect(Math.abs(menu.x - text.x)).toBeLessThan(1)
+      expect(Math.abs(toggle.x + toggle.width - text.x - text.width)).toBeLessThan(1)
+      expect(menu.x + menu.width).toBeLessThan(toggle.x)
+      const footer = page.getByRole('navigation', { name: 'More writing' })
+      await footer.scrollIntoViewIfNeeded()
+      await expect(footer.getByRole('link', { name: /Newer/ })).toHaveAttribute(
+        'href',
+        '/blog/tensors',
+      )
+      await expect(footer.getByRole('link', { name: /Older/ })).toHaveAttribute(
+        'href',
+        '/blog/questions',
+      )
+      await expect(nav).toBeInViewport({ ratio: 1 })
+      await nav.getByRole('link', { name: 'Papers' }).click()
+      await expect(page.locator('#papers h2')).toBeInViewport()
+    }
+  })
+
   test('post home icons return to the homepage blog section', async ({ page }) => {
     for (const width of [375, 1280]) {
       await page.setViewportSize({ width, height: 812 })

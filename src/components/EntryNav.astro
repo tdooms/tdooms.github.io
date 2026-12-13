@@ -10,10 +10,9 @@ interface NavItem {
 interface Props {
   prev: NavItem | null
   next: NavItem | null
-  homeHref?: string
 }
 
-const { prev, next, homeHref = '/' } = Astro.props
+const { prev, next } = Astro.props
 ---
 
 <nav class="border-base-300/60 mt-12 grid grid-cols-[1fr_auto_1fr] items-center gap-4 border-t pt-8">
@@ -35,7 +34,7 @@ const { prev, next, homeHref = '/' } = Astro.props
     <span />
   )}
 
-  <a href={homeHref} aria-label="Back to home" class="icon-button">
+  <a href="/" aria-label="Back to home" class="icon-button">
     <Icon icon={faHouse} class="h-4 w-4" />
   </a>
 

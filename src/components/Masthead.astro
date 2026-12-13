@@ -1,0 +1,92 @@
+---
+import Mark from './Mark.astro'
+import ThemeToggle from './ThemeToggle.svelte'
+
+interface Props {
+  article?: boolean
+}
+
+const { article = false } = Astro.props
+const root = article ? '/' : ''
+---
+
+<div class="masthead flex items-center justify-between">
+  <nav aria-label="Site" class="collections">
+    <a
+      href={article ? '/#blog' : '#top'}
+      class="signature"
+      aria-label={article ? 'Home' : 'Thomas Dooms'}
+      title={article ? 'Back to Blog' : undefined}
+    >
+      <Mark />
+    </a>
+    <a href={root + '#top'}>Timeline</a>
+    <a href={root + '#blog'} aria-current={article ? 'location' : undefined}>
+      Blog
+    </a>
+    <a href={root + '#papers'}>Papers</a>
+    <a href={root + '#news'}>News</a>
+  </nav>
+  <div class="map-tools inline-flex items-center">
+    <slot />
+    <ThemeToggle class="size-10 rounded-full border border-base-content/20 text-base-content" />
+  </div>
+</div>
+
+<style>
+  .collections {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2vw, 2.25rem);
+    font-size: 0.97rem;
+    font-weight: 500;
+  }
+  .collections a {
+    padding: 0.7rem 0;
+  }
+  .signature :global(svg) {
+    color: var(--color-secondary);
+    width: 2.2rem;
+  }
+  .collections a:hover {
+    color: var(--color-primary);
+  }
+  .collections [aria-current],
+  :global(.voyage:not(:has(.archive:target))) .collections a:nth-child(2),
+  :global(.voyage:has(#blog:target)) .collections [href='#blog'],
+  :global(.voyage:has(#papers:target)) .collections [href='#papers'],
+  :global(.voyage:has(#news:target)) .collections [href='#news'] {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+    text-decoration-thickness: 1px;
+  }
+  @media (max-width: 1150px) {
+    .collections {
+      font-size: 0.88rem;
+      gap: 1rem;
+    }
+    .signature :global(svg) {
+      width: 1.7rem;
+    }
+  }
+  @media (max-width: 940px) {
+    .collections {
+      gap: clamp(0.65rem, 2.4vw, 1rem);
+    }
+  }
+  @media (max-width: 760px) {
+    .collections {
+      gap: clamp(0.55rem, 3vw, 1.4rem);
+    }
+  }
+  @media (max-width: 370px), (max-width: 760px) and (max-height: 480px) and (min-width: 540px) {
+    .collections {
+      font-size: 0.8rem;
+      gap: 0.65rem;
+    }
+    .signature :global(svg) {
+      width: 1.4rem;
+    }
+  }
+</style>

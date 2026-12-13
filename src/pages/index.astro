@@ -75,8 +75,8 @@ function project(id: string, title: string, date: string) {
   }
 }
 
-function headline<T>(item: T) {
-  return { ...item, headline: true }
+function headline<T>(item: T, subtitle: string) {
+  return { ...item, subtitle }
 }
 
 function update(id: string, label: string) {
@@ -124,11 +124,15 @@ const topics = [
     work: [
       paper('trifecta', 'Forward-forward networks'),
       post('questions', 'Deep learning questions'),
-      headline(post('medicine', 'AI and the human body')),
+      headline(
+        post('medicine', 'AI and the human body'),
+        'What can interpretability learn from medicine?',
+      ),
       headline(
         paper('tokenized', 'Tokenized autoencoders', { companion: post('tokenized', 'Blog') }),
+        'Separating token identity from context',
       ),
-      headline(paper('simplestories', 'SimpleStories')),
+      headline(paper('simplestories', 'Simple stories'), 'A storybook for small language models'),
     ],
     x: 276,
     y: 783,
@@ -144,9 +148,12 @@ const topics = [
       '.',
     ],
     work: [
-      headline(paper('bilinear', 'Bilinear layers')),
+      headline(
+        paper('bilinear', 'Bilinear layers'),
+        'Which strokes make a three look like a three?',
+      ),
       paper('xnets', 'Deep interpretable models'),
-      headline(post('tensors', 'Tensor networks')),
+      headline(post('tensors', 'Tensor networks'), 'How to do algebra by drawing diagrams'),
       paper('similarity', 'Tensor similarity'),
     ],
     x: 929,
@@ -158,8 +165,8 @@ const topics = [
     label: 'Geometry',
     island: 'Manifold Arch',
     text: [
-      'Five years after writing a C compiler with Ward Gauderis, I teamed up with him again to study ',
-      update('manifolds', 'geometry'),
+      'Ward Gauderis and I studied the ',
+      update('manifolds', 'geometry of concepts'),
       ' in language models. I released an ',
       update('bae-explorer', 'interactive viewer'),
       ' for bilinear autoencoder latents and co-mentored four students at ',
@@ -167,8 +174,14 @@ const topics = [
       ' with Logan Riggs.',
     ],
     work: [
-      headline(paper('bae', 'Bilinear autoencoders', { milestone: 'neurips25' })),
-      headline(paper('compositional', 'Compositional interpretability')),
+      headline(
+        paper('bae', 'Bilinear autoencoders', { milestone: 'neurips25' }),
+        'Finding curved surfaces in model activations',
+      ),
+      headline(
+        paper('compositional', 'Compositional interpretability'),
+        'When do the parts explain the whole?',
+      ),
       post('bazinga', 'Bazinga emdash'),
     ],
     x: 300,
@@ -187,8 +200,14 @@ const topics = [
       ' affect gene function. I also worked on peptide design with Basecamp Research.',
     ],
     work: [
-      headline(post('covariance', 'Covariance pooling')),
-      headline(paper('evee', 'Pathogenicity prediction')),
+      headline(
+        post('covariance', 'Covariance pooling'),
+        'Which features vary together along a gene?',
+      ),
+      headline(
+        paper('evee', 'Pathogenicity prediction'),
+        'Which DNA changes are linked to disease?',
+      ),
       post('primer', 'Steering peptide generation'),
     ],
     x: 985,
@@ -201,8 +220,11 @@ const topics = [
     island: 'Cape Sentinel',
     text: ['Can I spot unsafe behaviour inside a model even when its answers look harmless?'],
     work: [
-      headline(post('biosecurity', 'Biosecurity monitoring')),
-      headline(post('kimi', 'Monitoring Kimi K3.1')),
+      headline(
+        post('biosecurity', 'Biosecurity monitoring'),
+        'Screening protein sequences for AI agents',
+      ),
+      headline(post('kimi', 'Monitoring Kimi K3.1'), 'Catching misuse with 1.2% extra compute'),
     ],
     x: 385,
     y: 1551,
@@ -402,8 +424,8 @@ function newsStop(id: string) {
               )}
               {work.length > 0 && (
                 <ul>
-                  {work.map((item: Work) => {
-                    const featured = 'headline' in item
+                  {work.map((item: Work & { subtitle?: string }) => {
+                    const featured = !!item.subtitle
                     const companion = 'companion' in item && item.companion
                     const Row = companion ? 'div' : 'a'
                     return (
@@ -439,6 +461,7 @@ function newsStop(id: string) {
                               )}
                             </div>
                             <span class="record-title">{item.title}</span>
+                            {item.subtitle && <span class="record-subtitle">{item.subtitle}</span>}
                           </div>
                           {featured && <BlogCover slug={item.id} compact />}
                         </Row>

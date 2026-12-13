@@ -570,6 +570,18 @@ body:has(.voyage dialog[open]) {
 .headline .record-title {
   letter-spacing: -0.04em;
 }
+.record-subtitle {
+  color: color-mix(in srgb, var(--ink) 74%, var(--paper));
+  font-size: clamp(0.8rem, 2.55cqw, 0.96rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+@container (width < 30rem) {
+  .record-subtitle {
+    min-block-size: 2lh;
+    text-wrap: balance;
+  }
+}
 .work-links {
   display: flex;
   align-items: baseline;

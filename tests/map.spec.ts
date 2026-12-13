@@ -155,7 +155,7 @@ test('the timeline stays chronological and the map follows the writing', async (
     'Deep learning questions',
     'AI and the human body',
     'Tokenized autoencoders',
-    'SimpleStories',
+    'Simple stories',
   ])
   await expect(page.locator('#weights .record-title')).toHaveText([
     'Bilinear layers',
@@ -215,6 +215,8 @@ test('timeline has two sizes and only headline works use covers', async ({ page 
   await expect(journal.locator('a[href="/research/evee"] img[data-light][data-dark]')).toHaveCount(
     1,
   )
+  await expect(journal.locator('.headline .record-subtitle')).toHaveCount(11)
+  await expect(journal.locator('li:not(.headline) .record-subtitle')).toHaveCount(0)
   const dash = journal.locator('a[href="/blog/bazinga"]')
   await expect(dash.locator('.record-title')).toHaveText('Bazinga emdash')
   await expect(dash.locator('img,svg')).toHaveCount(0)

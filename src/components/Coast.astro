@@ -1,0 +1,54 @@
+---
+import dawn from '@/assets/map/dawn.avif'
+import moon from '@/assets/map/moon.avif'
+
+// Transparent scenes on the two theme sheets. The last three values place the
+// scene on the same chart as the route, using the centre of the waterline.
+const scenes = [
+  // left, top, width, height, x, y, scale
+  [0, 0, 554, 368, 320, 355, 0.87],
+  [569, 0, 553, 365, 725, 620, 0.74],
+  [0, 386, 550, 314, 240, 914, 0.71],
+  [555, 374, 567, 318, 715, 1200, 0.95],
+  [0, 709, 561, 311, 251, 1494, 0.79],
+  [564, 694, 558, 329, 703, 1775, 0.82],
+  [0, 1047, 546, 320, 296, 2093, 0.83],
+] as const
+---
+
+<div
+  aria-hidden="true"
+  class="scenery"
+  style={`--dawn:url("${dawn.src}");--moon:url("${moon.src}")`}
+>
+  {scenes.map(([left, top, w, h, x, y, scale]) => (
+    <div
+      style={{
+        left: `${x - (w * scale) / 2}px`,
+        top: `${y - h * scale}px`,
+        width: `${w * scale}px`,
+        height: `${h * scale}px`,
+        backgroundPosition: `${-left * scale}px ${-top * scale}px`,
+        backgroundSize: `${1122 * scale}px ${1402 * scale}px`,
+      }}
+    />
+  ))}
+</div>
+<style>
+  .scenery {
+    position: absolute;
+    inset: 0 auto auto 0;
+    transform-origin: 0 0;
+    width: 1000px;
+    height: 2200px;
+    pointer-events: none;
+  }
+  .scenery > div {
+    position: absolute;
+    background-image: var(--dawn);
+    background-repeat: no-repeat;
+  }
+  :global([data-theme='dark']) .scenery > div {
+    background-image: var(--moon);
+  }
+</style>

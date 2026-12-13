@@ -12,12 +12,9 @@ import Layout from '@/layouts/Layout.astro'
 import Mark from '@/components/Mark.astro'
 import ThemeToggle from '@/components/ThemeToggle.svelte'
 import Icon from '@/components/Icon.svelte'
-import BlogCover from '@/components/BlogCover.astro'
-import Landmarks from '@/components/Landmarks.astro'
+import Coast from '@/components/Coast.astro'
 import young from '@/assets/profile/young.jpg'
 import older from '@/assets/profile/old.jpg'
-import day from '@/assets/map/light.webp'
-import night from '@/assets/map/dark.webp'
 import { formatMonthYear } from '@/lib/format'
 import '../assets/journey.css'
 
@@ -32,109 +29,129 @@ function find<T extends { id: string }>(entries: T[], id: string) {
   return entry
 }
 
-function paper(id: string, milestone?: string) {
+function paper(id: string, title: string, milestone?: string) {
   const { data } = find(papers, id)
   return {
-    title: data.shortTitle ?? data.title,
+    title,
+    full: data.title,
     date: milestone ? find(news, milestone).data.date : data.date,
     detail: [data.conference, ...(data.labels ?? [])].join(' · '),
     href: `/research/${id}`,
     external: false,
   }
 }
-function post(id: string) {
+function post(id: string, title: string) {
   const { data } = find(blogs, id)
   return {
-    title: data.title,
+    title,
+    full: data.title,
     date: data.date,
     detail: 'Blog',
     href: data.external ?? `/blog/${id}`,
     external: !!data.external,
-    cover: id,
   }
 }
 function project(id: string, title: string, date: string) {
-  return { title, date, href: `https://github.com/tdooms/${id}`, external: true, detail: 'Code' }
+  return {
+    title,
+    full: title,
+    date,
+    href: `https://github.com/tdooms/${id}`,
+    external: true,
+    detail: 'Code',
+  }
 }
 
 // Dates for the early projects are the creation months of their public repositories.
-// Each course ends at the next harbour on the 887 × 1774 chart.
+// Labels and harbours share the coastline’s 1000 × 2200 coordinate system.
 const topics = [
   {
     id: 'gaming',
     label: 'Gaming',
+    island: 'Spawn Point',
     era: 'Growing up',
-    text: 'I grew up playing video games. I still play with friends, apparently with exactly the same expression.',
+    text: 'I grew up playing video games. Somewhere along the way I got curious about how those worlds ended up on my screen.',
     work: [],
-    x: 258,
-    y: 291,
-    course: 'M 374 355 C 425 337 580 289 552 349',
+    x: 320,
+    y: 400,
+    course: 'M 518 373 C 653 376 620 439 538 477 S 366 630 503 656',
   },
   {
     id: 'cpp',
     label: 'Tinkering',
-    era: '2019–2022',
-    text: 'I wanted to know how games worked. At uni I wrote a ray tracer and got a little carried away with C++. At one point I knew the entire standard library by heart.',
+    island: 'Foundry Bay',
+    era: '2019–2020',
+    text: 'At uni I wrote a ray tracer in C++ and got into template metaprogramming. For a while I knew the entire standard library by heart.',
     work: [
-      project('cg_engine', 'A ray tracer in C++', '2019-02'),
-      project('ini-parser', 'An INI parser with template metaprogramming', '2019-06'),
-      project('space-invaders', 'Space Invaders', '2019-11'),
-      project('o4-compiler', 'A C compiler with Ward Gauderis', '2020-02'),
-      project('meme.ir', 'A search engine for memes', '2022-11'),
+      project('ini-parser', 'C++ INI parser', '2019-06'),
+      project('o4-compiler', 'C compiler', '2020-02'),
     ],
-    x: 731,
-    y: 363,
-    course: 'M 552 349 C 520 394 315 363 329 489 S 488 575 385 678',
+    x: 705,
+    y: 667,
+    course: 'M 503 656 C 602 676 624 717 574 810 S 497 912 461 957',
   },
   {
     id: 'learning',
     label: 'Learning',
+    island: 'Gradient Pass',
     era: '2023–2024',
-    text: 'I could follow a ray all the way to a pixel. I started a PhD hoping to understand neural networks just as well.',
-    work: [paper('trifecta'), post('questions'), post('medicine')],
-    x: 165,
-    y: 692,
-    course: 'M 385 678 C 352 708 213 735 210 816 S 402 869 487 950',
+    text: 'I could trace the colour of a pixel back to a light source. I started my PhD wanting to understand neural networks just as well.',
+    work: [
+      paper('trifecta', 'The Trifecta'),
+      post('questions', 'Deep learning questions'),
+      post('medicine', 'AI and the human body'),
+    ],
+    x: 257,
+    y: 961,
+    course: 'M 461 957 C 414 1016 364 1037 363 1113 S 399 1234 488 1248',
   },
   {
     id: 'weights',
     label: 'Weights',
+    island: 'Bilinear Peaks',
     era: '2024–2025',
-    text: 'What does a five look like to a neural network? At MATS we found we could read the strokes straight out of its weights.',
-    work: [paper('bilinear'), paper('xnets')],
-    x: 721,
-    y: 853,
-    course: 'M 487 950 C 557 1019 670 985 581 1089 S 446 1068 439 1131',
+    text: 'At MATS we studied a network trained to recognise handwritten digits. We could see individual pen strokes in its weights.',
+    work: [paper('bilinear', 'Bilinear MLPs'), paper('xnets', 'Interpretable networks')],
+    x: 714,
+    y: 1251,
+    course: 'M 488 1248 C 547 1273 634 1322 596 1417 S 470 1482 481 1541',
   },
   {
     id: 'geometry',
     label: 'Geometry',
+    island: 'Manifold Arch',
     era: '2025',
-    text: 'Ward and I went from building a compiler together to studying the shapes inside language models. Somehow I was doing 3D graphics again.',
-    work: [post('tensors'), paper('bae', 'neurips25')],
+    text: 'Ward Gauderis and I built the C compiler together. Five years later, we were studying the geometry of language models.',
+    work: [post('tensors', 'Tensor networks'), paper('bae', 'Bilinear autoencoders', 'neurips25')],
     demo: true,
-    x: 197,
-    y: 1063,
-    course: 'M 439 1131 C 432 1194 390 1194 313 1234 S 239 1348 374 1383',
+    x: 273,
+    y: 1544,
+    course: 'M 481 1541 C 501 1609 347 1627 360 1723 S 411 1806 479 1825',
   },
   {
     id: 'life-sciences',
     label: 'Life sciences',
-    era: 'Spring 2026',
-    text: 'I joined Goodfire and spent some time on the life sciences team. We looked inside a DNA model to see what changing a single letter might do.',
-    work: [post('covariance'), paper('evee')],
-    x: 692,
-    y: 1349,
-    course: 'M 374 1383 C 487 1412 678 1399 577 1504 S 440 1481 365 1517',
+    island: 'Helix Grove',
+    era: '2026',
+    text: 'At Goodfire I studied how changes in DNA affect gene function. I also worked on',
+    work: [post('covariance', 'Sequence pooling'), paper('evee', 'ClinVar predictions')],
+    related: {
+      title: 'peptide design with Basecamp Research',
+      href: 'https://www.goodfire.com/research/primer-steering',
+    },
+    x: 699,
+    y: 1827,
+    course: 'M 479 1825 C 596 1850 660 1934 602 2023 S 542 2127 489 2132',
   },
   {
     id: 'safety',
     label: 'Safety',
+    island: 'Cape Sentinel',
     era: 'Late 2026',
-    text: 'There’s a lot more going on inside a model than we see in its answers. How can we use that to keep AI safe?',
-    work: [post('biosecurity'), post('kimi')],
-    x: 258,
-    y: 1568,
+    text: 'Can we spot unsafe behaviour by looking inside a model, even when its answers seem harmless?',
+    work: [post('biosecurity', 'Biosecurity monitors'), post('kimi', 'Kimi K3.1 monitors')],
+    x: 308,
+    y: 2143,
   },
 ]
 ---
@@ -144,16 +161,24 @@ const topics = [
   title="Research timeline"
   description="An illustrated journey from playing video games and writing ray tracers to studying neural networks, genetics and AI safety."
 >
-  <div class="voyage" style={`--day:url("${day.src}");--night:url("${night.src}")`}>
+  <div class="voyage">
     <header>
-      <a href="/" class="signature">
+      <a href="/" class="signature" aria-label="Thomas Dooms">
         <Mark />
-        Thomas Dooms
+        <span>Thomas Dooms</span>
       </a>
       <div class="map-tools">
-        <button class="expand" type="button" aria-haspopup="dialog" hidden>
-          <Icon icon={faExpand} /> Full map
-        </button>
+        <nav aria-label="Navigate research topics" hidden>
+          <a role="link" class="previous step" aria-label="Previous topic" aria-disabled="true">
+            <Icon icon={faArrowUp} />
+          </a>
+          <button class="expand" type="button" aria-haspopup="dialog" hidden>
+            <Icon icon={faExpand} /> Full map
+          </button>
+          <a class="next step" href={`#${topics[1]!.id}`} aria-label="Next topic">
+            <Icon icon={faArrowDown} />
+          </a>
+        </nav>
         <ThemeToggle class="size-10 rounded-full border border-base-content/20 text-base-content" />
       </div>
     </header>
@@ -166,8 +191,62 @@ const topics = [
         aria-label="An archipelago of research topics, starting at Antwerp’s Cathedral of Our Lady"
       >
         <div class="terrain">
-          <svg class="atlas-art" viewBox="0 0 887 1774" fill="none" aria-hidden="true">
-            <Landmarks />
+          <Coast />
+          <svg class="atlas-art" viewBox="0 0 1000 2200" fill="none" aria-hidden="true">
+            <!-- The line runs from the station beside the observatory to the western ridge.
+                 Use the painted peaks as anchors, with the cabin suspended on the cable. -->
+            <g class="cable">
+              <defs>
+                <linearGradient id="glass" x2="0" y2="1">
+                  <stop stop-color="var(--glass-high)" />
+                  <stop offset="1" stop-color="var(--glass-low)" />
+                </linearGradient>
+                <linearGradient id="enamel" x2="0.12" y2="1">
+                  <stop stop-color="var(--sunlit)" />
+                  <stop offset="1" stop-color="var(--shadow)" />
+                </linearGradient>
+                <g id="lift-station">
+                  <path d="M-18 4L3 9l17-4-9-3Z" fill="var(--steel)" opacity=".5" />
+                  <path d="M-10 4v-9l6-5 7 5v10Z" fill="var(--trim)" />
+                  <path d="M3-5l10-2V3L3 5Z" fill="var(--shade)" />
+                  <path d="M-13-3l9-9 12-1 8 6L2-4l-6-5Z" fill="var(--shadow)" />
+                  <path d="M-12-4l8-8 12-1" stroke="var(--trim)" stroke-width="1.7" />
+                  <path d="M-8 4v-6h8v7Z" fill="var(--steel)" />
+                  <path d="M5-2l6-1v3L5 1Z" fill="var(--lamp)" />
+                </g>
+              </defs>
+              <path
+                class="wire"
+                d="M847 1082Q731 1056 620 963"
+                stroke="var(--steel)"
+                stroke-width="1.25"
+              />
+              <path
+                d="M847 1080Q731 1054 620 961"
+                stroke="var(--steel)"
+                opacity=".6"
+                stroke-width=".9"
+              />
+              <use href="#lift-station" transform="translate(847 1084) scale(.86)" />
+              <use href="#lift-station" transform="translate(620 965) scale(-.65 .65)" />
+              <g class="gondola" transform="translate(735 1035)">
+                <g stroke="var(--steel)" stroke-linecap="round">
+                  <path class="grip" d="M-5-1H5M-3 .2H3" stroke-width="1.6" />
+                  <path d="M0 0l-2 3 1 4h3" stroke-width="1.45" />
+                </g>
+                <path d="M-12 10l6-4 13 1 6 4-15 2Z" fill="var(--trim)" />
+                <path d="M-12 10l12 1 1 14-10-1-4-6Z" fill="url(#enamel)" />
+                <path d="M0 11l13-1 1 9-4 5-10 1Z" fill="var(--shadow)" />
+                <path d="M-11 11l10 1v7l-11-1ZM1 12l11-1 1 7-12 1Z" fill="url(#glass)" />
+                <path d="M-8 11l3 1-4 6h-2Zm15 1h2l-3 6H3Z" fill="#fff3c7" opacity=".52" />
+                <path
+                  d="M-12 10l12 1 13-1M-6 11v7m12-7v7M-9 24l9 1 10-1"
+                  stroke="var(--steel)"
+                  stroke-width="1.1"
+                />
+                <path d="M-11 19l11 1 13-1" stroke="var(--trim)" stroke-width="1" />
+              </g>
+            </g>
             <g class="shipping">{topics.map(({ course }) => course && <path d={course} />)}</g>
             <g class="sailed">
               {topics.map(
@@ -177,70 +256,84 @@ const topics = [
                   ),
               )}
             </g>
-            <g class="boat" transform="translate(374 355)">
-              <path d="M-24 8h47l-10 10h-27Z" fill="#12323b" />
-              <path d="M-16 11h30" stroke="#fff7d6" stroke-width="2" />
-              <path d="M-2 5V-34L-22 5Z" fill="#d6471c" />
-              <path d="M2 5V-23L20 5Z" fill="#fff9de" />
-              <path d="M-2-35V8" stroke="#142e31" stroke-width="2" />
-              <path
-                d="M-28 21h47m-33 5H8"
-                stroke="#fff2ce"
-                stroke-width="2"
-                stroke-linecap="round"
-              />
+            <g class="boat" transform="translate(518 373)">
+              <g transform="scale(.88)">
+                <path d="M-26 10Q-6 13 24 8L14 18H-16Z" fill="var(--hull)" />
+                <path d="M-24 11Q-5 14 22 9" stroke="var(--trim)" stroke-width="1.7" />
+                <path d="M-10 10l3-5H5l4 5Z" fill="var(--shade)" />
+                <path d="M-7 8h5m2 0h4" stroke="var(--lamp)" stroke-width="2" />
+                <path d="M-1-34V10M-23 6h22" stroke="var(--hull)" stroke-width="1.5" />
+                <path d="M-2-32Q-7-15-23 5L-2 3Z" fill="url(#enamel)" />
+                <path d="M-2-30L-13 4L-2 3Z" fill="var(--trim)" opacity=".45" />
+                <path d="M1-25Q7-10 21 6L2 3Z" fill="var(--trim)" />
+                <path d="M2-19L12 5L2 3Z" fill="var(--lamp)" />
+                <path d="M-1-34l-10 3 10 1Z" fill="var(--shadow)" />
+                <path
+                  d="M-34 20H25m-42 5H6m3 0h7m-22 4h9"
+                  stroke="var(--far)"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </g>
             </g>
           </svg>
-          {topics.map(({ id, x, y, label }) => (
+          {topics.map(({ id, x, y, label, island }) => (
             <a
               href={`#${id}`}
               class="island"
+              aria-label={island + ' — ' + label}
+              title={label}
               data-x={x}
               data-y={y}
-              style={`left:${(x / 887) * 100}%;top:${(y / 1774) * 100}%`}
+              style={`left:${(x / 1000) * 100}%;top:${(y / 2200) * 100}%`}
             >
-              <span>{label}</span>
+              <span>{island}</span>
             </a>
           ))}
         </div>
       </div>
-
-      <nav aria-label="Navigate research topics" hidden>
-        <a role="link" class="previous step" aria-label="Previous topic" aria-disabled="true">
-          <Icon icon={faArrowUp} />
-        </a>
-        <div class="progress">
-          {topics.map(({ id, label }) => (
-            <a href={`#${id}`} title={label} aria-label={`Go to ${label}`}></a>
-          ))}
-        </div>
-        <a class="next step" href={`#${topics[1]!.id}`} aria-label="Next topic">
-          <Icon icon={faArrowDown} />
-        </a>
-      </nav>
     </aside>
     <div class="journal">
-      {topics.map(({ id, label, era, text, work, demo }) => (
+      {topics.map(({ id, label, era, text, work, demo, related }) => (
         <section id={id} tabindex="-1" aria-labelledby={id + '-title'}>
           <div class="era">{era}</div>
           <h2 id={id + '-title'}>
-            <a href={`#${id}`}>{label}</a>
+            <a href={`#${id}`} aria-label={`Go to ${label}`}>
+              {label}
+            </a>
           </h2>
-          <p>{text}</p>
+          <p>
+            {text}
+            {related && (
+              <>
+                {' '}
+                <a href={related.href} target="_blank" rel="noopener noreferrer">
+                  {related.title}
+                </a>
+                .
+              </>
+            )}
+            {demo && (
+              <>
+                {' '}
+                <a href="/bae">Explore the 3D viewer</a>.
+              </>
+            )}
+          </p>
           {id === 'gaming' && (
             <div class="snapshots">
               <Image
                 src={young}
                 width={320}
                 height={320}
-                alt="Me as a kid, frowning at a computer screen"
+                alt="Me at the computer as a kid"
                 loading="eager"
               />
               <Image
                 src={older}
                 width={320}
                 height={320}
-                alt="Years later, making the same face at my laptop"
+                alt="Working at my laptop years later"
                 loading="eager"
               />
             </div>
@@ -251,36 +344,23 @@ const topics = [
                 <li>
                   <a
                     class="record"
+                    title={item.full + ' · ' + item.detail}
                     href={item.href}
                     target={item.external ? '_blank' : undefined}
                     rel={item.external ? 'noopener noreferrer' : undefined}
                   >
-                    {'cover' in item && (
-                      <span class="cover">
-                        <BlogCover slug={item.cover} />
-                      </span>
-                    )}
-                    <span class="record-body">
-                      <span class="meta">
-                        <time datetime={item.date}>{formatMonthYear(item.date)}</time> ·{' '}
-                        {item.detail}
-                      </span>
-                      <span class="record-title">{item.title}</span>
-                    </span>
+                    <time datetime={item.date}>{formatMonthYear(item.date)}</time>
+                    <span class="record-title">{item.title}</span>
+                    <span class="sr-only">{item.detail}</span>
                     <Icon icon={faArrowRight} class={item.external ? '-rotate-45' : ''} />
                   </a>
                 </li>
               ))}
             </ul>
           )}
-          {demo && (
-            <a class="demo" href="/bae">
-              Explore the shapes in 3D <Icon icon={faArrowRight} />
-            </a>
-          )}
           {id === 'safety' && (
             <a class="demo" href="/">
-              Back to Thomas Dooms <Icon icon={faArrowRight} />
+              Back home <Icon icon={faArrowRight} />
             </a>
           )}
         </section>

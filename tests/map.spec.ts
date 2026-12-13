@@ -8,8 +8,17 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   const marks = page.locator('.island[aria-current="step"]')
   const boat = page.locator('.boat')
   const start = await boat.getAttribute('transform')
-  await expect(marks).toHaveText('Gaming')
+  await expect(marks).toHaveText('Spawn Point')
   await expect(page.locator('.island span')).toHaveText([
+    'Spawn Point',
+    'Foundry Bay',
+    'Gradient Pass',
+    'Bilinear Peaks',
+    'Manifold Arch',
+    'Helix Grove',
+    'Cape Sentinel',
+  ])
+  await expect(topics.locator('h2')).toHaveText([
     'Gaming',
     'Tinkering',
     'Learning',
@@ -19,33 +28,37 @@ test('research map follows scrolling and keeps each topic directly reachable', a
     'Safety',
   ])
   await expect(topics.first().getByRole('img')).toHaveCount(2)
-  await expect(page.locator('#cpp').getByRole('link', { name: /ray tracer/ })).toHaveAttribute(
+  await expect(page.locator('#cpp .record')).toHaveCount(2)
+  await expect(page.locator('#cpp').getByRole('link', { name: /C compiler/ })).toHaveAttribute(
     'href',
-    'https://github.com/tdooms/cg_engine',
+    'https://github.com/tdooms/o4-compiler',
   )
   await expect(page.locator('#cpp').getByRole('link', { name: /INI parser/ })).toHaveAttribute(
     'href',
     'https://github.com/tdooms/ini-parser',
   )
   await page.getByRole('link', { name: 'Next topic' }).click()
-  await expect(marks).toHaveText('Tinkering')
+  await expect(marks).toHaveText('Foundry Bay')
   await expect(boat).not.toHaveAttribute('transform', start!)
   await page.getByRole('button', { name: 'Full map' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByRole('link')).toHaveCount(await topics.count())
-  await dialog.getByRole('link', { name: 'Life sciences' }).click()
+  await dialog.getByRole('link', { name: 'Helix Grove — Life sciences', exact: true }).click()
   await expect(dialog).not.toBeVisible()
   await expect(page).toHaveURL(/#life-sciences$/)
-  await expect(marks).toHaveText('Life sciences')
+  await expect(marks).toHaveText('Helix Grove')
   await expect(
     page.locator('#life-sciences').getByRole('link', { name: /ClinVar/ }),
   ).toHaveAttribute('href', '/research/evee')
+  await expect(
+    page.locator('#life-sciences').getByRole('link', { name: /Basecamp/ }),
+  ).toHaveAttribute('href', 'https://www.goodfire.com/research/primer-steering')
   await page.reload()
-  await expect(marks).toHaveText('Life sciences')
+  await expect(marks).toHaveText('Helix Grove')
   await page.goBack()
-  await expect(marks).toHaveText('Tinkering')
+  await expect(marks).toHaveText('Foundry Bay')
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
-  await expect(marks).toHaveText('Safety')
+  await expect(marks).toHaveText('Cape Sentinel')
   await expect(page.getByRole('link', { name: 'Back to homepage' })).toHaveAttribute('href', '/')
 })
 
@@ -53,22 +66,22 @@ test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/map/')
-  const terrain = page.locator('.terrain')
+  const terrain = page.locator('.atlas-art')
   const current = page.locator('.island[aria-current]')
-  await expect(current).toHaveText('Gaming')
-  const initial = await terrain.evaluate((el) => el.style.transform)
+  await expect(current).toHaveText('Spawn Point')
+  const initial = await terrain.getAttribute('viewBox')
   await page.evaluate(() => scrollBy(0, 60))
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0)
-  expect(await terrain.evaluate((el) => el.style.transform)).toBe(initial)
+  expect(await terrain.getAttribute('viewBox')).toBe(initial)
   await page.getByRole('button', { name: 'Full map' }).click()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).not.toBeVisible()
   await page.getByRole('link', { name: 'Go to Geometry' }).press('Enter')
-  await expect(current).toHaveText('Geometry')
+  await expect(current).toHaveText('Manifold Arch')
   await expect(page.locator('#geometry')).toBeFocused()
   await page.getByLabel('Toggle dark mode').first().click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(current).toHaveText('Geometry')
+  await expect(current).toHaveText('Manifold Arch')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360)
 })
 
@@ -82,13 +95,49 @@ test('the timeline stays chronological and the map follows the writing', async (
   expect(dates).toEqual([...dates].sort())
   const map = page.locator('.sea')
   const start = await map.boundingBox()
-  const questions = page.getByRole('link', { name: /Reflecting on deep learning/ })
+  const questions = page.getByRole('link', { name: /Deep learning questions/ })
   await questions.evaluate((el) => el.scrollIntoView({ block: 'center' }))
-  await expect(page.locator('.island[aria-current]')).toHaveText('Learning')
+  await expect(page.locator('.island[aria-current]')).toHaveText('Gradient Pass')
   await expect(questions).toBeInViewport()
   expect((await map.boundingBox())!.y).toBeCloseTo(start!.y, 0)
   await expect(questions).toHaveAttribute('href', '/blog/questions')
   await expect(page.locator('#weights a[href="/research/bilinear"]')).toHaveCount(1)
   await expect(page.locator('#geometry a[href="/bae"]')).toHaveCount(1)
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
+})
+
+test('the coastline zooms with scroll, while the header spans the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 860 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/map/')
+  const width = () =>
+    page
+      .locator('svg.atlas-art')
+      .evaluate((el) => Number(el.getAttribute('viewBox')!.split(' ')[2]))
+  const initial = await width()
+  const cabin = page.locator('.gondola')
+  const start = await cabin.getAttribute('transform')
+  await page.evaluate(() => window.scrollBy(0, document.querySelector('#gaming')!.clientHeight / 2))
+  await expect.poll(width).toBeGreaterThan(initial * 1.15)
+  await expect(page.locator('.voyage header')).toHaveCSS('width', '1440px')
+  expect((await page.locator('.voyage header').boundingBox())!.y).toBe(0)
+  await page.getByRole('link', { name: 'Go to Weights' }).click()
+  await expect(cabin).not.toHaveAttribute('transform', start!)
+  for (const width of [320, 390, 405, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 825 })
+    const wraps = await page
+      .locator('.record-title, .journal h2, .journal .demo')
+      .evaluateAll((items) =>
+        items
+          .filter(
+            (el) =>
+              el.clientHeight -
+                parseFloat(getComputedStyle(el).paddingTop) -
+                parseFloat(getComputedStyle(el).paddingBottom) >
+              parseFloat(getComputedStyle(el).lineHeight) * 1.6,
+          )
+          .map((el) => el.textContent),
+      )
+    expect(wraps).toEqual([])
+  }
 })

@@ -15,7 +15,7 @@ const root = section ? '/' : ''
     <a
       href={section === 'blog' ? '/#blog' : section ? '/' : '#top'}
       class="signature"
-      aria-label={section ? 'Home' : 'Thomas Dooms'}
+      aria-label={section === 'blog' ? 'Back to Blog' : section ? 'Home' : 'Thomas Dooms'}
       title={section === 'blog' ? 'Back to Blog' : undefined}
     >
       <Mark />

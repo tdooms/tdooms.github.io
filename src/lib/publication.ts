@@ -7,7 +7,7 @@ const url = z.httpUrl()
 const link = z.union([url, z.string().regex(/^\/(?!\/)/)])
 const entry = z.strictObject({ title: text, date: z.iso.date(), island })
 
-export const news = entry.extend({ link })
+export const news = entry.extend({ link, timeline: z.boolean().default(true) })
 const publication = entry.extend({
   subtitle: text,
   featured: z.boolean(),

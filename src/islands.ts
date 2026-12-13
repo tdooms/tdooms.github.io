@@ -1,24 +1,22 @@
-// Route order and writing. Inline links use the filenames in content/news.
+// Route order and writing. Use a news ID for announcements or a direct link for people.
 export const islands = {
   gaming: {
     label: 'Gaming',
     name: 'Spawn Point',
     text: [
-      'I grew up in Antwerp and wanted to be an architect. Depending on the game, I’d spend hours ',
-      { photos: 'at the computer' },
-      ' designing houses, laying out entire cities or theorycrafting builds.',
+      'I wanted to be an architect. I ',
+      { photos: 'spent hours' },
+      ' designing houses in video games. Each one was a little aesthetic optimisation problem. I’d carefully plan entire cities to look like they’d grown on their own. Half the fun was zooming out to admire them.',
     ],
   },
   cpp: {
     label: 'Tinkering',
     name: 'Foundry Bay',
     text: [
-      'I wrote a ray tracer in C++ and got into template metaprogramming. For a while I knew the entire standard library by heart. My team took ',
-      { id: 'cscbe', label: 'third place' },
-      ' in Cyber Security Challenge Belgium.',
+      'I started teaching myself computer graphics to figure out how those worlds ended up on my screen. Once I’d written my own renderer, I could pick any pixel and work out exactly why it was that colour.',
     ],
     projects: [
-      { id: 'ini-parser', title: 'C++ INI parser', date: '2019-06' },
+      { id: 'ini-parser', title: 'INI parser', date: '2019-06' },
       { id: 'o4-compiler', title: 'C compiler', date: '2020-02' },
     ],
   },
@@ -26,31 +24,29 @@ export const islands = {
     label: 'Learning',
     name: 'Gradient Pass',
     text: [
-      'Neural networks were the first thing I’d seen people build and then have to study like a natural phenomenon. They seemed so fundamental that I wanted to spend my PhD figuring out how they work and why.',
+      'I could follow every calculation in a neural network and still have no idea why it worked. It felt like a new branch of natural science, except people had built the thing I wanted to study. So I started a PhD.',
     ],
   },
   weights: {
     label: 'Weights',
     name: 'Bilinear Peaks',
     text: [
-      'At MATS, I could see individual pen strokes in the weights of a digit classifier. That work on bilinear layers earned a ',
-      { id: 'iclr25', label: 'spotlight at ICLR' },
-      '. I later helped teach an ',
-      { id: 'ecml', label: 'ECML tutorial' },
-      ' on the evolution of interpretability.',
+      'I wanted to know how much of a neural network I could reverse engineer from its weights alone. With bilinear layers, I could trace how the network combines pairs of features to build new ones.',
     ],
   },
   geometry: {
     label: 'Geometry',
     name: 'Manifold Arch',
     text: [
-      'Ward Gauderis and I share our work on the geometry of language models at ',
-      { id: 'compinterp', label: 'CompInterp' },
+      'How do you take a neural network apart without losing what you’re trying to explain? That led me to ',
+      { id: 'compinterp', label: 'compositional interpretability' },
+      ' with ',
+      { label: 'Ward Gauderis', link: 'https://wardgauderis.github.io/' },
       '. I built a ',
-      { id: 'bae-explorer', label: '3D viewer' },
-      ' for bilinear autoencoder latents. I mentored students with Logan Riggs at ',
+      { id: 'bae-explorer', label: 'viewer' },
+      ' for bilinear autoencoder latents. I also got into mentoring with Ward and Logan Riggs, twice at ',
       { id: 'mars', label: 'MARS' },
-      ' and ',
+      ' and once at ',
       { id: 'mentoring', label: 'Pivotal' },
       '.',
     ],
@@ -69,7 +65,9 @@ export const islands = {
   safety: {
     label: 'Safety',
     name: 'Cape Sentinel',
-    text: ['Can I spot unsafe behaviour inside a model even when its answers look harmless?'],
+    text: [
+      'Lately, I’ve been building monitors that use a model’s internal signals to catch misuse as it happens.',
+    ],
   },
 } as const
 export type Island = keyof typeof islands

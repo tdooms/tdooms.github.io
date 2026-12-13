@@ -41,8 +41,9 @@ let current = -1
 let starts: number[] = []
 const archives = Array.from(page.querySelectorAll<HTMLElement>('.archive'))
 // A scroll frame can run before hashchange when following a native link.
-function inArchive() {
-  return archives.some((section) => section.matches(':target'))
+const skip = document.querySelector<HTMLAnchorElement>('a[href="#main-content"]')!
+function activeArchive() {
+  return archives.find((section) => section.matches(':target'))
 }
 
 function activate(index: number) {
@@ -62,7 +63,10 @@ function measure() {
   frame = 0
   // Publication dates don't follow the route. Keep the last scene exactly
   // where it was, or the original harbour on a direct visit to an index.
-  if (inArchive()) {
+  const archive = activeArchive()
+  // Keep native keyboard navigation in the current view. The fragment selects the archive.
+  skip.hash = archive?.id ?? 'main-content'
+  if (archive) {
     cancelTrip()
     if (current !== -1) activate(-1)
     return
@@ -113,25 +117,26 @@ function sail(now: number) {
   return fromStop + (Math.max(0, index) - fromStop) * progress
 }
 
+function progress(y: number) {
+  const index = starts.findLastIndex((start) => start <= y)
+  if (index < 0) return 0
+  if (index === starts.length - 1) {
+    // On tall screens several islands can share the bottom scroll position.
+    // Respect a direct link to any of them, otherwise finish at the Cape.
+    const linked = sections.findIndex((section) => '#' + section.id === location.hash)
+    if (starts[linked] === starts[index]) return linked
+    return starts[index] === 0 ? 0 : index
+  }
+  return index + (y - starts[index]!) / (starts[index + 1]! - starts[index]!)
+}
+
 let position = 0
 let lastTime = 0
 function draw(now: number, snap = false) {
   frame = 0
-  if (inArchive()) return
+  if (activeArchive()) return
   const sailing = sail(now)
-  const y = Math.max(0, window.scrollY)
-  const chapter = Math.max(
-    0,
-    Math.min(
-      routes.length - 1,
-      starts.findLastIndex((start) => start <= y),
-    ),
-  )
-  const fraction = Math.max(
-    0,
-    Math.min(1, (y - starts[chapter]!) / (starts[chapter + 1]! - starts[chapter]!)),
-  )
-  const target = chapter + fraction
+  const target = progress(Math.max(0, window.scrollY))
   const index = Math.round(target)
   if (index !== current) activate(index)
 
@@ -238,7 +243,7 @@ page.addEventListener('click', (event) => {
   )
     return
   const a = event.target.closest<HTMLAnchorElement>('a[href^="#"]')
-  if (!a || inArchive()) return
+  if (!a || activeArchive()) return
   const i = sections.findIndex((s) => '#' + s.id === a.hash)
   if (i < 0 && a.hash !== '#top') return
   event.preventDefault()
@@ -293,7 +298,7 @@ for (const archive of archives) {
 window.addEventListener(
   'scroll',
   () => {
-    if (inArchive()) {
+    if (activeArchive()) {
       if (highlighted && !document.activeElement?.matches('.archive :focus-visible')) preview()
     } else schedule()
   },

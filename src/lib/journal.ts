@@ -105,7 +105,7 @@ export async function loadJournal() {
     const section = islands[id]
     const text = section.text.map((part) => {
       if (typeof part === 'string' || 'photos' in part) return part
-      const { link } = event(part.id, id)
+      const { link } = 'link' in part ? part : event(part.id, id)
       return { label: part.label, link, external: !link.startsWith('/') }
     })
     const work = timeline.filter((item) => item.island === id)

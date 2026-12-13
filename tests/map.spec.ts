@@ -79,6 +79,44 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(ending.locator('p')).toHaveText('Solve alignment.')
 })
 
+test('the final islands remain reachable when the whole ending fits on screen', async ({
+  page,
+}) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.setViewportSize({ width: 3840, height: 2160 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#safety')
+  const active = page.locator('.island[aria-current]')
+  await expect(active).toHaveText('Cape Sentinel')
+  for (const [id, title] of [
+    ['life-sciences', 'Helix Grove'],
+    ['safety', 'Cape Sentinel'],
+  ] as const) {
+    await page.locator('.island[href="#' + id + '"]').click()
+    await expect(active).toHaveText(title)
+    await expect(page.locator('#' + id + ' h2')).toBeInViewport()
+  }
+  expect(errors).toEqual([])
+})
+
+test('skip to content bypasses navigation without closing an archive', async ({
+  page,
+  browserName,
+}) => {
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
+  for (const id of ['main-content', 'blog', 'papers', 'news']) {
+    await page.goto(id === 'main-content' ? '/' : '/#' + id)
+    const skip = page.getByRole('link', { name: 'Skip to content' })
+    await skip.focus()
+    await page.keyboard.press('Enter')
+    const content = page.locator('#' + id)
+    await expect(content).toBeFocused()
+    await page.keyboard.press(tab)
+    await expect(content.locator('a').first()).toBeFocused()
+  }
+})
+
 test('the future stays close to the last post on tall screens', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 })
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -450,6 +488,9 @@ test('news keeps the first release separate from acceptance and groups summer me
   await expect(summer).toContainText('MARS')
   await expect(summer.locator('time')).toHaveAttribute('datetime', /^2026-07/)
   await expect(news.locator('li').filter({ hasText: 'MARS' })).toHaveCount(2)
+  const challenge = news.getByRole('link', { name: /Cyber Security Challenge/ })
+  await expect(challenge).toHaveCount(1)
+  await expect(page.locator('#cpp')).not.toContainText('Cyber Security Challenge')
   const acceptance = news.locator('a[href="/trifecta"]')
   await expect(acceptance).toContainText('TMLR')
   await expect(acceptance.locator('time')).toHaveAttribute('datetime', /^2024-10/)
@@ -474,7 +515,11 @@ test('every publication and update has an island and a newest-first index', asyn
       const stop = page.locator('.journal #' + (await row.getAttribute('data-stop')))
       if (collection === 'news') {
         const href = await row.locator('a').getAttribute('href')
-        await expect(stop.locator('a[href="' + href + '"]').first()).toHaveCount(1)
+        const archiveOnly = await row.evaluate((el) => el.hasAttribute('data-archive-only'))
+        await expect(stop).toHaveCount(1)
+        await expect(stop.locator('a[href="' + href + '"]').first()).toHaveCount(
+          archiveOnly ? 0 : 1,
+        )
       } else
         await expect(
           stop.locator('li a[href="' + (await row.locator('a').getAttribute('href')) + '"]'),

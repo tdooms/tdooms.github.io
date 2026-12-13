@@ -100,7 +100,7 @@ test('Zalgo can spill out of the article while navigation remains usable', async
   await expect(article).toContainText(/[\u0300-\u036f]/)
   await expect(article).toHaveCSS('overflow-x', 'visible')
   await expect(article).toHaveCSS('overflow-y', 'visible')
-  await page.getByRole('link', { name: 'Back to home', exact: true }).click()
+  await page.locator('.return[aria-label="Back to Blog"]').click()
   await expect(page).toHaveURL(/\/#blog$/)
 })
 

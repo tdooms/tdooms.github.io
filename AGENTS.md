@@ -81,7 +81,7 @@ The article starts here.
 - For a local paper, include `conference`, `authors`, `description`, `paper` and `bibtex`. See `src/content/papers/bae.mdx`. Use `paper` for the primary resource and `earlier` for a workshop version. Preserve published BibTeX and author forms. Local blogs and papers need a nonempty body. Begin sections at h2.
 - Use `external` to link directly to a remote publication. Omit local fields, reader resources and body text. A paper's `blog` adds a companion link. Adding its date as `posted` also lists that paper in Blog. See `tokenized.mdx` for the single entry that appears in both archives.
 - The route defaults to `/<id>/`. Optional `path` overrides the slug independently of the artwork. The Atlas owns `/bae/` and its paper uses `/bilinear-autoencoders/`. Preserve the printed links `/demos/manifolds` and `/research/bae` in `astro.config.mjs`.
-- News uses `title`, `date`, `island` and `link`. Use `**bold**` sparingly and omit trailing periods. Reference the news ID in the island paragraph or link to a publication on that island. The news file owns the destination.
+- News uses `title`, `date`, `island` and `link`. Use `**bold**` sparingly and omit trailing periods. Reference the news ID in the island paragraph or link to a publication on that island. Set `timeline = false` for a News-only item. Its island still controls the map preview. The news file owns the destination.
 - The publication contracts live in `src/lib/publication.ts`. The collections are registered in `src/content.config.ts`. `src/lib/journal.ts` derives the timeline, archive cards and local reading order. External links open in a new tab with `rel="noopener noreferrer"`.
 
 ## Illustration guide

@@ -95,7 +95,7 @@ test.describe('blog', () => {
   test('post home icons return to the homepage blog section', async ({ page }) => {
     for (const width of [375, 1280]) {
       await page.setViewportSize({ width, height: 812 })
-      for (const name of ['Home', 'Back to home']) {
+      for (const selector of ['.masthead', 'nav[aria-label="More writing"]']) {
         await page.goto('/#blog')
         const post = page
           .locator('#blog a.publication-card[href^="/"]:not([target="_blank"])')
@@ -104,7 +104,7 @@ test.describe('blog', () => {
         await post.click()
         await page.waitForURL(`**${href}`)
 
-        const home = page.getByRole('link', { name, exact: true })
+        const home = page.locator(selector).getByRole('link', { name: 'Back to Blog', exact: true })
         await expect(home).toHaveAttribute('href', '/#blog')
         await expect(home).toHaveText('')
         await expect(home.locator('svg')).toBeVisible()

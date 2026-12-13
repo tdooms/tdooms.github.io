@@ -34,7 +34,7 @@ const { topics, archives, news } = await loadJournal()
         </div>
       </div>
     </aside>
-    <div class="reading">
+    <div class="reading" id="main-content" tabindex="-1">
       <div class="story">
         <Profile />
         <div class="journal">
@@ -118,7 +118,10 @@ const { topics, archives, news } = await loadJournal()
         </div>
         <ul class="work-list">
           {news.map((item) => (
-            <li data-stop={item.data.island}>
+            <li
+              data-stop={item.data.island}
+              data-archive-only={item.data.timeline ? undefined : ''}
+            >
               <News {...item.data} />
             </li>
           ))}

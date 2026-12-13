@@ -205,7 +205,7 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
       </div>
     ) : (
       <main
-        id="main-content"
+        id={section === 'timeline' ? undefined : 'main-content'}
         class:list={[section !== 'timeline' && 'mx-auto w-full max-w-[1100px] px-4 pb-20']}
       >
         <slot />

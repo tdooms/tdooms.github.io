@@ -506,7 +506,7 @@ body:has(.voyage dialog[open]) {
 .biography .tooltip {
   position: static;
 }
-/* All work uses one of two scales, including papers with companion posts. */
+/* All work uses one of two scales. */
 .work-list li {
   --title-size: clamp(0.91rem, 3.9cqw, 1.18rem);
   --space: clamp(0.7rem, 2.2cqw, 0.9rem);
@@ -557,21 +557,6 @@ body:has(.voyage dialog[open]) {
   .record-subtitle {
     min-block-size: 2lh;
   }
-}
-.work-links {
-  display: flex;
-  align-items: baseline;
-  gap: 0.3rem;
-  margin: -0.65rem -0.35rem -0.25rem;
-}
-.work-links a {
-  padding: 0.65rem 0.35rem 0.25rem;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-}
-.work-links a:is(:hover, :focus-visible) {
-  text-decoration-color: currentColor;
 }
 @container (width < 22rem) {
   .work-list .headline {

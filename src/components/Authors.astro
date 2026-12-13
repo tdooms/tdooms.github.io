@@ -10,19 +10,19 @@ const { authors } = Astro.props
 
 <p class="relative text-base-content/75">
   {authors.map((author, i) => {
-    const equal = author.endsWith('*')
-    const name = equal ? author.slice(0, -1) : author
+    const mark = author.match(/[*†]$/)?.[0]
+    const name = mark ? author.slice(0, -1) : author
     return (
       <>
         {i > 0 && <span class="text-base-content/65">, </span>}
         <span class:list={[name === 'Thomas Dooms' && 'text-base-content font-semibold']}>
           {name}
-          {equal && (
+          {mark && (
             <Tooltip id={`contribution-${i}`} below>
               <sup slot="trigger" class="text-primary">
-                *
+                {mark}
               </sup>
-              Equal contribution
+              {mark === '*' ? 'Equal contribution' : 'Shared senior authorship'}
             </Tooltip>
           )}
         </span>

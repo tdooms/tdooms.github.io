@@ -8,6 +8,7 @@ import profileImg from '../assets/profile/main.jpg'
 interface Props {
   title?: string | undefined
   description?: string | undefined
+  section?: 'blog' | 'papers'
   fullWidth?: boolean
   // App-style pages (e.g. /bae) want the full viewport instead of the centered
   // max-w-1100 column. ``bleed`` swaps the wrapping ``<main>`` for a flex
@@ -16,7 +17,7 @@ interface Props {
   bleed?: boolean
 }
 
-const { title, description, bleed = false, fullWidth = false } = Astro.props
+const { title, description, section, bleed = false, fullWidth = false } = Astro.props
 
 const SITE_NAME = 'Thomas Dooms'
 const SITE_DESCRIPTION =
@@ -201,11 +202,7 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
          just /bae — own their entire top chrome via the embedded navbar (the
          bae InfoBar, which carries home + breadcrumb + stats + search). Two
          top bars would be redundant and the lower one's search would clip. */
-      !bleed && !fullWidth && (
-        <slot name="navbar">
-          <Navbar />
-        </slot>
-      )
+      !bleed && !fullWidth && <Navbar {section} />
     }
 
     {bleed ? (

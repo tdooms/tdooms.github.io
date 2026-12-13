@@ -2,7 +2,6 @@
 import { getCollection, render } from 'astro:content'
 import Layout from '../../layouts/Layout.astro'
 import BlogCover from '../../components/BlogCover.astro'
-import Masthead from '../../components/Masthead.astro'
 import Shore from '../../components/Shore.astro'
 import { formatFullDate } from '../../lib/format'
 
@@ -23,10 +22,7 @@ const { Content } = await render(blog)
 const formattedDate = formatFullDate(blog.data.date)
 ---
 
-<Layout title={blog.data.title} description={blog.data.description}>
-  <div slot="navbar" class="post-nav sticky top-0 z-10 px-4 print:hidden">
-    <Masthead article />
-  </div>
+<Layout section="blog" title={blog.data.title} description={blog.data.description}>
   <article>
     <header class="mb-7 grid items-center gap-5 pt-5 sm:mb-11 sm:grid-cols-[1fr_44%] sm:gap-8 sm:pt-9">
       <div>
@@ -74,28 +70,10 @@ const formattedDate = formatFullDate(blog.data.date)
 </Layout>
 
 <style>
-  :global(html:has(.post-nav)) {
-    scroll-padding-top: 5rem;
-  }
   article,
-  nav,
-  .post-nav :global(.masthead) {
+  nav {
     max-width: 47rem;
     margin-inline: auto;
-  }
-  .post-nav {
-    background: var(--color-base-100);
-  }
-  .post-nav::after {
-    content: '';
-    position: absolute;
-    inset: 100% 0 auto;
-    height: 0.75rem;
-    background: linear-gradient(var(--color-base-100), transparent);
-    pointer-events: none;
-  }
-  .post-nav :global(.masthead) {
-    height: clamp(3.75rem, 8vw, 4.5rem);
   }
   .return :global(.shore) {
     position: static;

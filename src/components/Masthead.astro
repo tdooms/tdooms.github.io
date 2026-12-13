@@ -3,28 +3,30 @@ import Mark from './Mark.astro'
 import ThemeToggle from './ThemeToggle.svelte'
 
 interface Props {
-  article?: boolean
+  section?: 'blog' | 'papers' | undefined
 }
 
-const { article = false } = Astro.props
-const root = article ? '/' : ''
+const { section } = Astro.props
+const root = section ? '/' : ''
 ---
 
 <div class="masthead flex items-center justify-between">
   <nav aria-label="Site" class="collections">
     <a
-      href={article ? '/#blog' : '#top'}
+      href={section === 'blog' ? '/#blog' : section ? '/' : '#top'}
       class="signature"
-      aria-label={article ? 'Home' : 'Thomas Dooms'}
-      title={article ? 'Back to Blog' : undefined}
+      aria-label={section ? 'Home' : 'Thomas Dooms'}
+      title={section === 'blog' ? 'Back to Blog' : undefined}
     >
       <Mark />
     </a>
     <a href={root + '#top'}>Timeline</a>
-    <a href={root + '#blog'} aria-current={article ? 'location' : undefined}>
+    <a href={root + '#blog'} aria-current={section === 'blog' ? 'location' : undefined}>
       Blog
     </a>
-    <a href={root + '#papers'}>Papers</a>
+    <a href={root + '#papers'} aria-current={section === 'papers' ? 'location' : undefined}>
+      Papers
+    </a>
     <a href={root + '#news'}>News</a>
   </nav>
   <div class="map-tools inline-flex items-center">

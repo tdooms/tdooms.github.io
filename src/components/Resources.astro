@@ -8,6 +8,7 @@ import {
   faVideo,
   faChalkboard,
   faNewspaper,
+  faPenNib,
 } from '@fortawesome/free-solid-svg-icons'
 
 interface Props {
@@ -17,19 +18,23 @@ interface Props {
   models?: string | undefined
   video?: string | undefined
   slides?: string | undefined
-  news?: string | undefined
+  news?: { outlet: string; url: string } | undefined
+  blog?: string | undefined
+  preprint?: string | undefined
 }
 
-const { paper, code, demo, models, video, slides, news } = Astro.props
+const { paper, code, demo, models, video, slides, news, blog, preprint } = Astro.props
 
 const resources = [
   { url: paper, icon: faFile, label: 'Paper' },
+  { url: blog, icon: faPenNib, label: 'Blog' },
+  { url: preprint, icon: faFile, label: 'arXiv' },
   { url: code, icon: faCode, label: 'Code' },
   { url: demo, icon: faPlay, label: 'Demo' },
   { url: models, icon: faDatabase, label: 'Models' },
   { url: video, icon: faVideo, label: 'Video' },
   { url: slides, icon: faChalkboard, label: 'Slides' },
-  { url: news, icon: faNewspaper, label: 'News' },
+  { url: news?.url, icon: faNewspaper, label: news?.outlet },
 ].flatMap((r) => (r.url ? [{ ...r, url: r.url, external: !r.url.startsWith('/') }] : []))
 ---
 

@@ -197,7 +197,7 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(page.locator('#learning .record-title')).toHaveText([
     'Forward-forward networks',
     'Deep learning questions',
-    'AI and the human body',
+    'Interpretability and the body',
     'Tokenized autoencoders',
     'Simple stories',
   ])
@@ -211,43 +211,33 @@ test('the timeline stays chronological and the map follows the writing', async (
   const paired = page.locator('#learning li').filter({ hasText: 'Tokenized autoencoders' })
   await expect(paired.locator('.record-title')).toHaveCount(1)
   await expect(paired.locator('img')).toHaveCount(1)
-  await expect(paired.getByRole('link')).toHaveCount(2)
-  // Only the two labels are links on a row with more than one destination.
-  // Hit-test actual pixels to catch stretched pseudo-elements, too.
-  for (const [selector, target] of [
-    ['time', null],
-    ['.record-title', null],
-    ['img', null],
-    ['.work-links a:first-child', 'Paper'],
-    ['.work-links a:last-child', 'Blog'],
-  ] as const) {
+  await expect(paired.getByRole('link')).toHaveCount(1)
+  await expect(paired.getByRole('link')).toHaveAttribute('href', '/research/tokenized')
+  // The image, date and title are all part of the same clickable row.
+  for (const selector of ['time', '.record-title', 'img']) {
     const node = paired.locator(selector)
-    await node.scrollIntoViewIfNeeded()
-    const hit = await node.evaluate((el) => {
-      const r = el.getBoundingClientRect()
-      return (
-        document
-          .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
-          ?.closest('a')
-          ?.textContent?.trim() ?? null
+    await node.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+    await expect
+      .poll(() =>
+        node.evaluate((el) => {
+          const r = el.getBoundingClientRect()
+          return document
+            .elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+            ?.closest('a')
+            ?.getAttribute('href')
+        }),
       )
-    })
-    expect(hit).toBe(target)
+      .toBe('/research/tokenized')
   }
-  const heading = paired.locator('.record-title')
-  const ink = await heading.evaluate((el) => getComputedStyle(el).color)
-  for (const link of await paired.getByRole('link').all()) {
-    await link.hover()
-    await expect(paired.locator('a:hover')).toHaveCount(1)
-    await expect(heading).toHaveCSS('color', ink)
-  }
-  await expect(paired.getByRole('link', { name: /paper/i })).toHaveAttribute(
-    'href',
-    '/research/tokenized',
+  await expect(page.locator('#blog a[href="/research/tokenized"]')).toHaveCount(1)
+  await expect(page.locator('#weights a[href="/research/similarity"] .detail')).toHaveText(
+    "UAI'26 workshop",
   )
-  const writeup = paired.getByRole('link', { name: /blog on tokenized autoencoders/i })
-  await expect(writeup).toHaveAttribute('href', /^https:\/\/www\.lesswrong\.com\//)
-  await expect(writeup).toHaveAttribute('target', '_blank')
+  for (const section of ['#life-sciences', '#papers']) {
+    const row = page.locator(section + ' a[href="/research/evee"]')
+    await expect(row).toContainText('In TIME')
+    await expect(row.locator('a')).toHaveCount(0)
+  }
   await expect(page.locator('#geometry a[href="/bae"]')).toHaveCount(1)
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
 })

@@ -31,18 +31,14 @@ function find<T extends { id: string }>(entries: T[], id: string) {
   return entry
 }
 
-function paper(
-  id: string,
-  title: string,
-  { milestone, companion }: { milestone?: string; companion?: ReturnType<typeof post> } = {},
-) {
+function paper(id: string, title: string, { milestone }: { milestone?: string } = {}) {
   const { data } = find(papers, id)
   return {
     id,
     title,
     full: data.title,
     milestone,
-    companion,
+    coverage: data.news?.outlet,
     date: milestone ? find(news, milestone).data.date : data.date,
     detail: venue(data),
     href: `/research/${id}`,
@@ -125,11 +121,11 @@ const topics = [
       paper('trifecta', 'Forward-forward networks'),
       post('questions', 'Deep learning questions'),
       headline(
-        post('medicine', 'AI and the human body'),
+        post('medicine', 'Interpretability and the body'),
         'Does a neural network have its own version of an appendix?',
       ),
       headline(
-        paper('tokenized', 'Tokenized autoencoders', { companion: post('tokenized', 'Blog') }),
+        paper('tokenized', 'Tokenized autoencoders'),
         'A lookup table frees up the autoencoder to learn context.',
       ),
       headline(
@@ -257,28 +253,26 @@ const summaries: Record<string, string> = {
 }
 
 const route = topics.flatMap(({ id: stop, work }) => work.map((item: Work) => ({ stop, item })))
-function publication(href: string, date: string) {
-  const match = route.find(
-    ({ item }) => item.href === href || ('companion' in item && item.companion?.href === href),
-  )
-  if (!match) throw new Error('Missing timeline entry for ' + href)
+// Posts and papers sharing a topic ID lead to the same local research page.
+function publication(id: string, date: string, blog = false) {
+  const match = route.find(({ item }) => item.id === id)
+  if (!match) throw new Error('Missing timeline entry for ' + id)
   const { item, stop } = match
-  const source = 'companion' in item && item.companion?.href === href ? item.companion : item
-  const subtitle = item.subtitle ?? summaries[item.id]
-  if (!subtitle) throw new Error('Missing subtitle for ' + href)
-  return { stop, item: { ...source, title: item.title, date, subtitle } }
+  const subtitle = item.subtitle ?? summaries[id]
+  if (!subtitle) throw new Error('Missing subtitle for ' + id)
+  return { stop, item: { ...item, date, subtitle, detail: blog ? 'Blog' : item.detail } }
 }
 
 const archives = [
   {
     id: 'blog',
     title: 'Blog',
-    entries: blogs.map(({ data, id }) => publication(data.external ?? `/blog/${id}`, data.date)),
+    entries: blogs.map(({ data, id }) => publication(id, data.date, true)),
   },
   {
     id: 'papers',
     title: 'Papers',
-    entries: papers.map(({ data, id }) => publication(`/research/${id}`, data.date)),
+    entries: papers.map(({ data, id }) => publication(id, data.date)),
   },
 ]
 function newsStop(id: string) {

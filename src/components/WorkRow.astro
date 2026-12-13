@@ -14,15 +14,13 @@ interface Props {
     external: boolean
     detail: string
     subtitle?: string
-    companion?: { href: string; external: boolean; title: string } | undefined
+    coverage?: string | undefined
   }
   stop?: string
 }
 
 const { item, stop } = Astro.props
 const archive = !!stop
-const companion = !archive && item.companion
-const Row = companion ? 'div' : 'a'
 const Title = archive ? 'h3' : 'span'
 const blog = archive && item.detail === 'Blog'
 function publicationName(url: string) {
@@ -35,48 +33,31 @@ const detail = blog ? (item.external ? publicationName(item.href) : '') : item.d
 ---
 
 <li class:list={{ headline: !!item.subtitle }} data-stop={stop}>
-  <Row
+  <a
     class:list={['record', { 'publication-card': archive }]}
-    {...(!companion && {
-      title: item.full,
-      href: item.href,
-      target: item.external ? '_blank' : undefined,
-      rel: item.external ? 'noopener noreferrer' : undefined,
-    })}
+    title={item.full}
+    href={item.href}
+    target={item.external ? '_blank' : undefined}
+    rel={item.external ? 'noopener noreferrer' : undefined}
   >
     <div class="record-copy">
       <div class="record-meta">
         <time datetime={item.date}>
           {blog ? formatDate(item.date) : formatMonthYear(item.date)}
         </time>
-        {companion ? (
-          <div class="work-links">
-            <a href={item.href} aria-label={'Paper on ' + item.title}>
-              Paper
-            </a>
-            <a
-              href={companion.href}
-              aria-label={'Blog on ' + item.title}
-              target={companion.external ? '_blank' : undefined}
-              rel={companion.external ? 'noopener noreferrer' : undefined}
-            >
-              {companion.title}
-            </a>
-          </div>
-        ) : (
-          detail && (
-            <span class="detail">
-              {detail}
-              {archive && item.external && (
-                <Icon icon={faArrowUpRightFromSquare} class="text-[0.72em]" />
-              )}
-            </span>
-          )
+        {detail && (
+          <span class="detail">
+            {detail}
+            {archive && item.external && (
+              <Icon icon={faArrowUpRightFromSquare} class="text-[0.72em]" />
+            )}
+          </span>
         )}
+        {item.coverage && !blog && <span class="text-primary font-medium">In {item.coverage}</span>}
       </div>
       <Title class="record-title">{item.title}</Title>
       {item.subtitle && <span class="record-subtitle">{item.subtitle}</span>}
     </div>
     {item.subtitle && <BlogCover slug={item.id} compact={!blog} />}
-  </Row>
+  </a>
 </li>

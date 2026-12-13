@@ -24,7 +24,9 @@ const papers = defineCollection({
     slides: z.string().optional(),
     paper: z.string().optional(),
     models: z.string().optional(),
-    news: z.string().optional(),
+    news: z.object({ outlet: z.string(), url: z.url() }).optional(),
+    preprint: z.url().optional(),
+    workshop: z.string().optional(),
     bibtex: z.string().optional(),
   }),
 })

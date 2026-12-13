@@ -9,7 +9,7 @@ authors = ["Michael T. Pearce*", "Thomas Dooms*", "Ryo Yamamoto*", "Joshua Meehl
 
 paper = "https://www.biorxiv.org/content/10.64898/2026.04.10.717844v1.full.pdf"
 demo = "https://evee.goodfire.ai/"
-news = "https://time.com/article/2026/04/14/ai-disease-genetic-mayo-clinic-goodfire/"
+news = { outlet = "TIME", url = "https://time.com/article/2026/04/14/ai-disease-genetic-mayo-clinic-goodfire/" }
 
 bibtex = """
 @article{pearce2026evee,

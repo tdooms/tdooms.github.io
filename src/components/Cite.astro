@@ -4,14 +4,17 @@ import { faCopy } from '@fortawesome/free-solid-svg-icons'
 
 interface Props {
   bib: string
+  preprint?: boolean
 }
 
-const { bib } = Astro.props
+const { bib, preprint } = Astro.props
 ---
 
 <div class="citation overflow-hidden rounded-lg border border-base-300 bg-base-200/60">
   <div class="border-b border-base-300 flex items-center justify-between px-4 py-2">
-    <h2 class="text-base-content font-semibold">How to cite</h2>
+    <h2 class="text-base-content font-semibold">
+      {preprint ? 'How to cite the preprint' : 'How to cite'}
+    </h2>
     <button
       type="button"
       class="cite-copy inline-flex h-8 cursor-pointer items-center gap-1.5 rounded px-3 text-xs font-semibold hover:bg-base-content/10 disabled:cursor-wait"

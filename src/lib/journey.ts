@@ -56,8 +56,10 @@ function measure() {
   }
   preview()
   const offset = parseFloat(getComputedStyle(sections[0]!).scrollMarginTop)
+  // On tall screens the last island is reached before its heading can scroll to the top.
+  const bottom = document.documentElement.scrollHeight - document.documentElement.clientHeight
   starts = sections.map((section) =>
-    Math.round(section.getBoundingClientRect().top + window.scrollY - offset),
+    Math.min(bottom, Math.round(section.getBoundingClientRect().top + window.scrollY - offset)),
   )
   draw(performance.now(), true)
 }

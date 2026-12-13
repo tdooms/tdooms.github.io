@@ -172,15 +172,11 @@
 .journal a {
   scroll-margin-top: var(--start);
 }
-.journal {
-  --ending: 10rem;
-}
 .journal section:last-of-type {
-  min-height: calc(100svh - var(--start) - var(--ending));
-  padding-bottom: clamp(2rem, 6vh, 4rem);
+  padding-bottom: 1.25rem;
 }
 .journal footer {
-  min-height: var(--ending);
+  padding-bottom: clamp(5rem, 15vh, 11rem);
 }
 .journal section::before {
   content: '';

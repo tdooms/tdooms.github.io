@@ -76,6 +76,18 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(ending.locator('p')).toHaveText('Solve alignment.')
 })
 
+test('the future stays close to the last post on tall screens', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/#safety')
+  await expect(page.locator('.island[aria-current]')).toHaveText('Cape Sentinel')
+  const ending = page.locator('.journal footer')
+  await expect(ending.locator('p')).toBeInViewport()
+  const last = await page.locator('#safety li:last-child').boundingBox()
+  const star = await ending.boundingBox()
+  expect(star!.y - last!.y - last!.height).toBeLessThanOrEqual(24)
+})
+
 test('clicks ease the page and boat together, and manual input takes over', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/#cpp')

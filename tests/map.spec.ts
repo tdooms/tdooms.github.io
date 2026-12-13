@@ -22,19 +22,10 @@ test('research map follows scrolling and keeps each topic directly reachable', a
     'Helix Grove',
     'Cape Sentinel',
   ])
-  await expect(topics.locator('h2')).toHaveText([
-    'Gaming',
-    'Tinkering',
-    'Learning',
-    'Weights',
-    'Geometry',
-    'Life sciences',
-    'Safety',
-  ])
-  await expect(topics.locator('h2 a')).toHaveCount(0)
-  await expect(topics.locator('.place-name')).toHaveText(
+  await expect(topics.locator('h2')).toHaveText(
     await page.locator('.island span').allTextContents(),
   )
+  await expect(topics.locator('h2 a, .place-name')).toHaveCount(0)
   await expect(page.locator('.journal .record svg')).toHaveCount(0)
   await expect(page.locator('main')).not.toContainText('Welcome to my new website')
   await expect(topics.first().getByRole('img')).toHaveCount(2)
@@ -157,7 +148,9 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(primer).toHaveText(/Steering peptide generation/)
   await expect(primer.locator('time')).toHaveAttribute('datetime', '2026-12-10')
   await expect(primer).toHaveAttribute('href', 'https://www.goodfire.com/research/primer-steering')
-  await expect(page.locator('#life-sciences p')).toContainText('I joined Goodfire.')
+  await expect(page.locator('#life-sciences p')).toContainText(
+    'I joined Goodfire and started applying interpretability to the life sciences.',
+  )
   await expect(page.locator('#life-sciences p a[href*="primer"]')).toHaveCount(0)
   await expect(page.locator('.journal .updates')).toHaveCount(0)
   await expect(page.locator('.journal section > p')).toHaveCount(7)
@@ -271,6 +264,14 @@ test('timeline has two sizes and only headline works use covers', async ({ page 
         const featured = row.parentElement!.classList.contains('headline')
         const art = row.querySelectorAll('img')
         const title = row.querySelector('.record-title')!
+        const subtitle = row.querySelector('.record-subtitle')
+        if (featured && subtitle) {
+          const lines =
+            subtitle.getBoundingClientRect().height /
+            parseFloat(getComputedStyle(subtitle).lineHeight)
+          if (Math.round(lines) < 1 || Math.round(lines) > 2)
+            throw Error('Expected one or two subtitle lines for ' + title.textContent)
+        }
         if (art.length !== Number(featured))
           throw Error('Unexpected cover count for ' + title.textContent)
         return [

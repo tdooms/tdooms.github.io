@@ -126,13 +126,16 @@ const topics = [
       post('questions', 'Deep learning questions'),
       headline(
         post('medicine', 'AI and the human body'),
-        'What can interpretability learn from medicine?',
+        'Does a neural network have its own version of an appendix?',
       ),
       headline(
         paper('tokenized', 'Tokenized autoencoders', { companion: post('tokenized', 'Blog') }),
-        'Separating token identity from context',
+        'A lookup table frees up the autoencoder to learn context.',
       ),
-      headline(paper('simplestories', 'Simple stories'), 'A storybook for small language models'),
+      headline(
+        paper('simplestories', 'Simple stories'),
+        'A library of short stories for training tiny language models.',
+      ),
     ],
     x: 276,
     y: 783,
@@ -150,10 +153,13 @@ const topics = [
     work: [
       headline(
         paper('bilinear', 'Bilinear layers'),
-        'Which strokes make a three look like a three?',
+        'Which pen strokes tell a network it’s looking at a three?',
       ),
       paper('xnets', 'Deep interpretable models'),
-      headline(post('tensors', 'Tensor networks'), 'How to do algebra by drawing diagrams'),
+      headline(
+        post('tensors', 'Tensor networks'),
+        'How to do linear algebra with just dots and lines.',
+      ),
       paper('similarity', 'Tensor similarity'),
     ],
     x: 929,
@@ -176,11 +182,11 @@ const topics = [
     work: [
       headline(
         paper('bae', 'Bilinear autoencoders', { milestone: 'neurips25' }),
-        'Finding curved surfaces in model activations',
+        'How to find the shapes of concepts in a language model.',
       ),
       headline(
         paper('compositional', 'Compositional interpretability'),
-        'When do the parts explain the whole?',
+        'When do the parts explain what the whole network does?',
       ),
       post('bazinga', 'Bazinga emdash'),
     ],
@@ -195,18 +201,20 @@ const topics = [
     text: [
       'I joined ',
       update('fellowship', 'Goodfire'),
-      '. I studied how ',
-      update('evee', 'changes in DNA'),
-      ' affect gene function. I also worked on peptide design with Basecamp Research.',
+      ' and started applying interpretability to the life sciences. ',
+      update('evee-time', 'TIME'),
+      ' covered my work with Mayo Clinic on ',
+      update('evee', 'genetic variants'),
+      '. I also worked on peptide design with Basecamp Research.',
     ],
     work: [
       headline(
         post('covariance', 'Covariance pooling'),
-        'Which features vary together along a gene?',
+        'Which features rise and fall together along a single gene?',
       ),
       headline(
         paper('evee', 'Pathogenicity prediction'),
-        'Which DNA changes are linked to disease?',
+        'Can Evo 2 explain why a DNA change might cause disease?',
       ),
       post('primer', 'Steering peptide generation'),
     ],
@@ -222,9 +230,12 @@ const topics = [
     work: [
       headline(
         post('biosecurity', 'Biosecurity monitoring'),
-        'Screening protein sequences for AI agents',
+        'How do you screen the proteins an AI agent sees?',
       ),
-      headline(post('kimi', 'Monitoring Kimi K3.1'), 'Catching misuse with 1.2% extra compute'),
+      headline(
+        post('kimi', 'Monitoring Kimi K3.1'),
+        'A monitor that flags misuse with just 1.2% more compute.',
+      ),
     ],
     x: 385,
     y: 1551,
@@ -385,10 +396,9 @@ function newsStop(id: string) {
       <div class="story">
         <Profile />
         <div class="journal">
-          {topics.map(({ id, label, island, text, work }) => (
+          {topics.map(({ id, island, text, work }) => (
             <section id={id} tabindex="-1" aria-labelledby={id + '-title'}>
-              <div class="place-name">{island}</div>
-              <h2 id={id + '-title'}>{label}</h2>
+              <h2 id={id + '-title'}>{island}</h2>
               <p>
                 {text.map((part) =>
                   typeof part === 'string' ? (

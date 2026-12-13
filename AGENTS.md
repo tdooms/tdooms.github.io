@@ -128,7 +128,7 @@ bun run dev
 bun run check:ci
 ```
 
-`check:ci` checks formatting, checks Astro and Svelte/TypeScript, runs the static-link checker fixtures, builds once, validates built links/fragments, and runs Playwright against that output. Standalone `bun run test` builds before testing.
+`check:ci` checks formatting, checks Astro and Svelte/TypeScript, runs the static-link checker fixtures, builds once, validates built links/fragments, and runs Playwright against that output. Standalone `bun run test` builds before testing. Keep `--force` on the production build. Changes in an imported publication schema can otherwise leave cached frontmatter intact. Run `bun run astro sync --force` after editing a schema during development.
 
 ### Visual checks
 

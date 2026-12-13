@@ -21,7 +21,7 @@ const paper = {
   conference: 'TMLR',
   description: 'An abstract.',
   paper: '/article.pdf',
-  bibtex: '@article{example}',
+  bibtex: '@article{example}\n',
 }
 const external = 'https://example.org/'
 
@@ -47,9 +47,10 @@ test('published items require an island, deliberate size and both prompts', () =
 })
 test('local and external publications are distinct', () => {
   blogs.parse({ ...post, external })
-  papers.parse(paper)
+  assert.equal(papers.parse(paper).bibtex, paper.bibtex)
   for (const data of [
     { bibtex: undefined },
+    { bibtex: '   ' },
     { paper: undefined },
     { authors: [] },
     { posted: post.date },

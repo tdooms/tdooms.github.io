@@ -40,7 +40,7 @@ const reader = paper
   .extend({
     ...local,
     paper: link,
-    bibtex: text,
+    bibtex: z.string().regex(/\S/, 'Expected a nonempty citation'),
     code: link.optional(),
     demo: link.optional(),
     models: link.optional(),

@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev",
     "cover": "bun scripts/cover.mjs",
-    "build": "astro build",
+    "build": "astro build --force",
     "preview": "astro preview",
     "astro": "astro",
     "format": "prettier --write .",

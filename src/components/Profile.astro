@@ -12,11 +12,6 @@ import profileImg from '../assets/profile/main.jpg'
 import skiImg from '../assets/profile/ski.jpg'
 import goodfireSvg from '../assets/goodfire.svg?raw'
 import Tooltip from '../components/Tooltip.astro'
-interface Props {
-  scholar: string
-}
-
-const { scholar } = Astro.props
 
 // `external` gates target="_blank" (site convention: explicit flag, never a
 // protocol heuristic). Email and Resume stay in-tab.
@@ -27,7 +22,12 @@ const contactLinks = [
     href: 'mailto:doomsthomas@gmail.com',
     external: false,
   },
-  { icon: faGoogleScholar, label: 'Google Scholar', href: scholar, external: true },
+  {
+    icon: faGoogleScholar,
+    label: 'Google Scholar',
+    href: 'https://scholar.google.com/citations?user=PPakd2AAAAAJ&hl=en',
+    external: true,
+  },
   {
     icon: faXTwitter,
     label: 'X',

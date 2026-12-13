@@ -29,10 +29,7 @@ const root = section ? '/' : ''
     </a>
     <a href={root + '#news'}>News</a>
   </nav>
-  <div class="map-tools inline-flex items-center">
-    <slot />
-    <ThemeToggle class="size-10 rounded-full border border-base-content/20 text-base-content" />
-  </div>
+  <ThemeToggle class="size-10 rounded-full border border-base-content/20 text-base-content" />
 </div>
 
 <style>

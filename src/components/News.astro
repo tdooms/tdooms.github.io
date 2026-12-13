@@ -13,10 +13,12 @@ const Tag = link ? 'a' : 'div'
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
 >
-  <time datetime={date}>{formatMonthYear(date)}</time>
-  <h3 class="record-title">
-    {title
-      .split('**')
-      .map((part, i) => (i % 2 ? <strong class="font-semibold">{part}</strong> : part))}
-  </h3>
+  <div class="record-copy">
+    <time datetime={date}>{formatMonthYear(date)}</time>
+    <h3 class="record-title">
+      {title
+        .split('**')
+        .map((part, i) => (i % 2 ? <strong class="font-semibold">{part}</strong> : part))}
+    </h3>
+  </div>
 </Tag>

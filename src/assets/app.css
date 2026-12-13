@@ -204,12 +204,12 @@ html[data-theme='dark'] {
   text-underline-offset: 0.2em;
 }
 
-.publication-card:focus-visible h3 {
+.archive a.record:focus-visible h3 {
   color: var(--color-primary);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .publication-card:hover h3 {
+  .archive a.record:hover h3 {
     color: var(--color-primary);
   }
 }
@@ -225,7 +225,7 @@ html[data-theme='dark'] {
 /* Fine-pointer hovers add a small response;
    keyboard focus and reduced motion keep the same static, visible cues. */
 @media (prefers-reduced-motion: no-preference) {
-  .publication-card h3 {
+  .archive a.record h3 {
     transition: color 180ms ease-out;
   }
 }

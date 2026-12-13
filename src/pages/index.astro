@@ -6,29 +6,20 @@ import WorkRow from '@/components/WorkRow.astro'
 import Shore from '../components/Shore.astro'
 import News from '../components/News.astro'
 import { Image } from 'astro:assets'
-import { faGoogleScholar } from '@fortawesome/free-brands-svg-icons'
-import { faExpand, faXmark } from '@fortawesome/free-solid-svg-icons'
 import Layout from '@/layouts/Layout.astro'
 import Masthead from '@/components/Masthead.astro'
-import Icon from '@/components/Icon.svelte'
 import Coast from '@/components/Coast.astro'
 import young from '@/assets/profile/young.jpg'
 import older from '@/assets/profile/old.jpg'
 import '../assets/journey.css'
 
-const scholar = 'https://scholar.google.com/citations?user=PPakd2AAAAAJ&hl=en'
 const { topics, archives, news, newsStop } = await loadJournal()
 ---
 
 <Layout section="timeline">
   <div class="voyage">
     <header>
-      <Masthead>
-        <button class="expand" aria-label="Full map" type="button" aria-haspopup="dialog" hidden>
-          <Icon icon={faExpand} />
-          <span>Full map</span>
-        </button>
-      </Masthead>
+      <Masthead />
     </header>
 
     <aside class="sidecar" aria-label="Research map">
@@ -44,7 +35,7 @@ const { topics, archives, news, newsStop } = await loadJournal()
     </aside>
     <div class="reading">
       <div class="story">
-        <Profile {scholar} />
+        <Profile />
         <div class="journal">
           {topics.map(({ id, island, text, work }) => (
             <section id={id} tabindex="-1" aria-labelledby={id + '-title'}>
@@ -110,19 +101,6 @@ const { topics, archives, news, newsStop } = await loadJournal()
           <div class="section-title">
             <h2>{title}</h2>
             <Shore scene={id} />
-            {id === 'papers' && (
-              <a
-                class="inline-flex size-11 shrink-0 items-center justify-center gap-1.5 @[32rem]:w-auto text-secondary font-sans text-sm tracking-normal hover:text-primary"
-                aria-label="Google Scholar"
-                title="Google Scholar"
-                href={scholar}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Icon icon={faGoogleScholar} class="text-base" />
-                <span class="hidden @[32rem]:inline">Google Scholar</span>
-              </a>
-            )}
           </div>
           <ul class="work-list">
             {entries.map(({ item, stop }) => (
@@ -138,26 +116,15 @@ const { topics, archives, news, newsStop } = await loadJournal()
           <h2>News</h2>
           <Shore scene="news" />
         </div>
-        <div>
+        <ul class="work-list">
           {news.map((item) => (
-            <div data-stop={newsStop(item.id)}>
+            <li data-stop={newsStop(item.id)}>
               <News {...item.data} />
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </section>
     </div>
-    <dialog aria-labelledby="overview-title">
-      <form method="dialog">
-        <button aria-label="Close map" class="icon-button">
-          <Icon icon={faXmark} />
-        </button>
-      </form>
-      <h2 id="overview-title" class="sr-only">
-        Research map
-      </h2>
-      <div class="chart"></div>
-    </dialog>
   </div>
 </Layout>
 

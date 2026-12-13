@@ -40,9 +40,6 @@
   --far: #186055;
   --lamp: #ffcf74;
 }
-.voyage [hidden] {
-  display: none;
-}
 .voyage header,
 .sidecar {
   position: sticky;
@@ -63,25 +60,12 @@
   background: linear-gradient(90deg, transparent, var(--paper) var(--inset));
   mask-image: linear-gradient(180deg, black 83%, transparent);
 }
-.voyage .expand,
 .voyage .demo {
   display: inline-flex;
   align-items: center;
   gap: 0.7rem;
 }
 
-.map-tools {
-  gap: 1.4rem;
-}
-.voyage button {
-  cursor: pointer;
-}
-.voyage .expand {
-  font-size: 0.9rem;
-  font-weight: 500;
-  padding: 0.65rem 0;
-}
-.voyage .expand:hover,
 .voyage a:hover {
   color: var(--color-primary);
 }
@@ -275,10 +259,11 @@
 }
 .record {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 1.1rem;
-  padding: 0.92rem 0;
+  padding-block: var(--space);
+}
+.journal .record {
   border-top: 1px solid var(--color-base-300);
 }
 .record time {
@@ -286,49 +271,13 @@
   font: 400 0.75rem/1.5 var(--font-mono);
 }
 .record-title {
-  font: 500 clamp(1rem, 2.8cqw, 1.125rem)/1.25 var(--font-serif);
+  font: 500 var(--title-size)/1.18 var(--font-serif);
   letter-spacing: -0.023em;
 }
 .voyage .demo {
   color: var(--color-secondary);
   font-weight: 500;
   padding: 1rem 0;
-}
-.voyage dialog {
-  margin: auto;
-  background: var(--paper);
-  color: var(--color-base-content);
-  border: 0;
-  border-radius: 0.5rem;
-  padding: 0;
-  width: min(96vw, 76svh);
-  max-width: none;
-  max-height: none;
-  overflow: hidden;
-}
-.voyage dialog::backdrop {
-  background: #061717cb;
-}
-body:has(.voyage dialog[open]) {
-  overflow: hidden;
-}
-.voyage dialog form {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  z-index: 2;
-}
-.voyage dialog button {
-  background: var(--paper);
-  width: 2.25rem;
-  height: 2.25rem;
-  border-radius: 100%;
-}
-.voyage .chart {
-  aspect-ratio: 4/5;
-}
-.voyage .chart .terrain {
-  width: 100%;
 }
 @media (max-width: 1030px) {
   .voyage .demo {
@@ -362,9 +311,6 @@ body:has(.voyage dialog[open]) {
   }
   .voyage .terrain {
     border-radius: 0.5rem;
-  }
-  .map-tools {
-    gap: 0.25rem;
   }
   .sidecar {
     top: var(--header);
@@ -424,32 +370,9 @@ body:has(.voyage dialog[open]) {
     font-size: 0.68rem;
   }
 }
-@media (max-width: 360px) {
-  .voyage .expand svg {
-    display: none;
-  }
-  .voyage .expand {
-    font-size: 0.84rem;
-  }
-  .map-tools {
-    gap: 0.5rem;
-  }
-}
 @media (max-height: 560px) {
   .voyage {
     --header: 3.25rem;
-  }
-  .voyage dialog {
-    width: min(19rem, 90vw);
-    max-height: 94svh;
-    overflow: auto;
-  }
-  .voyage dialog form {
-    position: sticky;
-    top: 0.5rem;
-    height: 0;
-    text-align: right;
-    margin-right: 0.5rem;
   }
 }
 @media print {
@@ -530,10 +453,6 @@ body:has(.voyage dialog[open]) {
   --title-size: clamp(1rem, 4.95cqw, 1.65rem);
   --space: clamp(1rem, 3cqw, 1.25rem);
 }
-.work-list .record {
-  grid-template-columns: minmax(0, 1fr);
-  padding-block: var(--space);
-}
 .headline .record {
   grid-template-columns: minmax(0, 1fr) var(--cover-width);
   gap: clamp(0.5rem, 2.7cqw, 1.1rem);
@@ -553,10 +472,6 @@ body:has(.voyage dialog[open]) {
   column-gap: 0.8rem;
   color: var(--color-secondary);
   font-size: 0.8rem;
-}
-.work-list .record-title {
-  font-size: var(--title-size);
-  line-height: 1.18;
 }
 .headline .record-title {
   letter-spacing: -0.04em;
@@ -594,22 +509,10 @@ body:has(.voyage dialog[open]) {
   text-underline-offset: 0.17em;
   text-decoration-color: color-mix(in srgb, var(--color-secondary) 55%, transparent);
 }
-#news .record {
-  grid-template-columns: auto 1fr;
-  align-items: baseline;
-  padding-block: 1.2rem;
-}
 #news .record-title {
-  font-size: clamp(1.1rem, 1.45vw, 1.32rem);
-  line-height: clamp(1.75rem, 2.25vw, 2rem);
+  font-size: clamp(1.125rem, 4cqw, 1.375rem);
+  line-height: 1.875rem;
   text-wrap: pretty;
-}
-@media (max-width: 540px) {
-  #news .record {
-    grid-template-columns: 1fr;
-    gap: 0.4rem;
-    padding-block: 1rem;
-  }
 }
 
 .voyage .archive {
@@ -635,8 +538,7 @@ body:has(.voyage dialog[open]) {
 .reading:has(.archive:target) :is(.journal, .profile-photo, .contacts, .biography) {
   display: none;
 }
-.archive .publication-card {
-  border: 0;
+.archive .record {
   padding-block: clamp(0.9rem, 2.5cqw, 1.15rem);
 }
 .archive .detail {
@@ -644,26 +546,7 @@ body:has(.voyage dialog[open]) {
   align-items: center;
   gap: 0.35rem;
 }
-@media (max-width: 1150px) {
-  .map-tools {
-    gap: 0.4rem;
-  }
-  .voyage .expand span {
-    display: none;
-  }
-  .voyage .expand {
-    justify-content: center;
-    width: 2rem;
-    height: 2.5rem;
-  }
-}
 @media (max-width: 940px) {
-  .voyage .expand svg {
-    display: block;
-  }
-  .voyage .map-tools {
-    gap: 0.25rem;
-  }
   .masthead {
     padding-inline: max(0.65rem, 2.5vw);
   }
@@ -700,9 +583,6 @@ body:has(.voyage dialog[open]) {
   }
   .profile-photo {
     width: 4rem;
-  }
-  .voyage .map-tools {
-    gap: 0;
   }
 }
 @container (width < 318px) {

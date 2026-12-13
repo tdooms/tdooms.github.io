@@ -22,8 +22,6 @@ const spokes = map.querySelector<SVGGElement>('.spokes')!
 const beacon = map.querySelector<SVGPathElement>('.beacon')!
 const boat = map.querySelector<SVGGElement>('.boat')!
 const sections = Array.from(page.querySelectorAll<HTMLElement>('.journal section'))
-const expand = page.querySelector<HTMLButtonElement>('.expand')!
-const overview = page.querySelector('dialog')!
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 let frame = 0
 let current = -1
@@ -47,7 +45,6 @@ function activate(index: number) {
 // Measure the actual text flow. Long entries and large fonts can take more
 // than a viewport, so a fraction of document height would drift off course.
 function measure() {
-  if (overview.open) return
   cancelAnimationFrame(frame)
   frame = 0
   // Publication dates don't follow the route. Keep the last scene exactly
@@ -105,7 +102,7 @@ let position = 0
 let lastTime = 0
 function draw(now: number, snap = false) {
   frame = 0
-  if (overview.open || inArchive()) return
+  if (inArchive()) return
   const sailing = sail(now)
   const y = Math.max(0, window.scrollY)
   const chapter = Math.max(
@@ -214,24 +211,7 @@ function scenery(at: number, boatPoint: DOMPoint) {
 function schedule() {
   if (!frame) frame = requestAnimationFrame(draw)
 }
-expand.hidden = false
-expand.addEventListener('click', () => {
-  cancelAnimationFrame(frame)
-  draw(performance.now(), true)
-  overview.querySelector('.chart')!.append(map)
-  overview.showModal()
-})
-overview.addEventListener('close', () => {
-  sea.prepend(map)
-  measure()
-})
-overview.addEventListener('click', (e) => {
-  if (
-    e.target === overview ||
-    (e.target instanceof Element && (e.target.closest('.island') || e.target.matches('.chart')))
-  )
-    overview.close()
-})
+
 page.addEventListener('click', (event) => {
   if (
     event.defaultPrevented ||

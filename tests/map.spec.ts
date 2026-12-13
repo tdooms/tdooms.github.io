@@ -52,11 +52,10 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await page.getByRole('link', { name: 'Foundry Bay — Tinkering' }).click()
   await expect(marks).toHaveText('Foundry Bay')
   await expect(boat).not.toHaveAttribute('transform', start!)
-  await page.getByRole('button', { name: 'Full map' }).click()
-  const dialog = page.getByRole('dialog')
-  await expect(dialog.getByRole('link')).toHaveCount(await topics.count())
-  await dialog.getByRole('link', { name: 'Helix Grove — Life sciences', exact: true }).click()
-  await expect(dialog).not.toBeVisible()
+  await expect(page.getByRole('button', { name: 'Full map' })).toHaveCount(0)
+  const map = page.locator('.sea')
+  await expect(map.getByRole('link')).toHaveCount(await topics.count())
+  await map.getByRole('link', { name: 'Helix Grove — Life sciences', exact: true }).click()
   await expect(page).toHaveURL(/#life-sciences$/)
   await expect(marks).toHaveText('Helix Grove')
   await expect(
@@ -135,9 +134,6 @@ test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
   const after = (await terrain.boundingBox())!
   for (const key of ['x', 'y', 'width', 'height'] as const)
     expect(after[key]).toBeCloseTo(initial[key], 3)
-  await page.getByRole('button', { name: 'Full map' }).click()
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('dialog')).not.toBeVisible()
   await page.getByRole('link', { name: 'Manifold Arch — Geometry' }).press('Enter')
   await expect(current).toHaveText('Manifold Arch')
   await expect(page.locator('#geometry')).toBeFocused()
@@ -435,7 +431,9 @@ test('every publication and update has an island and a newest-first index', asyn
     if (collection !== 'news') {
       await expect(rows.locator('img[data-light][data-dark]')).toHaveCount(await rows.count())
       await expect(rows.locator('.record-subtitle')).toHaveCount(await rows.count())
-      await expect(rows.first().locator('a')).toHaveCSS('border-top-width', '0px')
+    }
+    for (const row of await rows.all()) {
+      await expect(row.locator('.record')).toHaveCSS('border-top-width', '0px')
     }
     const dates = await rows
       .locator('time')
@@ -490,11 +488,6 @@ test('indexes leave the boat and scenery at rest until the timeline resumes', as
     expect(await scene()).toEqual(still)
     await archive.focus()
     await page.keyboard.press(tab)
-    if (id === 'papers') {
-      await expect(archive.getByRole('link', { name: 'Google Scholar' })).toBeFocused()
-      await expect(preview).toHaveCount(0)
-      await page.keyboard.press(tab)
-    }
     await expect(row.locator('a')).toBeFocused()
     await expect(preview).toHaveAttribute('href', '#' + stop)
     expect(await scene()).toEqual(still)
@@ -513,13 +506,11 @@ test('opening an index directly starts at the harbour on mobile', async ({ page 
   const boat = page.locator('.boat')
   await expect(boat).toHaveAttribute('transform', 'translate(594 386)')
   await page.locator('#papers li').last().scrollIntoViewIfNeeded()
-  await page.getByRole('button', { name: 'Full map' }).click()
-  await expect(page.locator('dialog .boat')).toHaveAttribute('transform', 'translate(594 386)')
-  await page.keyboard.press('Escape')
   await expect(page.locator('.sea .boat')).toHaveAttribute('transform', 'translate(594 386)')
   await expect(page.locator('.island[aria-current]')).toHaveCount(0)
   await page.getByRole('link', { name: 'Timeline', exact: true }).click()
   await expect(page.locator('.island[aria-current]')).toHaveText('Spawn Point')
+  await expect(page.locator('.profile h1')).toBeInViewport()
   await page.locator('#learning').evaluate((el) => el.scrollIntoView())
   await expect(page.locator('.island[aria-current]')).toHaveText('Gradient Pass')
   await expect(boat).not.toHaveAttribute('transform', 'translate(594 386)')

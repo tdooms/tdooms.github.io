@@ -12,19 +12,16 @@ test.describe('homepage', () => {
     await page.goto('/')
     const github = page.locator('a[href="https://github.com/tdooms"]')
     await expect(github).toBeVisible()
-    const scholar = page.getByRole('link', { name: 'Google Scholar' })
-    for (const section of ['.contacts', '#papers']) {
-      if (section === '#papers')
-        await page.getByRole('link', { name: 'Papers', exact: true }).click()
-      const link = page.locator(section).locator(scholar)
-      await expect(link).toBeVisible()
-      await expect(link).toHaveAttribute(
-        'href',
-        'https://scholar.google.com/citations?user=PPakd2AAAAAJ&hl=en',
-      )
-      await expect(link).toHaveAttribute('target', '_blank')
-      await expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-    }
+    const scholar = page.locator('.contacts').getByRole('link', { name: 'Google Scholar' })
+    await expect(scholar).toBeVisible()
+    await expect(scholar).toHaveAttribute(
+      'href',
+      'https://scholar.google.com/citations?user=PPakd2AAAAAJ&hl=en',
+    )
+    await expect(scholar).toHaveAttribute('target', '_blank')
+    await expect(scholar).toHaveAttribute('rel', 'noopener noreferrer')
+    await page.getByRole('link', { name: 'Papers', exact: true }).click()
+    await expect(page.locator('#papers a[href*="scholar.google.com"]')).toHaveCount(0)
   })
 
   test('news section renders entries', async ({ page }) => {

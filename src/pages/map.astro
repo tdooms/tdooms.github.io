@@ -12,7 +12,8 @@ import Layout from '@/layouts/Layout.astro'
 import Mark from '@/components/Mark.astro'
 import ThemeToggle from '@/components/ThemeToggle.svelte'
 import Icon from '@/components/Icon.svelte'
-import Coast from '@/components/Coast.astro'
+import sunset from '@/assets/map/channel.avif'
+import night from '@/assets/map/channelNight.avif'
 import young from '@/assets/profile/young.jpg'
 import older from '@/assets/profile/old.jpg'
 import { formatMonthYear } from '@/lib/format'
@@ -63,7 +64,7 @@ function project(id: string, title: string, date: string) {
 }
 
 // Dates for the early projects are the creation months of their public repositories.
-// Labels and harbours share the coastline’s 1000 × 2200 coordinate system.
+// Labels and harbours share the coastline’s 1024 × 1536 coordinate system.
 const topics = [
   {
     id: 'gaming',
@@ -72,9 +73,9 @@ const topics = [
     era: 'Growing up',
     text: 'I grew up playing video games. Somewhere along the way I got curious about how those worlds ended up on my screen.',
     work: [],
-    x: 320,
-    y: 400,
-    course: 'M 518 373 C 653 376 620 439 538 477 S 366 630 503 656',
+    x: 239,
+    y: 366,
+    course: 'M474 315 C442 347 369 377 408 434',
   },
   {
     id: 'cpp',
@@ -86,9 +87,9 @@ const topics = [
       project('ini-parser', 'C++ INI parser', '2019-06'),
       project('o4-compiler', 'C compiler', '2020-02'),
     ],
-    x: 705,
-    y: 667,
-    course: 'M 503 656 C 602 676 624 717 574 810 S 497 912 461 957',
+    x: 670,
+    y: 476,
+    course: 'M408 434 C443 476 538 495 462 585',
   },
   {
     id: 'learning',
@@ -101,9 +102,9 @@ const topics = [
       post('questions', 'Deep learning questions'),
       post('medicine', 'AI and the human body'),
     ],
-    x: 257,
-    y: 961,
-    course: 'M 461 957 C 414 1016 364 1037 363 1113 S 399 1234 488 1248',
+    x: 198,
+    y: 652,
+    course: 'M462 585 C406 646 240 666 283 741',
   },
   {
     id: 'weights',
@@ -116,9 +117,9 @@ const topics = [
       paper('bilinear', 'Bilinear layers'),
       { ...paper('tokenized', 'Tokenized autoencoders'), date: '2025-02-24', detail: 'arXiv' },
     ],
-    x: 714,
-    y: 1251,
-    course: 'M 488 1248 C 547 1273 634 1322 596 1417 S 470 1482 481 1541',
+    x: 454,
+    y: 763,
+    course: 'M283 741 C352 833 550 807 558 937',
   },
   {
     id: 'geometry',
@@ -128,24 +129,24 @@ const topics = [
     text: 'Ward Gauderis and I built the C compiler together. Five years later, we were studying the geometry of language models.',
     work: [post('tensors', 'Tensor networks'), paper('bae', 'Bilinear autoencoders', 'neurips25')],
     demo: true,
-    x: 273,
-    y: 1544,
-    course: 'M 481 1541 C 501 1609 347 1627 360 1723 S 411 1806 479 1825',
+    x: 350,
+    y: 992,
+    course: 'M558 937 C568 1034 355 1059 343 1148',
   },
   {
     id: 'life-sciences',
     label: 'Life sciences',
     island: 'Helix Grove',
     era: '2026',
-    text: 'At Goodfire I studied how changes in DNA affect gene function. I also worked on',
-    work: [post('covariance', 'Sequence pooling'), paper('evee', 'ClinVar predictions')],
-    related: {
-      title: 'peptide design with Basecamp Research',
-      href: 'https://www.goodfire.com/research/primer-steering',
-    },
-    x: 699,
-    y: 1827,
-    course: 'M 479 1825 C 596 1850 660 1934 602 2023 S 542 2127 489 2132',
+    text: 'At Goodfire I studied how changes in DNA affect gene function and worked on peptide design.',
+    work: [
+      post('covariance', 'Sequence pooling'),
+      paper('evee', 'ClinVar predictions'),
+      post('primer', 'Primer with Basecamp'),
+    ],
+    x: 757,
+    y: 1265,
+    course: 'M343 1148 C333 1220 485 1263 367 1344',
   },
   {
     id: 'safety',
@@ -154,8 +155,8 @@ const topics = [
     era: 'Late 2026',
     text: 'Can we spot unsafe behaviour by looking inside a model, even when its answers seem harmless?',
     work: [post('biosecurity', 'Biosecurity monitors'), post('kimi', 'Kimi K3.1 monitors')],
-    x: 308,
-    y: 2143,
+    x: 589,
+    y: 1385,
   },
 ]
 ---
@@ -194,9 +195,11 @@ const topics = [
         role="group"
         aria-label="An archipelago of research topics, starting at Antwerp’s Cathedral of Our Lady"
       >
-        <div class="terrain">
-          <Coast />
-          <svg class="atlas-art" viewBox="0 0 1000 2200" fill="none" aria-hidden="true">
+        <div
+          class="terrain"
+          style={{ '--sunset': `url("${sunset.src}")`, '--night': `url("${night.src}")` }}
+        >
+          <svg class="atlas-art" viewBox="0 0 1024 1536" fill="none" aria-hidden="true">
             <!-- The line runs from the station beside the observatory to the western ridge.
                  Use the painted peaks as anchors, with the cabin suspended on the cable. -->
             <g class="cable">
@@ -225,14 +228,14 @@ const topics = [
               </defs>
               <path
                 class="wire"
-                d="M842 1090Q732 1067 633 975"
+                d="M790 690Q716 651 669 551"
                 stroke="var(--steel)"
                 opacity=".85"
                 stroke-width="1.45"
               />
-              <use href="#lift-station" transform="translate(842 1092)" />
-              <use href="#lift-station" transform="translate(633 977) scale(-.8 .8)" />
-              <g class="gondola" transform="translate(735 1035)">
+              <use href="#lift-station" transform="translate(790 692)" />
+              <use href="#lift-station" transform="translate(669 553) scale(-.8 .8)" />
+              <g class="gondola" transform="translate(721 632)">
                 <!-- Fit the suspended car inside the smaller ridge station. -->
                 <g transform="scale(.58)">
                   <g stroke="var(--steel)" stroke-linecap="round">
@@ -267,6 +270,19 @@ const topics = [
                 </g>
               </g>
             </g>
+            <!-- A bike left at the glasshouse pier, like the long rides in my bio. -->
+            <g
+              transform="translate(641 1162) scale(1.15)"
+              stroke="var(--bicycle)"
+              stroke-width="2.4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <circle cx="-14" r="9" />
+              <circle cx="14" r="9" />
+              <path d="M-14 0 -6-13 1 0H-14L-6-13H9L1 0M14 0 7-18H14" stroke="var(--trim)" />
+              <path d="M-10-16H-3M-7-16 -6-13M7-18H14L16-15" />
+            </g>
             <g class="shipping">{topics.map(({ course }) => course && <path d={course} />)}</g>
             <g class="sailed">
               {topics.map(
@@ -276,7 +292,7 @@ const topics = [
                   ),
               )}
             </g>
-            <g class="boat" transform="translate(518 373)">
+            <g class="boat" transform="translate(474 315)">
               <g transform="scale(1.05)">
                 <path d="M-26 10Q-6 13 24 8L14 18H-16Z" fill="var(--hull)" />
                 <path d="M-24 11Q-5 14 22 9" stroke="var(--trim)" stroke-width="1.7" />
@@ -303,9 +319,7 @@ const topics = [
               class="island"
               aria-label={island + ' — ' + label}
               title={label}
-              data-x={x}
-              data-y={y}
-              style={`left:${(x / 1000) * 100}%;top:${(y / 2200) * 100}%`}
+              style={`--x:${(x / 1024) * 100}%;--y:${(y / 1536) * 100}%`}
             >
               <span>{island}</span>
             </a>
@@ -314,7 +328,7 @@ const topics = [
       </div>
     </aside>
     <div class="journal">
-      {topics.map(({ id, label, era, text, work, demo, related }) => (
+      {topics.map(({ id, label, era, text, work, demo }) => (
         <section id={id} tabindex="-1" aria-labelledby={id + '-title'}>
           <div class="era">{era}</div>
           <h2 id={id + '-title'}>
@@ -324,15 +338,6 @@ const topics = [
           </h2>
           <p>
             {text}
-            {related && (
-              <>
-                {' '}
-                <a href={related.href} target="_blank" rel="noopener noreferrer">
-                  {related.title}
-                </a>
-                .
-              </>
-            )}
             {demo && (
               <>
                 {' '}

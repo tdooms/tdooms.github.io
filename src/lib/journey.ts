@@ -8,7 +8,6 @@ const grip = atlas.querySelector<SVGPathElement>('.grip')!
 const gondola = atlas.querySelector<SVGGElement>('.gondola')!
 const islands = Array.from(map.querySelectorAll<HTMLAnchorElement>('.island'))
 const summit = islands.findIndex((a) => a.hash === '#weights')
-const points = islands.map(({ dataset }) => ({ x: Number(dataset.x), y: Number(dataset.y) }))
 const routes = Array.from(map.querySelectorAll<SVGPathElement>('.sailed path'))
 const lengths = routes.map((leg) => leg.getTotalLength())
 const boat = map.querySelector<SVGGElement>('.boat')!
@@ -21,9 +20,7 @@ const overview = page.querySelector('dialog')!
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 let current = -1
 let starts: number[] = []
-let height = 0
 let frame = 0
-let scale = 1
 
 function activate(index: number) {
   sections[current]?.removeAttribute('data-current')
@@ -45,39 +42,48 @@ function activate(index: number) {
 // than a viewport, so a fraction of document height would drift off course.
 function measure() {
   if (overview.open) return
-  height = sea.getBoundingClientRect().height
-  scale = map.getBoundingClientRect().width / 1000
   const offset = parseFloat(getComputedStyle(sections[0]!).scrollMarginTop)
   starts = sections.map((section) =>
     Math.round(section.getBoundingClientRect().top + window.scrollY - offset),
   )
-  draw()
+  cancelAnimationFrame(frame)
+  draw(performance.now(), true)
 }
-function draw() {
+// Follow the reader with a short, frame-rate independent glide. A deep
+// link, history restoration or reduced motion should settle immediately.
+let position = 0
+let lastTime = 0
+function draw(now: number, snap = false) {
   frame = 0
-  if (overview.open || !scale || !height) return
+  if (overview.open) return
   const y = Math.max(0, window.scrollY)
-  const leg = Math.max(
+  const chapter = Math.max(
     0,
     Math.min(
       routes.length - 1,
       starts.findLastIndex((start) => start <= y),
     ),
   )
-  const fraction = Math.max(0, Math.min(1, (y - starts[leg]!) / (starts[leg + 1]! - starts[leg]!)))
-  const t = reduce.matches ? Math.round(fraction) : fraction
-  const index = leg + Math.round(t)
+  const fraction = Math.max(
+    0,
+    Math.min(1, (y - starts[chapter]!) / (starts[chapter + 1]! - starts[chapter]!)),
+  )
+  const target = chapter + fraction
+  const index = Math.round(target)
   if (index !== current) activate(index)
 
-  const from = points[leg]!,
-    to = points[leg + 1]!
-  // Only move the paper north/south. At either end leave the chart still
-  // as the boat moves so the first and last coastlines stay in view.
-  const harbour = from.y + (to.y - from.y) * t
-  const travel = Math.max(0, scale * 2200 - height * 0.86)
-  const distanceNorth = Math.min(travel, Math.max(0, harbour * scale - height * 0.41))
-  const top = height * 0.07 - distanceNorth
-  map.style.transform = `translate(-50%, ${-distanceNorth}px)`
+  const remaining = target - position
+  if (snap || reduce.matches || Math.abs(remaining) < 0.001) {
+    position = target
+  } else {
+    const dt = Math.max(0, Math.min(48, now - lastTime))
+    const delta = remaining * (1 - Math.exp(-dt / 220))
+    position += Math.sign(delta) * Math.min(Math.abs(delta), dt / 420)
+    schedule()
+  }
+  lastTime = now
+  const leg = Math.min(routes.length - 1, Math.floor(position))
+  const t = position - leg
   const ascent = Math.max(0, Math.min(1, (leg + t - summit + 1) / 2))
   const distance = wireLength * (0.11 + ascent * 0.78)
   const cabin = wire.getPointAtLength(distance)
@@ -91,23 +97,15 @@ function draw() {
   routes.forEach((route, i) =>
     route.setAttribute('stroke-dashoffset', String(Math.max(0, Math.min(1, i - leg + 1 - t)))),
   )
-  islands.forEach((a, i) => {
-    const pos = top + points[i]!.y * scale
-    const edge = Math.max(16, height * 0.06)
-    const clipped = pos < edge || pos > height - edge
-    if (a.inert !== clipped) a.inert = clipped
-  })
 }
-
 function schedule() {
   if (!frame) frame = requestAnimationFrame(draw)
 }
 expand.hidden = nav.hidden = false
 expand.addEventListener('click', () => {
+  cancelAnimationFrame(frame)
+  draw(performance.now(), true)
   overview.querySelector('.chart')!.append(map)
-  islands.forEach((a) => {
-    a.inert = false
-  })
   overview.showModal()
 })
 overview.addEventListener('close', () => {

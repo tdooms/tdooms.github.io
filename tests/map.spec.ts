@@ -2,6 +2,10 @@ import { test, expect } from '@playwright/test'
 
 test('research map follows scrolling and keeps each topic directly reachable', async ({ page }) => {
   await page.goto('/')
+  const blog = page.locator('#blog')
+  await expect(
+    blog.locator('a[href="https://www.goodfire.com/research/primer-steering"] h3'),
+  ).toHaveText('Primer with Basecamp Research')
   await page.getByRole('link', { name: 'Map', exact: true }).click()
   await expect(page).toHaveURL(/\/map\/?$/)
   const topics = page.locator('.journal section')
@@ -92,7 +96,26 @@ test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
 test('the timeline stays chronological and the map follows the writing', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 780 })
   await page.goto('/map/')
-  const records = page.locator('.journal .record')
+  // Primer was published after the safety posts, as a follow-up to the
+  // earlier life-sciences work. Keep it in its original research chapter.
+  const primer = page.locator('#life-sciences li:last-child .record')
+  await expect(primer).toHaveText(/Primer with Basecamp/)
+  await expect(primer.locator('time')).toHaveAttribute('datetime', '2026-12-10')
+  await expect(primer).toHaveAttribute('href', 'https://www.goodfire.com/research/primer-steering')
+  await expect(page.locator('#life-sciences p a')).toHaveCount(0)
+  await expect(page.locator('#life-sciences .record-title')).toHaveText([
+    'Sequence pooling',
+    'ClinVar predictions',
+    'Primer with Basecamp',
+  ])
+  // Research topics overlap, so verify both topic order and the dates in each list.
+  const records = page.locator('.journal li:first-child .record')
+  for (const list of await page.locator('.journal ul').all()) {
+    const dates = await list
+      .locator('time')
+      .evaluateAll((times) => times.map((time) => time.getAttribute('datetime')))
+    expect(dates).toEqual([...dates].sort())
+  }
   const dates = await records
     .locator('time')
     .evaluateAll((times) => times.map((t) => t.getAttribute('datetime')))
@@ -115,17 +138,16 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
 })
 
-test('the coastline holds its scale and horizontal position as the lift moves', async ({
-  page,
-}) => {
+test('the full map stays still on the left as the boat and lift move', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 860 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/map/')
   const frame = () =>
     page.locator('.terrain').evaluate((el) => {
-      const { width, height, left } = el.getBoundingClientRect()
+      const { width, height, left, top } = el.getBoundingClientRect()
       // WebKit computes transformed heights by subtracting two floats.
-      return [width, height, left].map((value) => value.toFixed(3))
+      // Sticky elements can lose a fraction of a pixel at the document boundary.
+      return [width.toFixed(3), height.toFixed(3), left.toFixed(3), Math.round(top)]
     })
   const initial = await frame()
   const cabin = page.locator('.gondola')
@@ -144,13 +166,21 @@ test('the coastline holds its scale and horizontal position as the lift moves', 
   await page.getByRole('link', { name: 'Go to Weights' }).click()
   await expect(cabin).not.toHaveAttribute('transform', start!)
   await expect.poll(frame).toEqual(initial)
-  const peak = await page.locator('.terrain').boundingBox()
+  const sea = page.locator('.terrain')
+  const bounds = (await sea.boundingBox())!
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(
+    (await page.locator('.journal').boundingBox())!.x,
+  )
+  expect(bounds.y + bounds.height).toBeLessThanOrEqual(860)
+  const ship = page.locator('.boat')
+  const offshore = await ship.getAttribute('transform')
   await page.evaluate(() =>
     window.scrollBy(0, document.querySelector('#weights')!.clientHeight / 2),
   )
-  await expect
-    .poll(async () => (await page.locator('.terrain').boundingBox())!.y)
-    .toBeLessThan(peak!.y)
+  await expect(ship).not.toHaveAttribute('transform', offshore!)
+  expect(await frame()).toEqual(initial)
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+  await expect(page.locator('.island[aria-current]')).toHaveText('Cape Sentinel')
   expect(await frame()).toEqual(initial)
   for (const width of [320, 390, 405, 568, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width === 568 ? 320 : 825 })

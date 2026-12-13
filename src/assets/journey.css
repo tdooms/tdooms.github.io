@@ -1,18 +1,16 @@
 .voyage {
   --paper: var(--color-base-100);
   --ink: var(--color-base-content);
-  --course: var(--color-primary);
   --hull: #183b42;
   --far: #9fbab0;
   --lamp: #ffda89;
   --inset: max(1.6rem, calc((100% - 70rem) / 2));
-  --route: #497669;
   --header: 4.5rem;
   --start: calc(var(--header) + clamp(3rem, 9vh, 7rem));
   width: 100%;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: var(--inset) min(42vw, 30rem) 1fr;
+  grid-template-columns: var(--inset) 1fr clamp(2rem, 6vw, 6rem) min(44vw, 32rem) var(--inset);
   justify-content: space-between;
   align-items: start;
 }
@@ -20,8 +18,6 @@
   --hull: #77b8a2;
   --far: #186055;
   --lamp: #ffcf74;
-  --course: #ffc174;
-  --route: #ffefc3;
 }
 .voyage [hidden] {
   display: none;
@@ -75,32 +71,36 @@
   color: var(--color-primary);
 }
 .sidecar {
-  grid-column: 3;
+  grid-column: 2;
   grid-row: 2;
   top: var(--header);
+  padding: 1rem 0 1.6rem;
   height: calc(100svh - var(--header));
-  display: grid;
-  grid-template-rows: 1fr auto;
-  margin-inline: 1rem max(1rem, calc((100vw - 92rem) / 2));
-  padding-bottom: 0;
 }
 .voyage .sea {
-  position: relative;
-  overflow: clip;
+  height: 100%;
+  display: grid;
+  place-items: center;
   container-type: size;
-  mask-image:
-    linear-gradient(transparent, #000 7%, #000 93%, transparent),
-    linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-  mask-composite: intersect;
 }
 .voyage .terrain {
-  position: absolute;
-  left: 50%;
-  top: 7%;
-  /* Reserve the final size before the journey script loads. */
-  width: min(calc(100cqw / 1.04), calc(100cqh / 0.67), 610px);
-  aspect-ratio: 10/22;
-  transform: translateX(-50%);
+  position: relative;
+  width: min(100cqw, calc(100cqh * 2 / 3));
+  aspect-ratio: 2/3;
+  container-type: inline-size;
+  border-radius: 0.55rem;
+  background: var(--sunset) center/cover;
+  --letter: #392516;
+  --halo: #ffcf8a;
+  --course: #7c3920;
+  --route: #693f29;
+}
+[data-theme='dark'] .voyage .terrain {
+  background-image: var(--night);
+  --letter: #fff1c5;
+  --halo: #063e3b;
+  --course: #ffcd78;
+  --route: #f0f1cd;
 }
 .atlas-art {
   position: relative;
@@ -110,13 +110,13 @@
 }
 .shipping,
 .sailed {
-  stroke-width: 2.8;
+  stroke-width: 3;
   stroke-linecap: round;
 }
 .shipping {
   stroke: var(--route);
   opacity: 0.72;
-  stroke-dasharray: 3 10;
+  stroke-dasharray: 4 12;
 }
 .sailed {
   stroke: var(--course);
@@ -124,33 +124,41 @@
 }
 .voyage .island {
   position: absolute;
+  left: var(--x);
+  top: var(--y);
   transform: translate(-50%, -50%);
-  min-width: 44px;
-  min-height: 44px;
+  min-height: 36px;
   display: grid;
   place-items: center;
-}
-.voyage .island[inert] {
-  visibility: hidden;
-}
-.voyage .island span {
-  font: 500 clamp(0.95rem, 1.4vw, 1.27rem)/1.2 var(--font-serif);
-  color: var(--color-secondary);
-  text-shadow:
-    0 0 5px var(--paper),
-    0 0 2px var(--paper);
   white-space: nowrap;
+  color: var(--letter);
+  font: 500 clamp(0.6rem, 3.2cqw, 1.1rem)/1.1 var(--font-serif);
+  text-shadow:
+    0 0 3px var(--halo),
+    0 0 7px var(--halo),
+    0 0 9px var(--halo);
 }
-.voyage .island[aria-current] span,
-.voyage .island:hover span,
-.voyage .island:focus-visible span {
-  color: var(--color-primary);
+.voyage .island:is(:hover, :focus-visible, [aria-current]) {
+  color: var(--letter);
   text-decoration: underline;
-  text-underline-offset: 0.32em;
-  text-decoration-thickness: 1px;
+  text-underline-offset: 0.23em;
+}
+@container (width < 285px) {
+  .voyage .island:nth-of-type(odd) {
+    left: 23%;
+  }
+  .voyage .island:nth-of-type(even) {
+    left: 74%;
+  }
+  .voyage .island[href='#weights'] {
+    left: 55%;
+  }
+  .voyage .island[href='#safety'] {
+    left: 65%;
+  }
 }
 .journal {
-  grid-column: 2;
+  grid-column: 4;
   grid-row: 2;
   padding-top: calc(var(--start) - var(--header));
 }
@@ -278,22 +286,6 @@ section[data-current] .era::before {
 .voyage .step[href]:hover {
   background: var(--color-base-200);
 }
-.voyage .sea .island span {
-  font: 500 clamp(0.82rem, 1.2vw, 1.07rem)/1.2 var(--font-serif);
-  letter-spacing: 0.007em;
-  text-decoration: none;
-}
-.voyage .sea .island:not(:hover, :focus-visible) span {
-  opacity: 0.86;
-}
-.voyage .sea .island[aria-current] span {
-  opacity: 1;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-}
-.voyage .sea .island:hover span {
-  text-decoration: underline;
-}
 .voyage dialog {
   margin: auto;
   background: var(--paper);
@@ -301,7 +293,7 @@ section[data-current] .era::before {
   border: 0;
   border-radius: 0.5rem;
   padding: 0;
-  width: min(96vw, 42svh);
+  width: min(96vw, 62svh);
   max-width: none;
   max-height: none;
   overflow: hidden;
@@ -325,25 +317,10 @@ body:has(.voyage dialog[open]) {
   border-radius: 100%;
 }
 .voyage .chart {
-  aspect-ratio: 10/22;
-  overflow: hidden;
-  position: relative;
+  aspect-ratio: 2/3;
 }
 .voyage .chart .terrain {
-  transform: none !important;
-  left: 0;
-  top: 0;
   width: 100%;
-}
-.voyage .chart .island span {
-  font-size: clamp(0.68rem, 1.5svh, 1rem);
-}
-.voyage .chart .shipping,
-.voyage .chart .sailed {
-  stroke-width: 3.5;
-}
-.voyage .chart .shipping {
-  stroke-dasharray: 7 10;
 }
 @media (max-width: 1030px) {
   .record-title {
@@ -357,10 +334,10 @@ body:has(.voyage dialog[open]) {
   .voyage {
     --inset: 1rem;
     --start: calc(var(--header) + 1.6rem);
-    grid-template-columns: var(--inset) 46vw 1fr;
+    grid-template-columns: var(--inset) 1fr 1rem 46vw var(--inset);
   }
   .sidecar {
-    margin-inline: 0.5rem;
+    padding: 0.25rem 0;
   }
   .journal section {
     --indent: 1.4rem;
@@ -372,14 +349,11 @@ body:has(.voyage dialog[open]) {
   .record time {
     display: none;
   }
-  .voyage .sea .island span {
-    font-size: 0.7rem;
-  }
 }
 @media (max-width: 539px), (max-width: 760px) and (height > 480px) {
   .voyage {
     --header: 3.6rem;
-    --side-height: min(33svh, 20rem);
+    --side-height: min(34svh, 20rem, calc((100vw - 12.2rem) * 1.5));
     --start: calc(var(--header) + var(--side-height) + 1.6rem);
     width: 100%;
     display: block;
@@ -404,12 +378,49 @@ body:has(.voyage dialog[open]) {
     height: var(--side-height);
     background: var(--paper);
   }
-  .voyage .sea {
-    mask-image: linear-gradient(to bottom, transparent, #000 5%, #000 88%, transparent);
+  .sidecar {
+    padding: 0.4rem 0;
   }
-
-  .voyage .island span {
-    font-size: 0.8rem;
+  .voyage .sea .island {
+    top: var(--y);
+    transform: translateY(-50%);
+    font-size: clamp(0.71rem, 3vw, 0.86rem);
+    text-shadow: none;
+    color: var(--color-secondary);
+  }
+  .voyage .sea .island:nth-of-type(odd) {
+    left: auto;
+    right: calc(100% + 0.65rem);
+  }
+  .voyage .sea .island:nth-of-type(even) {
+    left: calc(100% + 0.65rem);
+  }
+  .voyage .sea .island[aria-current] {
+    color: var(--color-primary);
+  }
+  .voyage .sea .island[href='#gaming'] {
+    top: 13%;
+  }
+  .voyage .sea .island[href='#cpp'] {
+    top: 23%;
+  }
+  .voyage .sea .island[href='#learning'] {
+    top: 37%;
+  }
+  .voyage .sea .island[href='#weights'] {
+    top: 49%;
+  }
+  .voyage .sea .island[href='#geometry'] {
+    top: 60%;
+  }
+  .voyage .sea .island[href='#life-sciences'] {
+    top: 74%;
+  }
+  .voyage .sea .island[href='#safety'] {
+    top: 86%;
+  }
+  .voyage .sea .boat > g {
+    transform: scale(1.4);
   }
   .journal section {
     padding-bottom: 3.75rem;
@@ -439,9 +450,6 @@ body:has(.voyage dialog[open]) {
   }
   .record time {
     font-size: 0.68rem;
-  }
-  .voyage .sea .island span {
-    font-size: 0.75rem;
   }
 }
 @media (max-width: 370px) {
@@ -500,6 +508,7 @@ body:has(.voyage dialog[open]) {
 
 .atlas-art {
   --steel: #364f58;
+  --bicycle: #142f37;
   --roof: #ffe2b2;
   --shell: #eb9469;
   --shadow-side: #b56250;
@@ -513,6 +522,7 @@ body:has(.voyage dialog[open]) {
 }
 [data-theme='dark'] .atlas-art {
   --steel: #123d46;
+  --bicycle: #a1d8cd;
   --roof: #f8c687;
   --shell: #b06549;
   --shadow-side: #623c38;

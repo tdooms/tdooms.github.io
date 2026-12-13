@@ -109,16 +109,18 @@ const { topics, archives, news, newsStop } = await loadJournal()
         <section id={id} class="archive" tabindex="-1">
           <div class="section-title">
             <h2>{title}</h2>
-            {id === 'blog' && <Shore />}
+            <Shore scene={id} />
             {id === 'papers' && (
               <a
-                class="order-last inline-flex items-center gap-1.5 py-2 text-secondary font-sans text-sm tracking-normal"
+                class="inline-flex size-11 shrink-0 items-center justify-center gap-1.5 @[32rem]:w-auto text-secondary font-sans text-sm tracking-normal hover:text-primary"
+                aria-label="Google Scholar"
+                title="Google Scholar"
                 href={scholar}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <Icon icon={faGoogleScholar} class="text-base" />
-                Google Scholar
+                <span class="hidden @[32rem]:inline">Google Scholar</span>
               </a>
             )}
           </div>
@@ -132,7 +134,10 @@ const { topics, archives, news, newsStop } = await loadJournal()
 
       <!-- News -->
       <section id="news" class="archive" tabindex="-1">
-        <h2 class="section-title">News</h2>
+        <div class="section-title">
+          <h2>News</h2>
+          <Shore scene="news" />
+        </div>
         <div>
           {news.map((item) => (
             <div data-stop={newsStop(item.id)}>

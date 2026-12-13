@@ -1,5 +1,24 @@
 ---
-/* The shoreline sits on the Blog rule. All colours follow the page theme. */
+interface Props {
+  scene?: 'blog' | 'papers' | 'news'
+}
+const { scene = 'blog' } = Astro.props
+// Every archive sits in the same document. Keep each SVG's paint references local.
+const fir = scene + '-fir'
+const mist = scene + '-mist'
+const haze = 'url(#' + mist + ')'
+const lightX = { blog: 76, papers: 47, news: 84 }[scene]
+
+const pines = [
+  [95, 12],
+  [102, 18],
+  [109, 10],
+  [119, 15],
+  [179, 17],
+  [186, 27],
+  [195, 18],
+  [201, 12],
+] as const
 const trees = [
   [88, 14],
   [96, 23],
@@ -18,55 +37,161 @@ const trees = [
 <svg class="shore" aria-hidden="true" viewBox="0 0 220 62" fill="none">
   <defs>
     <path
-      id="fir"
+      id={fir}
       d="M0 0 -1 0 -1 -4 -4 -3 -3 -5 -10 -4 -5 -11 -8 -10 -4 -15 -6 -15 -2 -21 -4 -20 0 -31 3 -21 2 -22 6 -15 4 -16 8 -10 5 -11 10 -4 4 -5 5 -3 1 -4 1 0Z"
     />
-    <linearGradient id="mist">
+    <linearGradient id={mist}>
       <stop stop-color="currentColor" stop-opacity="0" />
       <stop offset=".45" stop-color="currentColor" />
     </linearGradient>
   </defs>
-  <circle class="sun" cx="76" cy="25" r="11" fill="var(--light)" />
-  <path class="moon" d="M81 14A11 11 0 1 0 87 29A10 10 0 0 1 81 14Z" fill="var(--light)" />
-  <path
-    d="M1 48 Q18 44 33 34L44 31 58 24 72 32 78 34 108 24 132 34 155 28 174 32 200 48Z"
-    fill="var(--color-base-100)"
-  />
-  <path
-    d="M1 48 Q18 44 33 34L44 31 58 24 72 32 78 34 108 24 132 34 155 28 174 32 200 48Z"
-    fill="url(#mist)"
-    opacity=".18"
-  />
-  <path d="M4 48Q42 42 60 32L81 39 105 30 130 39 155 31 206 48Z" fill="url(#mist)" opacity=".23" />
-  <path
-    d="M42 48 85 43 119 41 139 39 160 43 187 39 209 46 220 48Z"
-    fill="currentColor"
-    opacity=".7"
-  />
-  <g fill="currentColor">
-    {trees.map(([x, h]) => (
-      <use href="#fir" transform={`translate(${x} 44) scale(${h / 37} ${h / 31})`} />
-    ))}
-    <path d="M123 44h38V31l-8-9h-22l-9 10h4v10Z" />
+  <g transform={`translate(${lightX} 25)`}>
+    <circle class="sun" r="11" fill="var(--light)" />
+    <path class="moon" d="M5 -11A11 11 0 1 0 11 4A10 10 0 0 1 5 -11Z" fill="var(--light)" />
   </g>
-  <path fill="var(--color-base-100)" d="M120 31.5 130.5 21h23L163 32l-2 1-8.5-9.5H131L122 33Z" />
-  <path d="m121 32 10-10h22l9 10m-17 0 8-10" stroke="currentColor" stroke-width="1.6" />
-  <path d="M136 21v-5h3v5" fill="currentColor" />
-  <path d="M137 13q-5-2-1-5t-3-6" stroke="currentColor" opacity=".45" />
-  <path fill="var(--light)" d="M149 33h3v5h-3zm5 0h3v5h-3zm-24 1h4v4h-4zm7 0h4v4h-4z" />
-  <path
-    d="M74 48H219m-98 4h31m6 0h12m-60 0h-6m32 4h22m16-4h11M54 52h40m-29 4h12m-4 4h10"
-    stroke="currentColor"
-    stroke-width=".9"
-    stroke-linecap="round"
-    opacity=".5"
-  />
-  <path
-    d="M148 52h6m-13 4h10m-6 4h8M68 52h15m-12 4h9"
-    stroke="var(--light)"
-    stroke-width="1.4"
-    stroke-linecap="round"
-  />
+  {scene === 'blog' && (
+    <g>
+      <path
+        d="M1 48 Q18 44 33 34L44 31 58 24 72 32 78 34 108 24 132 34 155 28 174 32 200 48Z"
+        fill="var(--color-base-100)"
+      />
+      <path
+        d="M1 48 Q18 44 33 34L44 31 58 24 72 32 78 34 108 24 132 34 155 28 174 32 200 48Z"
+        fill={haze}
+        opacity=".18"
+      />
+      <path d="M4 48Q42 42 60 32L81 39 105 30 130 39 155 31 206 48Z" fill={haze} opacity=".23" />
+      <path
+        d="M42 48 85 43 119 41 139 39 160 43 187 39 209 46 220 48Z"
+        fill="currentColor"
+        opacity=".7"
+      />
+      <g fill="currentColor">
+        {trees.map(([x, h]) => (
+          <use href={'#' + fir} transform={`translate(${x} 44) scale(${h / 37} ${h / 31})`} />
+        ))}
+        <path d="M123 44h38V31l-8-9h-22l-9 10h4v10Z" />
+      </g>
+      <path
+        fill="var(--color-base-100)"
+        d="M120 31.5 130.5 21h23L163 32l-2 1-8.5-9.5H131L122 33Z"
+      />
+      <path d="m121 32 10-10h22l9 10m-17 0 8-10" stroke="currentColor" stroke-width="1.6" />
+      <path d="M136 21v-5h3v5" fill="currentColor" />
+      <path d="M137 13q-5-2-1-5t-3-6" stroke="currentColor" opacity=".45" />
+      <path fill="var(--light)" d="M149 33h3v5h-3zm5 0h3v5h-3zm-24 1h4v4h-4zm7 0h4v4h-4z" />
+      <path
+        d="M74 48H219m-98 4h31m6 0h12m-60 0h-6m32 4h22m16-4h11M54 52h40m-29 4h12m-4 4h10"
+        stroke="currentColor"
+        stroke-width=".9"
+        stroke-linecap="round"
+        opacity=".5"
+      />
+      <path
+        d="M148 52h6m-13 4h10m-6 4h8M68 52h15m-12 4h9"
+        stroke="var(--light)"
+        stroke-width="1.4"
+        stroke-linecap="round"
+      />
+    </g>
+  )}
+  {scene === 'papers' && (
+    <g>
+      <!-- The ridgeline and observatory above Bilinear Peaks. -->
+      <path
+        d="M0 48 31 38 48 27 57 31 83 9 97 21 106 16 129 34 160 25 210 48Z"
+        fill="var(--color-base-100)"
+      />
+      <path
+        d="M0 48 31 38 48 27 57 31 83 9 97 21 106 16 129 34 160 25 210 48Z"
+        fill={haze}
+        opacity=".34"
+      />
+      <path
+        class="snow"
+        fill="var(--color-base-100)"
+        d="M62 27 83 9 98 22 86 17 91 25 80 17 75 23 76 19ZM96 24 106 16 120 27 107 21 107 24 102 22Z"
+      />
+      <path d="M22 48 69 34 82 25 96 32 105 30 125 39 187 30 207 48Z" fill={haze} opacity=".35" />
+      <path
+        d="M42 48 89 43 120 35 147 32 178 34 188 39 202 41 220 48Z"
+        fill="currentColor"
+        opacity=".8"
+      />
+      <g fill="currentColor">
+        {pines.map(([x, h]) => (
+          <use href={'#' + fir} transform={`translate(${x} 43) scale(${h / 40} ${h / 31})`} />
+        ))}
+        <path d="M127 37V26l6-5h12v16ZM140 36V22h30v14ZM140 20a15 15 0 0 1 30 0Z" />
+        <path d="M137 21h36" stroke="currentColor" stroke-width="2" />
+      </g>
+      <path d="M150 6q-9 5-7 14h7q-2-9 5-15M137 21h36v1h-36Z" fill="var(--color-base-100)" />
+      <path d="m147 16-21-10" stroke="var(--color-base-100)" stroke-width="7" />
+      <path d="m150 17-24-11" stroke="currentColor" stroke-width="4" />
+      <path d="m127 2-4 8m9-6-3 7" stroke="currentColor" stroke-width="2" />
+      <path d="M130 28h5v4h-5zm15-2h4v5h-4zm8 0h4v5h-4zm8 0h4v5h-4z" fill="var(--light)" />
+      <path
+        d="M84 48h135M65 48h12m18 4h25m7 0h16m11 0h35m-80 4h22m7 0h15m16 0h8"
+        stroke="currentColor"
+        opacity=".48"
+        stroke-linecap="round"
+      />
+      <path
+        d="M144 52h13m-5 4h10m-15 4h6"
+        stroke="var(--light)"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+    </g>
+  )}
+  {scene === 'news' && (
+    <g>
+      <!-- A sail passing the headland at Cape Sentinel. -->
+      <path d="M0 48Q19 46 41 37l15-4 23 6 33-9 23 6 45-15 36 27Z" fill={haze} opacity=".19" />
+      <path d="M21 48Q69 40 103 44l34-10 16 3 34-8 27 19Z" fill={haze} opacity=".3" />
+      <defs>
+        <linearGradient id="beacon-glow">
+          <stop stop-color="var(--light)" stop-opacity="0" />
+          <stop offset="1" stop-color="var(--light)" stop-opacity=".5" />
+        </linearGradient>
+      </defs>
+      <path d="M162 13 95 16 99 27Z" fill="url(#beacon-glow)" />
+      <path
+        d="M108 48 129 42 143 34 169 33 176 38 194 39 201 44 220 48Z"
+        fill="currentColor"
+        opacity=".8"
+      />
+      <g fill="currentColor">
+        <path d="M152 36 155 17H166L169 36ZM153 10 160.5 5 168 10ZM154 10h13v7h-13ZM133 37V29l6-6h11l4 6v8Z" />
+        <path d="M160.5 6V2m-9 15h18m-18-3v3m18-3v3" stroke="currentColor" stroke-width="1.5" />
+        <path d="M154 23h13l1 5h-15Z" fill="var(--color-base-100)" />
+        <path d="M156 11h4v5h-4zm5 0h4v5h-4zm-24 19h4v4h-4zm7 0h4v4h-4z" fill="var(--light)" />
+        <path d="M160 29h2v3h-2Z" fill="var(--light)" />
+        <use href={'#' + fir} transform="translate(182 40) scale(.51 .65)" />
+        <use href={'#' + fir} transform="translate(190 41) scale(.32 .45)" />
+        <path d="M37 43h32l-6 5H42ZM53 21 41 41h12ZM55 26Q58 34 66 41H55Z" />
+      </g>
+      <path d="M53 19v23" stroke="currentColor" />
+      <path d="M54 19 64 21 54 23Z" fill="var(--light)" />
+      <path
+        d="M105 9q4-2 8 2 2-5 7-5m-24 7q3-1 5 1 2-3 4-3"
+        stroke="currentColor"
+        stroke-linecap="round"
+      />
+      <path
+        d="M12 48h62m30 0h115M29 52h9m5 0h17m39 0h22m13 0h40m6 0h17M48 56h16m53 0h13m12 0h19"
+        stroke="currentColor"
+        opacity=".5"
+        stroke-linecap="round"
+      />
+      <path
+        d="M75 48h20m-19 4h11m-4 4h6m-13 4h7m68-8h12m-8 4h9m-15 4h8"
+        stroke="var(--light)"
+        stroke-width="1.4"
+        stroke-linecap="round"
+      />
+    </g>
+  )}
 </svg>
 
 <style>
@@ -75,8 +200,8 @@ const trees = [
     color: var(--color-secondary);
     position: absolute;
     right: 0;
-    bottom: calc(50% - clamp(9px, 2.35vw, 14px));
-    width: clamp(135px, 37vw, 220px);
+    bottom: calc(50% - var(--shore-width) * 14 / 220);
+    width: var(--shore-width);
     pointer-events: none;
   }
   .moon,
@@ -85,6 +210,10 @@ const trees = [
   }
   :global([data-theme='dark']) .moon {
     display: inline;
+  }
+  :global([data-theme='dark']) .snow {
+    fill: currentColor;
+    opacity: 0.8;
   }
   :global([data-theme='dark']) .shore {
     --light: var(--color-secondary);

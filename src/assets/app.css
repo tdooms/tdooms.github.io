@@ -111,10 +111,12 @@ html[data-theme='dark'] {
 }
 
 .section-title {
+  container-type: inline-size;
+  --shore-width: clamp(120px, 42cqw, 220px);
   position: relative;
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  gap: min(3%, 1.5rem);
   margin-bottom: 1.6rem;
   font: 500 2.25rem/1.15 var(--font-serif);
   letter-spacing: -0.045em;
@@ -124,10 +126,7 @@ html[data-theme='dark'] {
   content: '';
   flex: 1;
   border-top: 1px solid var(--color-base-300);
-}
-
-#blog .section-title::after {
-  margin-right: clamp(135px, 37vw, 220px);
+  margin-right: var(--shore-width);
 }
 
 .inline-link,

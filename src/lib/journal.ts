@@ -187,13 +187,11 @@ export async function loadJournal() {
       label: 'Geometry',
       island: 'Manifold Arch',
       text: [
-        'Ward Gauderis and I studied the ',
-        update('manifolds', 'geometry of concepts'),
-        ' in language models. I released an ',
+        'Ward Gauderis and I studied the geometry of concepts in language models. I released an ',
         update('bae-explorer', 'interactive viewer'),
-        ' for bilinear autoencoder latents and co-mentored four students at ',
+        ' for bilinear autoencoder latents. At ',
         update('mars', 'MARS'),
-        ' with Logan Riggs.',
+        ', I mentored four students with Logan Riggs.',
       ],
       work: [
         paper(
@@ -225,9 +223,7 @@ export async function loadJournal() {
         update('fellowship', 'Goodfire'),
         ' and started applying interpretability to the life sciences. ',
         update('evee-time', 'TIME'),
-        ' covered my work with Mayo Clinic on ',
-        update('evee', 'genetic variants'),
-        '. I also worked on peptide design with Basecamp Research.',
+        ' covered my work with Mayo Clinic on genetic variants. I also worked on peptide design with Basecamp Research.',
       ],
       work: [
         post(
@@ -296,7 +292,7 @@ export async function loadJournal() {
       title: 'Papers',
       entries: papers.map(({ data, id }) => publication(id, data.date)),
     },
-  ]
+  ] as const
   function newsStop(id: string) {
     return topics.find(
       (topic) =>

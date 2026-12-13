@@ -460,6 +460,8 @@ test('indexes leave the boat and scenery at rest until the timeline resumes', as
 }) => {
   const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
   await page.emulateMedia({ reducedMotion: 'no-preference' })
+  // Keep the short News archive scrollable so the hover test triggers a scroll event.
+  await page.setViewportSize({ width: 1280, height: 540 })
   await page.goto('/#weights')
   const boat = page.locator('.boat')
   const active = page.locator('.island[aria-current]')

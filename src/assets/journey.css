@@ -531,7 +531,6 @@ body:has(.voyage dialog[open]) {
 }
 /* All work uses one of two scales, including papers with companion posts. */
 .journal li {
-  --cover-width: clamp(4rem, 19cqw, 7.5rem);
   --title-size: clamp(0.91rem, 3.9cqw, 1.18rem);
   --space: clamp(0.7rem, 2.2cqw, 0.9rem);
 }
@@ -541,11 +540,14 @@ body:has(.voyage dialog[open]) {
   --space: clamp(1rem, 3cqw, 1.25rem);
 }
 .journal .record {
-  grid-template-columns: minmax(0, 1fr) var(--cover-width);
-  gap: clamp(0.5rem, 2.7cqw, 1.1rem);
+  grid-template-columns: minmax(0, 1fr);
   padding-block: var(--space);
 }
-.journal .record :is(img, .miniature) {
+.headline .record {
+  grid-template-columns: minmax(0, 1fr) var(--cover-width);
+  gap: clamp(0.5rem, 2.7cqw, 1.1rem);
+}
+.journal .record img {
   width: 100%;
   aspect-ratio: 5 / 3;
   border-radius: 0.45rem;
@@ -603,7 +605,6 @@ body:has(.voyage dialog[open]) {
     --title-size: min(5.45cqw, 1.12rem);
   }
   .journal li {
-    --cover-width: 19cqw;
     --title-size: min(4.95cqw, 0.94rem);
   }
   .record-meta,

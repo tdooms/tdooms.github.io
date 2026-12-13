@@ -1,6 +1,5 @@
 ---
 import { getCollection } from 'astro:content'
-import Miniature from '@/components/Miniature.astro'
 import Profile from '@/components/Profile.astro'
 import BlogCover from '@/components/BlogCover.astro'
 import Shore from '../components/Shore.astro'
@@ -127,7 +126,7 @@ const topics = [
       post('questions', 'Deep learning questions'),
       headline(post('medicine', 'AI and the human body')),
       headline(
-        paper('tokenized', 'Tokenized autoencoders', { companion: post('tokenized', 'Blog post') }),
+        paper('tokenized', 'Tokenized autoencoders', { companion: post('tokenized', 'Blog') }),
       ),
       headline(paper('simplestories', 'SimpleStories')),
     ],
@@ -190,7 +189,7 @@ const topics = [
     work: [
       headline(post('covariance', 'Covariance pooling')),
       headline(paper('evee', 'Pathogenicity prediction')),
-      post('primer', 'Primer with Basecamp'),
+      post('primer', 'Steering peptide generation'),
     ],
     x: 985,
     y: 1372,
@@ -433,7 +432,7 @@ function newsStop(id: string) {
                                   <a
                                     href={companion.href}
                                     title={companion.full}
-                                    aria-label={'Blog post on ' + item.title}
+                                    aria-label={'Blog on ' + item.title}
                                     target={companion.external ? '_blank' : undefined}
                                     rel={companion.external ? 'noopener noreferrer' : undefined}
                                   >
@@ -446,11 +445,7 @@ function newsStop(id: string) {
                             </div>
                             <span class="record-title">{item.title}</span>
                           </div>
-                          {featured ? (
-                            <BlogCover slug={item.id} compact />
-                          ) : (
-                            <Miniature slug={item.id} />
-                          )}
+                          {featured && <BlogCover slug={item.id} compact />}
                         </Row>
                       </li>
                     )

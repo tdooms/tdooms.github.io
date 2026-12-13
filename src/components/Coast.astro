@@ -109,9 +109,11 @@ const scenes = [
     <path d="M584 934h84m-118 8h88m24 6h35m379 4h267m-177 14h67M-20 1154h143m-65 9h18m13 0h52M468 1169h66m-77 11h25M1056 1320h180m-94 12h48m13 0h85M626 1311h133m-71 9h22M38 1492h208m-73 12h40m27 0h39m282-17h321m-180 10h53" />
   </g>
   <g color="var(--color-secondary)" opacity=".76">
-    <use href="#gull" transform="translate(760 208) rotate(-11)" />
-    <use href="#gull" transform="translate(822 158) scale(.72)" />
-    <use href="#gull" transform="translate(764 132) scale(.5)" />
+    <g class="flock">
+      <use href="#gull" transform="translate(663 171) rotate(-11)" />
+      <use href="#gull" transform="translate(719 145) scale(.72)" />
+      <use href="#gull" transform="translate(645 113) scale(.5)" />
+    </g>
     <use href="#gull" transform="translate(194 873) rotate(10) scale(.8)" />
     <use href="#gull" transform="translate(239 891) scale(.55)" />
   </g>
@@ -195,6 +197,64 @@ const scenes = [
           />
         </svg>
       )}
+      {id === 'learning' && (
+        <svg class="cascade" viewBox="0 0 620 282" fill="none" aria-hidden="true">
+          {/* Broken highlights follow the ledges in the painting. */}
+          <g
+            class="spray"
+            stroke="var(--foam-light)"
+            stroke-linecap="round"
+            stroke-dasharray="14 19 8 25"
+            opacity=".83"
+          >
+            <path
+              stroke-width="3.6"
+              d="M129 89Q138 89 138 123 M154 132Q170 132 170 168 M188 178Q206 178 206 229"
+            />
+            <path
+              stroke-dasharray="16 21 7 10"
+              stroke-width="5"
+              d="M144 92Q150 96 150 123 M179 134Q195 134 195 168 M229 180Q247 180 247 230"
+            />
+            <path stroke-dasharray="19 12 6 20" stroke-width="3" d="M211 180Q226 182 226 232" />
+          </g>
+          <g class="ripple" stroke="var(--foam-light)" stroke-width="2.6" opacity=".54">
+            <path d="M157 244Q212 257 287 244M191 260Q225 264 258 260" />
+          </g>
+        </svg>
+      )}
+      {id === 'geometry' && (
+        <svg class="inlet" viewBox="0 0 620 291" aria-hidden="true">
+          {/* The sandstone arch closes into a loop in the rippled water. */}
+          <clipPath id="water-lines">
+            <path d="M282 218H469L318 224H471L302 232H463L279 237H464L301 243H471L290 250H465L317 256H454L306 261H459L330 266Z" />
+          </clipPath>
+          <g clip-path="url(#water-lines)">
+            <g class="reflection" transform="translate(381 217) scale(1 .3)">
+              <path
+                fill="var(--reflected-cliff)"
+                d="M-88 0H-45C-37 45 32 60 48 0H104L82 4L77 13L59 15Q41 57 -12 49Q-54 43 -62 28L-71 25L-78 10Z"
+              />
+              <path
+                fill="var(--reflected-edge)"
+                d="M-47 0C-37 45 32 60 48 0Q37 50 -11 44Q-41 38 -58 0ZM-80 0H-62L-49 19L-69 7Z"
+              />
+            </g>
+          </g>
+        </svg>
+      )}
+      {id === 'life-sciences' && (
+        <svg class="canopy" viewBox="0 0 620 326" aria-hidden="true">
+          <g class="leaves" opacity="0">
+            {['#eb9637', '#efcd68'].map((tone) => (
+              <g class="leaf" fill={tone}>
+                <path d="M-12 3Q-6-14 13-5Q6 11-12 3" />
+                <path d="M-16 4Q-7 2 7-3" fill="none" stroke="#976032" stroke-width="1.5" />
+              </g>
+            ))}
+          </g>
+        </svg>
+      )}
       <span>{island}</span>
     </a>
   )
@@ -219,6 +279,26 @@ const scenes = [
   </g>
 </svg>
 <style>
+  .cascade,
+  .inlet,
+  .canopy {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .cascade {
+    --foam-light: #fffefa;
+  }
+  .inlet {
+    --reflected-cliff: #274b48;
+    --reflected-edge: #ffb061;
+  }
+  :global([data-theme='dark']) .inlet {
+    --reflected-cliff: #071f27;
+    --reflected-edge: #7dd9b6;
+  }
   .mill {
     --oak: #ffb348;
     --froth: #fffdf0;

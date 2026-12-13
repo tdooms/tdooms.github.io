@@ -10,6 +10,12 @@ const islands = Array.from(map.querySelectorAll<HTMLAnchorElement>('.island'))
 const summit = islands.findIndex((a) => a.hash === '#weights')
 const routes = Array.from(map.querySelectorAll<SVGPathElement>('.course'))
 const lengths = routes.map((leg) => leg.getTotalLength())
+const flock = map.querySelector<SVGGElement>('.flock')!
+const spray = map.querySelector<SVGGElement>('.spray')!
+const ripple = map.querySelector<SVGGElement>('.ripple')!
+const reflection = map.querySelector<SVGGElement>('.reflection')!
+const leaves = map.querySelector<SVGGElement>('.leaves')!
+const pair = leaves.querySelectorAll<SVGGElement>('.leaf')
 const spokes = map.querySelector<SVGGElement>('.spokes')!
 const beacon = map.querySelector<SVGPathElement>('.beacon')!
 const boat = map.querySelector<SVGGElement>('.boat')!
@@ -95,17 +101,57 @@ function draw(now: number, snap = false) {
   grip.setAttribute('transform', `rotate(${angle})`)
   gondola.setAttribute('transform', `translate(${cabin.x} ${cabin.y})`)
   const p = routes[leg]!.getPointAtLength(t * lengths[leg]!)
-  // Local movements follow only the nearby legs, sharing the boat's easing.
-  if (!reduce.matches) {
-    spokes.setAttribute('transform', `rotate(${Math.min(position, 2) * 88})`)
-    const bearing =
-      leg === routes.length - 1 ? (Math.atan2(p.y - 1303, p.x - 385) * 180) / Math.PI : 9.37
-    beacon.setAttribute('transform', `rotate(${bearing})`)
-  } else {
-    spokes.setAttribute('transform', 'rotate(0)')
-    beacon.setAttribute('transform', 'rotate(9.37)')
-  }
+  scenery(reduce.matches ? 0 : position, p)
   boat.setAttribute('transform', `translate(${p.x} ${p.y})`)
+}
+// Avoid repainting distant islands while only one scene changes.
+function setAttributeIfChanged(el: SVGElement, name: string, value: string) {
+  if (el.getAttribute(name) !== value) el.setAttribute(name, value)
+}
+// Each detail only moves while the boat is nearby. Use the same eased position
+// for all of them, so they stay in sync when scrolling backwards or jumping.
+function scenery(at: number, boatPoint: DOMPoint) {
+  const near = (island: number) => Math.max(0, Math.min(1, at - island + 0.5))
+  const flight = Math.min(at / 1.25, 1)
+  setAttributeIfChanged(
+    flock,
+    'transform',
+    `translate(${flight * 236} ${-32 * Math.sin(Math.PI * flight) + flight * 45})`,
+  )
+  setAttributeIfChanged(spokes, 'transform', `rotate(${Math.min(at, 2) * 88})`)
+
+  const flow = near(2)
+  setAttributeIfChanged(spray, 'stroke-dashoffset', String(-132 * flow))
+  setAttributeIfChanged(ripple, 'transform', `translate(0 ${flow * 15})`)
+  setAttributeIfChanged(ripple, 'opacity', String(0.75 * Math.sin(Math.PI * flow)))
+
+  const alignment = Math.sin(Math.PI * near(4))
+  setAttributeIfChanged(
+    reflection,
+    'transform',
+    `translate(381 217) scale(1 ${0.32 + 0.68 * alignment})`,
+  )
+  setAttributeIfChanged(reflection, 'opacity', String(0.15 + 0.44 * alignment))
+
+  // Two leaves trace opposite sides of a helix beside the twisted trunk.
+  const fall = Math.max(0, Math.min(1, (at - 4.25) / 1.5))
+  setAttributeIfChanged(leaves, 'opacity', String(Math.min(1, fall * 7, (1 - fall) * 7)))
+  if (fall > 0 && fall < 1)
+    pair.forEach((leaf, i) => {
+      const phase = Math.PI * (fall * 3 + i)
+      const x = 117 - 82 * fall + Math.cos(phase) * 32
+      const y = 131 + 139 * fall + Math.sin(phase) * 9
+      setAttributeIfChanged(
+        leaf,
+        'transform',
+        `translate(${x} ${y}) rotate(${Math.cos(phase) * 45}) scale(${0.82 + 0.18 * Math.sin(phase)})`,
+      )
+    })
+  const bearing =
+    at >= routes.length - 1
+      ? (Math.atan2(boatPoint.y - 1303, boatPoint.x - 385) * 180) / Math.PI
+      : 9.37
+  setAttributeIfChanged(beacon, 'transform', `rotate(${bearing})`)
 }
 function schedule() {
   if (!frame) frame = requestAnimationFrame(draw)

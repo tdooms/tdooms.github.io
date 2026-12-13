@@ -5,7 +5,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   const blog = page.locator('#blog')
   await expect(
     blog.locator('a[href="https://www.goodfire.com/research/primer-steering"] h3'),
-  ).toHaveText('Primer with Basecamp Research')
+  ).toHaveText('Designing therapeutic peptides with multi-property control')
   await expect(page.locator('.terrain')).toBeInViewport()
   await expect(page.locator('.profile h1')).toBeInViewport()
   const topics = page.locator('.journal section')
@@ -35,9 +35,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(topics.locator('.place-name')).toHaveText(
     await page.locator('.island span').allTextContents(),
   )
-  // The only inline illustrations are compact thumbnails. Keep link arrows out of the rows.
-  await expect(page.locator('.journal .record svg:not(.miniature)')).toHaveCount(0)
-  await expect(page.locator('.journal .record svg.miniature[aria-hidden="true"]')).toHaveCount(8)
+  await expect(page.locator('.journal .record svg')).toHaveCount(0)
   await expect(page.locator('main')).not.toContainText('Welcome to my new website')
   await expect(topics.first().getByRole('img')).toHaveCount(2)
   await expect(page.locator('#cpp .record')).toHaveCount(2)
@@ -63,7 +61,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
     page.locator('#life-sciences').getByRole('link', { name: /Pathogenicity prediction/ }),
   ).toHaveAttribute('href', '/research/evee')
   await expect(
-    page.locator('#life-sciences').getByRole('link', { name: /Basecamp/ }),
+    page.locator('#life-sciences').getByRole('link', { name: /Steering peptide generation/ }),
   ).toHaveAttribute('href', 'https://www.goodfire.com/research/primer-steering')
   await page.reload()
   await expect(marks).toHaveText('Helix Grove')
@@ -116,7 +114,7 @@ test('the timeline stays chronological and the map follows the writing', async (
   // Primer was published after the safety posts, as a follow-up to the
   // earlier life-sciences work. Keep it in its original research chapter.
   const primer = page.locator('#life-sciences li:last-child .record')
-  await expect(primer).toHaveText(/Primer with Basecamp/)
+  await expect(primer).toHaveText(/Steering peptide generation/)
   await expect(primer.locator('time')).toHaveAttribute('datetime', '2026-12-10')
   await expect(primer).toHaveAttribute('href', 'https://www.goodfire.com/research/primer-steering')
   await expect(page.locator('#life-sciences p')).toContainText('I joined Goodfire.')
@@ -130,7 +128,7 @@ test('the timeline stays chronological and the map follows the writing', async (
   await expect(page.locator('#life-sciences .record-title')).toHaveText([
     'Covariance pooling',
     'Pathogenicity prediction',
-    'Primer with Basecamp',
+    'Steering peptide generation',
   ])
   // Research topics overlap, so verify both topic order and the dates in each list.
   const records = page.locator('.journal li:first-child .record')
@@ -189,16 +187,14 @@ test('the timeline stays chronological and the map follows the writing', async (
     'href',
     '/research/tokenized',
   )
-  const writeup = paired.getByRole('link', { name: /blog post/i })
+  const writeup = paired.getByRole('link', { name: /blog on tokenized autoencoders/i })
   await expect(writeup).toHaveAttribute('href', /^https:\/\/www\.lesswrong\.com\//)
   await expect(writeup).toHaveAttribute('target', '_blank')
   await expect(page.locator('#geometry a[href="/bae"]')).toHaveCount(1)
   await expect(page.locator('#safety a[href*="kimi"]')).toHaveAttribute('target', '_blank')
 })
 
-test('timeline has exactly two illustration and type sizes across all kinds of work', async ({
-  page,
-}) => {
+test('timeline has two sizes and only headline works use covers', async ({ page }) => {
   await page.goto('/')
   const journal = page.locator('.journal')
   await expect(journal.locator('#safety .headline')).toHaveCount(2)
@@ -207,7 +203,9 @@ test('timeline has exactly two illustration and type sizes across all kinds of w
   )
   const dash = journal.locator('a[href="/blog/bazinga"]')
   await expect(dash.locator('.record-title')).toHaveText('Bazinga emdash')
-  await expect(dash.locator('svg.miniature')).toHaveCount(1)
+  await expect(dash.locator('img,svg')).toHaveCount(0)
+  await expect(journal.locator('li:not(.headline) .record')).toHaveCount(8)
+  await expect(journal.locator('li:not(.headline) img')).toHaveCount(0)
   await expect(page.locator('#blog a[href="/blog/bazinga"] img')).toHaveCount(1)
   for (const width of [320, 390, 800, 1536, 1920]) {
     await page.setViewportSize({ width, height: 850 })
@@ -215,12 +213,12 @@ test('timeline has exactly two illustration and type sizes across all kinds of w
       await document.fonts.ready
       return rows.map((row) => {
         const featured = row.parentElement!.classList.contains('headline')
-        const art = row.querySelectorAll(featured ? 'img' : 'svg.miniature')
+        const art = row.querySelectorAll('img')
         const title = row.querySelector('.record-title')!
-        if (art.length !== 1)
-          throw Error('Missing or duplicate illustration for ' + title.textContent)
+        if (art.length !== Number(featured))
+          throw Error('Unexpected cover count for ' + title.textContent)
         return [
-          Math.round(art[0]!.getBoundingClientRect().width),
+          Math.round(art[0]?.getBoundingClientRect().width ?? 0),
           getComputedStyle(title).fontSize,
           Math.round(row.getBoundingClientRect().height),
         ]
@@ -228,6 +226,41 @@ test('timeline has exactly two illustration and type sizes across all kinds of w
     })
     for (const i of [0, 1, 2]) expect(new Set(sizes.map((r) => r[i])).size).toBe(2)
   }
+})
+
+test('island details follow nearby sections and stay still with reduced motion', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const sea = page.locator('.terrain')
+  const birds = sea.locator('.flock')
+  const falls = sea.locator('.spray')
+  const arch = sea.locator('.reflection')
+  const leaves = sea.locator('.leaves')
+  const start = await birds.getAttribute('transform')
+  const visit = async (name: string) => {
+    await page
+      .locator('.journal #' + name)
+      .evaluate((section) => section.scrollIntoView({ behavior: 'instant' }))
+  }
+  await visit('learning')
+  await expect(birds).not.toHaveAttribute('transform', start!)
+  await expect
+    .poll(async () => Number(await falls.getAttribute('stroke-dashoffset')))
+    .toBeLessThan(-60)
+  await visit('geometry')
+  await expect.poll(async () => Number(await arch.getAttribute('opacity'))).toBeGreaterThan(0.56)
+  await visit('life-sciences')
+  await expect(leaves).toHaveAttribute('opacity', '1')
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(leaves).toHaveAttribute('opacity', '0')
+  await expect(birds).toHaveAttribute('transform', start!)
+  await expect(falls).toHaveAttribute('stroke-dashoffset', '0')
+  const quiet = await arch.getAttribute('transform')
+  await visit('geometry')
+  await expect(sea.locator('[aria-current]')).toHaveText('Manifold Arch')
+  await expect(arch).toHaveAttribute('transform', quiet!)
 })
 
 test('the full map stays still on the left as the boat and lift move', async ({ page }) => {

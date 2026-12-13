@@ -1,0 +1,512 @@
+/* Both panels use the same native page scroll. On phones the chart sits above the text. */
+.voyage {
+  --paper: #fff9ed;
+  --ink: #173b3d;
+  --course: #b24123;
+  --chart: var(--day);
+  --route: #592d24;
+  --gutter: clamp(2rem, 4.5vw, 7rem);
+  --panel: 43vw;
+  --top: 6rem;
+  --bottom: 6rem;
+  --map-height: 0px;
+  --view: calc(100svh - var(--top) - var(--bottom) - var(--map-height));
+  color: var(--ink);
+  padding: calc(var(--top) + var(--map-height)) 0 var(--bottom);
+}
+[data-theme='dark'] .voyage {
+  --paper: var(--color-base-100);
+  --chart: var(--night);
+  --course: #ffc174;
+  --route: #ffefc3;
+  color: var(--color-base-content);
+}
+.voyage::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: var(--paper);
+}
+.voyage header,
+.voyage nav {
+  position: fixed;
+  z-index: 3;
+  left: 0;
+  display: flex;
+  align-items: center;
+}
+.voyage [hidden] {
+  display: none;
+}
+.voyage header {
+  inset: 0 0 auto;
+  height: var(--top);
+  padding: 0 var(--gutter);
+  justify-content: space-between;
+  padding-right: 2rem;
+  pointer-events: none;
+}
+.voyage header > * {
+  pointer-events: auto;
+}
+.voyage .signature,
+.map-tools,
+.voyage .expand,
+.voyage .read,
+.voyage .step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.voyage .signature {
+  font: 500 1.4rem/1 var(--font-serif);
+  letter-spacing: -0.04em;
+}
+.voyage .signature svg {
+  color: var(--color-secondary);
+  width: 2.2rem;
+}
+.map-tools {
+  gap: 1rem;
+  background: var(--paper);
+  padding: 0.25rem 0.25rem 0.25rem 1rem;
+  color: var(--color-base-content);
+  border-radius: 2rem;
+}
+.voyage button {
+  cursor: pointer;
+}
+.voyage .expand {
+  font-weight: 500;
+  font-size: 0.9375rem;
+  padding: 0.6rem 0;
+}
+.voyage .expand:hover,
+.voyage .signature:hover,
+.voyage .read:hover {
+  color: var(--color-primary);
+}
+
+.voyage .sea {
+  position: fixed;
+  inset: 0 0 0 var(--panel);
+  overflow: clip;
+  container-type: size;
+  background: var(--paper);
+}
+.voyage .terrain {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: max(110%, 60cqh);
+  aspect-ratio: 1/2;
+  background: var(--chart) no-repeat center / 100% 100%;
+}
+.atlas-art {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.shipping,
+.sailed {
+  stroke-width: 2.35;
+  stroke-linecap: round;
+}
+.shipping {
+  stroke: var(--route);
+  opacity: 0.76;
+  stroke-dasharray: 4 9;
+}
+.sailed {
+  stroke: var(--course);
+}
+.voyage .island {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 44px;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+}
+.voyage .island[inert] {
+  visibility: hidden;
+}
+.voyage .island span {
+  font: 500 clamp(0.81rem, 1.1vw, 1.15rem)/1.1 var(--font-serif);
+  padding: 0.36em 0.69em 0.31em;
+  background: #17373bed;
+  color: #fff5db;
+  border-radius: 3px;
+  letter-spacing: 0.035em;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px #14252c25;
+}
+.voyage .island[aria-current] span,
+.voyage .island:hover span,
+.voyage .island:focus-visible span {
+  color: #173136;
+  background: #fff7e6;
+  box-shadow:
+    0 0 0 2px #b24123,
+    0 3px 9px #14252c44;
+}
+.voyage .island:focus-visible {
+  outline-color: #fff;
+}
+.voyage .journal {
+  margin-left: var(--gutter);
+  width: calc(var(--panel) - 2 * var(--gutter));
+  max-width: 36rem;
+  position: relative;
+}
+.journal section {
+  display: grid;
+  align-items: center;
+  min-height: var(--view);
+  padding-block: 2rem;
+  scroll-margin-top: calc(var(--top) + var(--map-height));
+}
+.journal section:focus {
+  outline: none;
+}
+.voyage .topic {
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font: 500 0.8rem/1.3 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.voyage .topic i {
+  width: 2.5rem;
+  border-top: 1px solid currentColor;
+}
+.voyage h2 {
+  margin: 1.25rem 0 1.5rem;
+  font: 500 clamp(2.25rem, 3.7vw, 4.8rem)/1.06 var(--font-serif);
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.voyage p {
+  max-width: 26em;
+  font-size: clamp(1rem, 1.28vw, 1.22rem);
+  line-height: 1.6;
+  margin-top: 0.85em;
+  text-wrap: pretty;
+}
+.voyage .read {
+  font-size: 1rem;
+  font-weight: 500;
+  margin-top: 1.4rem;
+  color: var(--color-secondary);
+  border-bottom: 1px solid;
+  padding-block: 0.3rem;
+}
+.voyage .read svg {
+  width: 0.84em;
+}
+.voyage time {
+  font: 400 0.81rem var(--font-mono);
+  margin-left: 1rem;
+}
+.voyage nav {
+  padding: 0 var(--gutter);
+  bottom: 0;
+  height: var(--bottom);
+  gap: 1rem;
+}
+.voyage .step {
+  width: 2.55rem;
+  height: 2.55rem;
+  border: 1px solid color-mix(in oklab, currentColor 35%, transparent);
+  border-radius: 100%;
+  justify-content: center;
+}
+.voyage .step:not([href]) {
+  opacity: 0.3;
+}
+.voyage .step[href]:hover {
+  color: var(--paper);
+  background: var(--color-secondary);
+}
+.voyage .progress {
+  display: flex;
+  gap: 3px;
+}
+.voyage .progress a {
+  width: clamp(1.5rem, 1.93vw, 2.5rem);
+  height: 44px;
+  display: grid;
+  align-items: center;
+}
+.voyage .progress a::before {
+  content: '';
+  height: 2px;
+  background: currentColor;
+  opacity: 0.25;
+}
+.voyage .progress a:hover::before,
+.voyage .progress a[aria-current]::before {
+  background: var(--course);
+  height: 3px;
+  opacity: 1;
+}
+.voyage .hint {
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.voyage dialog {
+  margin: auto;
+  background: var(--paper);
+  color: var(--color-base-content);
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0;
+  width: min(96vw, 47svh);
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+}
+.voyage dialog::backdrop {
+  background: #061717cb;
+}
+body:has(.voyage dialog[open]) {
+  overflow: hidden;
+}
+.voyage dialog form {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 2;
+}
+.voyage dialog button {
+  background: var(--paper);
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 100%;
+}
+.voyage .chart {
+  aspect-ratio: 1/2;
+  position: relative;
+}
+.voyage .chart .terrain {
+  transform: none !important;
+  width: 100%;
+}
+.voyage .chart .island span {
+  font-size: clamp(0.68rem, 1.5svh, 1rem);
+}
+.voyage .chart .shipping,
+.voyage .chart .sailed {
+  stroke-width: 3.5;
+}
+.voyage .chart .shipping {
+  stroke-dasharray: 7 10;
+}
+/* Fade the reading column at the controls without repainting a mask on scroll. */
+@media (min-width: 861px) and (min-height: 561px) {
+  .voyage header::before,
+  .voyage nav::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    width: var(--panel);
+    height: calc(100% + 1rem);
+    pointer-events: none;
+    z-index: -1;
+    background: linear-gradient(var(--paper) 65%, transparent);
+  }
+  .voyage header::before {
+    top: 0;
+  }
+  .voyage nav::before {
+    bottom: 0;
+    transform: rotate(180deg);
+    width: var(--panel);
+  }
+}
+@media (min-width: 861px) and (max-width: 1170px) {
+  .voyage .hint {
+    display: none;
+  }
+  .voyage nav {
+    gap: 0.6rem;
+  }
+}
+@media (max-width: 860px) {
+  .voyage {
+    --gutter: clamp(1.3rem, 6vw, 3rem);
+    --top: 3.65rem;
+    --bottom: 4rem;
+    --map-height: clamp(8.5rem, calc(58svh - 10.5rem), 27rem);
+    --panel: 100%;
+  }
+
+  .voyage header {
+    padding-right: var(--gutter);
+    background: var(--paper);
+  }
+  .voyage .signature {
+    font-size: 1.1rem;
+    gap: 0.35rem;
+  }
+  .voyage .signature svg {
+    width: 1.7rem;
+  }
+  .map-tools {
+    gap: 0.9rem;
+    padding: 0;
+  }
+  .voyage .expand {
+    font-size: 0.85rem;
+    gap: 0.35rem;
+  }
+  .voyage .sea {
+    inset: var(--top) 0 auto;
+    height: var(--map-height);
+    background: var(--paper);
+
+    z-index: 2;
+  }
+  .voyage .sea .terrain {
+    width: max(103%, 85cqh);
+  }
+  .voyage .island span {
+    font-size: 0.8rem;
+  }
+  .voyage .journal {
+    margin: auto;
+    width: min(calc(100% - 2 * var(--gutter)), 34rem);
+  }
+  .journal section {
+    padding-block: 1.65rem;
+  }
+  .voyage h2 {
+    font-size: clamp(2rem, 7vw, 2.6rem);
+    margin: 0.65rem 0 0.85rem;
+  }
+  .voyage .topic {
+    font-size: 0.73rem;
+  }
+  .voyage p {
+    font-size: 1rem;
+    line-height: 1.43;
+    margin-top: 0.65rem;
+  }
+  .voyage .read {
+    font-size: 0.93rem;
+    margin-top: 0.82rem;
+  }
+  .voyage nav {
+    background: var(--paper);
+    width: 100%;
+    justify-content: center;
+    gap: 0.6rem;
+    border-top: 1px solid var(--color-base-300);
+  }
+  .voyage .hint {
+    display: none;
+  }
+  .voyage .step {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+  .voyage .progress a {
+    width: clamp(1.5rem, 6.5vw, 3rem);
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .voyage {
+    --panel: 50vw;
+    --map-height: 0px;
+    --bottom: 3.4rem;
+    --top: 3.5rem;
+    --gutter: 1.5rem;
+  }
+  .voyage .sea {
+    inset: var(--top) 0 var(--bottom) 50%;
+    height: auto;
+  }
+  .voyage .journal {
+    margin-left: var(--gutter);
+    width: calc(50% - var(--gutter) - 1rem);
+  }
+  .voyage h2 {
+    font-size: 1.65rem;
+    margin: 0.6rem 0;
+  }
+  .voyage p {
+    font-size: 0.9rem;
+  }
+  .voyage header,
+  .voyage nav {
+    background: var(--paper);
+  }
+}
+@media (max-width: 360px) {
+  .voyage .expand svg {
+    display: none;
+  }
+  .map-tools {
+    gap: 0.5rem;
+  }
+  .voyage time {
+    margin-left: 0.5rem;
+  }
+}
+@media print {
+  .voyage .sea,
+  .voyage header,
+  .voyage nav,
+  .voyage::before {
+    display: none;
+  }
+  .voyage,
+  .voyage .journal,
+  .journal section {
+    margin: 0;
+    padding: 0;
+    width: auto;
+    min-height: 0;
+  }
+  .journal section {
+    break-inside: avoid;
+    margin-bottom: 2rem;
+  }
+}
+
+.voyage .read {
+  scroll-margin-block: calc(var(--map-height) + var(--top) + 1rem) calc(var(--bottom) + 1rem);
+}
+@media (max-width: 360px) {
+  .voyage .topic {
+    font-size: 0.69rem;
+  }
+  .voyage .read {
+    font-size: 0.84rem;
+  }
+  .voyage nav {
+    padding: 0 0.6rem;
+  }
+  .voyage h2 {
+    font-size: 1.72rem;
+  }
+  .voyage p {
+    font-size: 0.95rem;
+  }
+}
+@media (max-height: 560px) {
+  .voyage dialog {
+    width: min(19rem, 90vw);
+    max-height: 94svh;
+    overflow: auto;
+  }
+  .voyage dialog form {
+    position: sticky;
+    top: 0.5rem;
+    height: 0;
+    text-align: right;
+    margin-right: 0.5rem;
+  }
+}

@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 42 36" fill="none" stroke="#35644e" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
-  <style>@media(prefers-color-scheme:dark){svg{stroke:#9ee8b9}circle{fill:#f1bf7c}}</style>
-  <circle cx="29" cy="9" r="5.5" fill="#b06632" stroke="none" />
-  <path d="M3 26 15 6l12 20M7 26l8-13 8 13M11 26l4-6.5 4 6.5M15 26v4M25 22l4-6 6.5 10M5 30h23m4 0h5m-9-4h11" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
+<style>
+svg{color:#21544a} circle{fill:#be592c}
+@media(prefers-color-scheme:dark){svg{color:#9ee8b9}circle{fill:#ffc67b}}
+</style>
+<circle cx="32.5" cy="13" r="6.5"/>
+<path fill="currentColor" fill-rule="evenodd" d="M3 40v-3h3V20h1v-5l2 1V9l2-4 1-5 1 5 2 4v7l2-1v5h1v6l4-5 4 5v-3h2v2h3v-2h2v5h5l4 6v6H3ZM10.7 10v6h2.6v-6L12 8ZM9 20v6h2v-6l-1-1zm4 0v6h2v-6l-1-1zM9 30v7h2v-7zm4 0v7h2v-7zm7 7h4v-5l-2-2-2 2zm8-6v6h2v-6zm6 2v4h2v-4z"/>
 </svg>

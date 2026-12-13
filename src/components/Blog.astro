@@ -21,17 +21,17 @@ const formattedDate = formatDate(date)
   href={link}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
-  class="publication-card card h-full rounded-lg"
+  class="publication-card"
 >
   <BlogCover {slug} />
-  <div class="card-body flex-1 gap-1 p-0 pt-3">
+  <div class="flex flex-col gap-1 pt-3">
     <div class="flex items-center justify-between gap-3">
       <time datetime={date} class="text-base-content/75 font-mono text-xs">
         {formattedDate}
       </time>
       {external && <Icon icon={faArrowUpRightFromSquare} class="text-base-content/65 text-xs" />}
     </div>
-    <h3 class="card-title font-serif text-[1.35rem] leading-tight font-medium tracking-tight text-balance">
+    <h3 class="font-serif text-[1.35rem] leading-tight font-medium tracking-tight text-balance">
       {title}
     </h3>
   </div>

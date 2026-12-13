@@ -75,13 +75,13 @@
 >
   <nav aria-label="breadcrumb" class="flex shrink-0 items-center gap-3">
     <div class="flex items-center">
-      <a href="/" class="btn btn-ghost btn-square btn-sm text-base-content/65" aria-label="Home">
+      <a href="/" class="icon-button text-base-content/65" aria-label="Home">
         <Icon icon={faHouse} class="h-4 w-4" />
       </a>
       {#if route.compositeId}
         <a
           href={overviewHref}
-          class="btn btn-ghost btn-square btn-sm text-base-content/65"
+          class="icon-button text-base-content/65"
           aria-label={query.trim() ? 'Back to results' : 'Atlas overview'}
           title={query.trim() ? 'Back to results' : 'Atlas overview'}
         >
@@ -150,7 +150,7 @@
   <!-- At md and above, this group aligns with the 20rem results sidebar. -->
   <div class="flex w-56 min-w-0 items-center gap-2 pr-3 sm:w-64 md:w-80">
     <label
-      class="input bg-base-200 border-base-200 focus-within:bg-base-100 focus-within:border-base-300 flex-1"
+      class="border-base-200 bg-base-200 focus-within:bg-base-100 focus-within:outline-primary flex h-10 min-w-0 flex-1 items-center gap-2 rounded border px-3 text-sm focus-within:outline-2"
     >
       <svg
         class="h-4 w-4 opacity-60"
@@ -172,11 +172,12 @@
         oninput={onInput}
         onkeydown={onKey}
         type="search"
+        class="h-full min-w-0 flex-1 outline-none"
         placeholder="search descriptions…"
         aria-label="search composite descriptions"
       />
-      <kbd class="kbd kbd-sm hidden lg:inline-flex" aria-hidden="true">⌘/Ctrl K</kbd>
+      <kbd class="hidden lg:inline-flex" aria-hidden="true">⌘/Ctrl K</kbd>
     </label>
-    <ThemeToggle class="btn-square btn-sm text-base-content/65 shrink-0" />
+    <ThemeToggle class="text-base-content/65" />
   </div>
 </header>

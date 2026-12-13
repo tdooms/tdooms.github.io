@@ -19,7 +19,6 @@
   let index = $state(1)
   let model = $state<ModelType>('noise-strong')
 
-  const isIndexActive = (num: number): boolean => index === num
   const isModelActive = (category: Category, intensity: Intensity): boolean =>
     model === `${category.prefix}-${intensity.value}`
 
@@ -80,17 +79,17 @@
 
 <section aria-label="Eigenvector browser" class="not-prose flex flex-col gap-6 md:flex-row">
   <ul
-    class="menu bg-base-100 rounded-box grid w-full shrink-0 grid-cols-3 gap-1 p-4 shadow-md md:flex md:w-56"
+    class="bg-base-100 grid w-full shrink-0 grid-cols-3 gap-1 rounded-lg p-4 text-sm leading-[inherit] shadow-md md:flex md:w-56 md:flex-col"
   >
     {#each categories as category (category.prefix)}
-      <li class="menu-title col-span-3">
+      <li class="text-base-content/75 col-span-3 px-3 py-2 font-semibold">
         <span>{category.label}</span>
       </li>
       {#each intensities as intensity (intensity.value)}
         <li>
           <button
             type="button"
-            class:menu-active={isModelActive(category, intensity)}
+            class="hover:bg-base-200 aria-pressed:bg-base-content aria-pressed:text-base-100 w-full cursor-pointer rounded px-2 py-1.5 md:px-3 md:text-left"
             aria-pressed={isModelActive(category, intensity)}
             aria-label={`${category.label}: ${intensity.label}`}
             onclick={() => setModel(category, intensity)}
@@ -105,38 +104,25 @@
   <div class="min-w-0 flex-1">
     <div class="mb-6 flex flex-wrap items-center justify-center gap-6">
       <h3 class="text-xl font-bold">Positive</h3>
-      <div class="tabs tabs-box">
-        {#each [1, 2, 3, 4, 5] as i (i)}
-          <button
-            type="button"
-            class="tab"
-            class:tab-active={isIndexActive(i)}
-            aria-pressed={isIndexActive(i)}
-            aria-label={`Positive eigenvector ${i}`}
-            onclick={() => setIndex(i)}
-          >
-            {i}
-          </button>
-        {/each}
-      </div>
-      <div class="tabs tabs-box">
-        {#each [5, 4, 3, 2, 1] as i (`neg-${i}`)}
-          <button
-            type="button"
-            class="tab"
-            class:tab-active={isIndexActive(-i)}
-            aria-pressed={isIndexActive(-i)}
-            aria-label={`Negative eigenvector ${i}`}
-            onclick={() => setIndex(-i)}
-          >
-            {i}
-          </button>
-        {/each}
-      </div>
+      {#each [1, -1] as sign}
+        <div class="bg-base-200 flex rounded-lg p-1 text-sm">
+          {#each sign > 0 ? [1, 2, 3, 4, 5] : [5, 4, 3, 2, 1] as i}
+            <button
+              type="button"
+              class="text-base-content/75 hover:text-base-content aria-pressed:bg-base-100 aria-pressed:text-base-content h-10 cursor-pointer rounded px-3 aria-pressed:shadow-sm"
+              aria-pressed={index === sign * i}
+              aria-label={`${sign > 0 ? 'Positive' : 'Negative'} eigenvector ${i}`}
+              onclick={() => setIndex(sign * i)}
+            >
+              {i}
+            </button>
+          {/each}
+        </div>
+      {/each}
       <h3 class="text-xl font-bold">Negative</h3>
     </div>
 
-    <div class="card bg-base-100 p-6 shadow-md">
+    <div class="bg-base-100 rounded-lg p-6 shadow-md">
       <img
         src={`/eigenvectors/${model}/${index > 0 ? 'pos' : 'neg'}${Math.abs(index)}.svg`}
         alt={`Eigenvector ${model} index ${index}`}

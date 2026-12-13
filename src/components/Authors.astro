@@ -1,4 +1,6 @@
 ---
+import Tooltip from './Tooltip.astro'
+
 interface Props {
   authors: string[]
 }
@@ -6,7 +8,7 @@ interface Props {
 const { authors } = Astro.props
 ---
 
-<p class="text-base-content/75">
+<p class="relative text-base-content/75">
   {authors.map((author, i) => {
     const equal = author.endsWith('*')
     const name = equal ? author.slice(0, -1) : author
@@ -16,9 +18,12 @@ const { authors } = Astro.props
         <span class:list={[name === 'Thomas Dooms' && 'text-base-content font-semibold']}>
           {name}
           {equal && (
-            <span class="tooltip tooltip-bottom" data-tip="Equal contribution">
-              <sup class="text-primary">*</sup>
-            </span>
+            <Tooltip id={`contribution-${i}`} below>
+              <sup slot="trigger" class="text-primary">
+                *
+              </sup>
+              Equal contribution
+            </Tooltip>
           )}
         </span>
       </>

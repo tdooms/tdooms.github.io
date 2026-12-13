@@ -39,17 +39,8 @@
   // we mask the toggle when it doesn't.
   let clusterToggleEffective = $derived(manifoldState.clusterMode && !!points.clusters)
 
-  // One source of truth for the bottom-bar circle buttons — `info` (the two
-  // popover-only triggers, never pressed) and `toggle(active)` (the three
-  // state-bearing buttons whose look diverges on press).
-  const infoBtn =
-    'btn btn-circle btn-sm bg-base-200 border-base-300 text-base-content/70 hover:bg-base-300 hover:text-base-content'
-  const toggleBtn = (active: boolean) =>
-    `btn btn-circle btn-sm border-base-300 ${
-      active
-        ? 'bg-base-content/10 text-base-content hover:bg-base-content/15'
-        : 'bg-base-200 text-base-content/70 hover:bg-base-300 hover:text-base-content'
-    }`
+  const plotControl =
+    'icon-button rounded-full border border-base-300 bg-base-200 text-base-content/70 hover:bg-base-300 hover:text-base-content aria-pressed:bg-base-content/10 aria-pressed:text-base-content'
 </script>
 
 <svelte:head>
@@ -111,7 +102,7 @@
            ``Manifold`` component; the visible legend is colocated with the
            other corner buttons so users find it without hunting. -->
         <HoverCard side="top" align="start" label="Keyboard navigation">
-          <span class={infoBtn}>
+          <span class={plotControl}>
             <svg
               xmlns="http://www.w3.org/2000/svg"
               width="14"
@@ -134,15 +125,15 @@
             <HoverHeader label="navigation" code="keyboard" />
             <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-xs">
               <dt class="font-mono">
-                <kbd class="kbd kbd-xs">W</kbd> <kbd class="kbd kbd-xs">S</kbd>
+                <kbd>W</kbd> <kbd>S</kbd>
               </dt>
               <dd class="text-base-content/70 self-center">forward / back</dd>
               <dt class="font-mono">
-                <kbd class="kbd kbd-xs">A</kbd> <kbd class="kbd kbd-xs">D</kbd>
+                <kbd>A</kbd> <kbd>D</kbd>
               </dt>
               <dd class="text-base-content/70 self-center">strafe left / right</dd>
               <dt class="font-mono">
-                <kbd class="kbd kbd-xs">Q</kbd> <kbd class="kbd kbd-xs">E</kbd>
+                <kbd>Q</kbd> <kbd>E</kbd>
               </dt>
               <dd class="text-base-content/70 self-center">down / up</dd>
             </dl>
@@ -153,7 +144,7 @@
           {/snippet}
         </HoverCard>
         <HoverCard side="top" align="start" label="Sampling information">
-          <span class={infoBtn}>
+          <span class={plotControl}>
             <!-- Scattered-dots icon — denser-near-edges to evoke importance-weighted sampling. -->
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -187,7 +178,7 @@
            and polar angle stay fixed; just azimuth advances. -->
         <button
           type="button"
-          class={toggleBtn(manifoldState.autoRotate)}
+          class={plotControl}
           aria-pressed={manifoldState.autoRotate}
           aria-label="toggle auto-rotate"
           onclick={() => (manifoldState.autoRotate = !manifoldState.autoRotate)}
@@ -214,7 +205,7 @@
         {#if points.clusters}
           <button
             type="button"
-            class={toggleBtn(manifoldState.clusterMode)}
+            class={plotControl}
             aria-pressed={manifoldState.clusterMode}
             aria-label="toggle cluster colouring"
             onclick={() => (manifoldState.clusterMode = !manifoldState.clusterMode)}
@@ -244,7 +235,7 @@
            three-axis glyph speaks for itself. -->
         <button
           type="button"
-          class={toggleBtn(manifoldState.axesVisible)}
+          class={plotControl}
           aria-pressed={manifoldState.axesVisible}
           aria-label="toggle eigenvalue axes"
           onclick={() => (manifoldState.axesVisible = !manifoldState.axesVisible)}

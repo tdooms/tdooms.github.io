@@ -53,7 +53,7 @@ test('invalid composite IDs do not load a different composite', async ({ page })
   await expect(page.locator('canvas[aria-label*="3D scatter"]')).toHaveCount(0)
   await page.getByRole('link', { name: 'Atlas overview', exact: true }).click()
   await expect(page.locator('aside').getByRole('link')).toHaveCount(2)
-  await expect(page.locator('.alert-error')).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
 test('Atlas search filters live and copied composite links open independently', async ({

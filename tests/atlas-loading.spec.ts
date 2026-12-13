@@ -86,7 +86,7 @@ test('an incomplete index fails instead of inventing zero-valued statistics', as
     }),
   )
   await page.goto('/bae/')
-  await expect(page.locator('.alert-error')).toContainText('Invalid index column: density')
+  await expect(page.getByRole('alert')).toContainText('Invalid index column: density')
   await expect(page.locator('main canvas')).toHaveCount(0)
 })
 
@@ -101,7 +101,7 @@ test('a failed cluster service is surfaced rather than treated as absent annotat
     }),
   )
   await page.goto('/bae/?composite=1627')
-  await expect(page.locator('.alert-error')).toContainText('500')
+  await expect(page.getByRole('alert')).toContainText('500')
   await expect(page.locator('canvas[aria-label*="3D scatter"]')).toHaveCount(0)
 })
 
@@ -172,5 +172,5 @@ test('changing the selected view cancels its unfinished data request', async ({ 
   release()
   await page.getByRole('link', { name: /Beta contexts/ }).click()
   await expect(page.getByRole('heading', { name: 'Beta contexts' })).toBeVisible()
-  await expect(page.locator('.alert-error')).toHaveCount(0)
+  await expect(page.getByRole('alert')).toHaveCount(0)
 })

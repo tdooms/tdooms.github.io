@@ -3,7 +3,7 @@
 // PointsData ─ rendered by Manifold.svelte; produced by manifold.ts:dequantize
 // Composite  ─ one row of the global index
 // Meta       ─ JSON metadata for the selected composite
-// Theme      ─ resolved daisyUI/Tailwind colour tokens
+// Theme      ─ resolved Tailwind colour tokens
 
 export interface Composite {
   id: number
@@ -52,8 +52,6 @@ export interface Theme {
   base200: string
   base300: string
   baseContent: string
-  error: string
-  warning: string
   primarySoft: string
   muted: string
   faint: string

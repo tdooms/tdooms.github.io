@@ -55,7 +55,7 @@
       View values <span class="sr-only">for firing distribution</span>
     </summary>
     {#if histogramOpen}
-      <table class="table-xs table w-full table-fixed [&_td]:break-all">
+      <table class="values-table">
         <caption class="sr-only">
           Firing distribution values, rounded to six significant digits
         </caption>
@@ -92,7 +92,7 @@
       View values <span class="sr-only">for eigenvalue spectrum</span>
     </summary>
     {#if spectrumOpen}
-      <table class="table-xs table w-full table-fixed [&_td]:break-all">
+      <table class="values-table">
         <caption class="sr-only">
           Eigenvalue spectrum values, relative to the largest absolute eigenvalue, rounded to six
           significant digits

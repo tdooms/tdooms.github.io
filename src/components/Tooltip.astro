@@ -1,0 +1,27 @@
+---
+interface Props {
+  id: string
+  below?: boolean
+}
+const { id, below = false } = Astro.props
+---
+
+<span class="tooltip group inline-block cursor-help xl:relative">
+  <span
+    tabindex="0"
+    aria-describedby={id}
+    class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+  >
+    <slot name="trigger" />
+  </span>
+  <span
+    {id}
+    role="tooltip"
+    class:list={[
+      'not-prose absolute left-1/2 z-10 hidden w-max max-w-[min(20rem,100vw_-_2rem)] -translate-x-1/2 rounded border border-base-300 bg-base-100 p-2 text-center text-sm font-normal leading-tight text-base-content shadow-lg group-hover:block group-focus-within:block',
+      below ? 'top-full' : 'bottom-full',
+    ]}
+  >
+    <slot />
+  </span>
+</span>

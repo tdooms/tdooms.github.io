@@ -44,7 +44,7 @@ test.describe('research pages', () => {
 
     const star = page.locator('.tooltip sup').first()
     await expect(star).toBeVisible()
-    const container = page.locator('.tooltip').first()
-    await expect(container).toHaveAttribute('data-tip', 'Equal contribution')
+    await star.hover()
+    await expect(page.getByRole('tooltip', { name: 'Equal contribution' })).toBeVisible()
   })
 })

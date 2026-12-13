@@ -68,6 +68,12 @@ test.describe('site behavior regressions', () => {
 
     for (let i = 0; i < count; i++) {
       const img = images.nth(i)
+      // The lazy bio photos load when a reader reveals the tooltip.
+      const trigger = img
+        .locator('xpath=ancestor::*[@role="tooltip"]')
+        .locator('..')
+        .locator('[aria-describedby]')
+      if (await trigger.count()) await trigger.focus()
       await img.scrollIntoViewIfNeeded()
       const loaded = await img.evaluate(
         (el: HTMLImageElement) =>
@@ -102,7 +108,7 @@ test.describe('site behavior regressions', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/')
-    await page.locator('a.card[href="/research/bilinear"]').click()
+    await page.locator('#papers a[href="/research/bilinear"]').click()
     await expect(page).toHaveURL(/\/research\/bilinear\/?$/)
 
     const copyButton = page.getByRole('button', { name: 'Copy citation' })

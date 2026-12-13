@@ -1,6 +1,6 @@
 # tdooms.github.io
 
-Personal research website: Astro 7 generates static HTML, Svelte 5 handles the eigenvector demo and Atlas, and Tailwind 4 with DaisyUI 5 supplies styling. Bun manages dependencies; Node.js 22.23.4+ runs Astro and the checks. CI uses Node 26 LTS. GitHub Actions deploys to GitHub Pages after the build and browser checks pass on the same artifact.
+Personal research website: Astro 7 generates static HTML, Svelte 5 handles the eigenvector demo and Atlas, and Tailwind 4 supplies styling. Bun manages dependencies; Node.js 22.23.4+ runs Astro and the checks. CI uses Node 26 LTS. GitHub Actions deploys to GitHub Pages after the build and browser checks pass on the same artifact.
 
 Keep project guidance in this file. Do not commit review logs, local agent settings, credentials, or unpublished drafts. An underscore excludes content from the site; it does not make a tracked file private. Use GitHub's noreply email for commits. Check the commit and built output before publishing.
 
@@ -17,9 +17,9 @@ Keep project guidance in this file. Do not commit review logs, local agent setti
 
 ## Styling and content
 
-`src/assets/app.css` owns the birch and solarpunk palettes through DaisyUI semantic tokens. Use `base-*`, `base-content`, `primary`, and `secondary`; avoid hardcoded surface/text grays that break dark mode. Override the existing tokens instead of adding a parallel palette.
+`src/assets/app.css` owns the birch and solarpunk palettes through Tailwind theme variables. Use `base-*`, `base-content`, `primary`, and `secondary`; avoid hardcoded surface/text grays that break dark mode. Override the existing tokens instead of adding a parallel palette.
 
-The floating lights are decorative CSS. Keep them off Atlas, disable movement with reduced motion, and hide them when printing.
+Keep the background still and attached to the document so it scrolls with the writing. Keep Atlas and print backgrounds plain.
 
 Light is the default. The manual toggle persists to localStorage, restores before paint, and resynchronizes on native `pageshow`. Atlas canvas renderers subscribe to the shared theme store because CSS cannot repaint a canvas.
 

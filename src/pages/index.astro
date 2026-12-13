@@ -9,6 +9,7 @@ import skiImg from '../assets/profile/ski.jpg'
 import oldImg from '../assets/profile/old.jpg'
 import youngImg from '../assets/profile/young.jpg'
 import goodfireSvg from '../assets/goodfire.svg?raw'
+import Tooltip from '../components/Tooltip.astro'
 import News from '../components/News.astro'
 import PaperCompact from '../components/PaperCompact.astro'
 import Blog from '../components/Blog.astro'
@@ -101,22 +102,19 @@ const contactLinks = [
     </div>
 
     <!-- Bio -->
-    <div class="biography prose flex max-w-none flex-col gap-4 text-[1.0625rem] leading-[1.66] [&>p]:my-0">
+    <div class="biography prose flex max-w-none flex-col gap-4 text-[1.0625rem] leading-[1.66] [&>p]:my-0 [&>p]:relative">
       <p>
         Hey, I'm Thomas. I work on interpretability at{' '}
         <a href="https://www.goodfire.ai/" target="_blank" rel="noopener noreferrer" class="hl">
           Goodfire
         </a>
         , as part of the life sciences team. Interpretability is the{' '}
-        <span class="tooltip tooltip-bottom cursor-help align-baseline [--tt-bg:var(--color-base-100)]">
-          <span
-            tabindex="0"
-            class="hl focus-visible:outline-primary rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
+        <Tooltip id="tip-science" below>
+          <span slot="trigger" class="hl">
             science
           </span>
-          <span class="tooltip-content not-prose text-base-content p-2">read dark art</span>
-        </span>{' '}
+          read dark art
+        </Tooltip>{' '}
         of understanding what AI models have learned. These models can solve problems without us
         fully understanding how they do it. My work starts with a question:
       </p>
@@ -134,70 +132,57 @@ const contactLinks = [
 
       <p>
         When I'm not researching, you'll find me on a long bike ride,{' '}
-        <span class="tooltip tooltip-top cursor-help align-baseline [--tt-bg:var(--color-base-100)]">
-          <span
-            tabindex="0"
-            class="hl focus-visible:outline-primary rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
+        <Tooltip id="tip-gaming">
+          <span slot="trigger" class="hl">
             gaming
           </span>
-          <span class="tooltip-content not-prose text-base-content p-2">
-            <span class="grid grid-cols-2 gap-2">
-              {/* Chronological: childhood photo first, recent photo second. */}
-              <Image
-                src={youngImg}
-                alt=""
-                class="aspect-square w-full min-w-0 rounded-md object-cover"
-                width={320}
-                height={320}
-                loading="lazy"
-              />
-              <Image
-                src={oldImg}
-                alt=""
-                class="aspect-square w-full min-w-0 rounded-md object-cover"
-                width={320}
-                height={320}
-                loading="lazy"
-              />
-            </span>
-            <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
-              doing the computer stuff since ...
-            </span>
-          </span>
-        </span>{' '}
-        with friends, skiing, wearing shorts, or some
-        <span class="tooltip tooltip-top cursor-help align-baseline [--tt-bg:var(--color-base-100)]">
-          <span
-            tabindex="0"
-            class="hl focus-visible:outline-primary rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
-            combination
-          </span>
-          <span class="tooltip-content not-prose text-base-content p-2">
+          <span class="grid grid-cols-2 gap-2">
+            {/* Chronological: childhood photo first, recent photo second. */}
             <Image
-              src={skiImg}
+              src={youngImg}
               alt=""
-              class="aspect-square w-48 rounded-md object-cover"
+              class="aspect-square w-full min-w-0 rounded-md object-cover"
               width={320}
               height={320}
               loading="lazy"
             />
-            <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
-              It's a sunny day!
-            </span>
+            <Image
+              src={oldImg}
+              alt=""
+              class="aspect-square w-full min-w-0 rounded-md object-cover"
+              width={320}
+              height={320}
+              loading="lazy"
+            />
           </span>
-        </span>
+          <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
+            doing the computer stuff since ...
+          </span>
+        </Tooltip>{' '}
+        with friends, skiing, wearing shorts, or some
+        <Tooltip id="tip-combination">
+          <span slot="trigger" class="hl">
+            combination
+          </span>
+          <Image
+            src={skiImg}
+            alt=""
+            class="aspect-square w-48 rounded-md object-cover"
+            width={320}
+            height={320}
+            loading="lazy"
+          />
+          <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
+            It's a sunny day!
+          </span>
+        </Tooltip>
         . I used to play a lot of Diablo 3, reaching{' '}
-        <span class="tooltip tooltip-top cursor-help align-baseline [--tt-bg:var(--color-base-100)]">
-          <span
-            tabindex="0"
-            class="hl focus-visible:outline-primary rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
+        <Tooltip id="tip-top-1">
+          <span slot="trigger" class="hl">
             top-1
           </span>
-          <span class="tooltip-content not-prose text-base-content p-2">suck it Elon</span>
-        </span>{' '}
+          suck it Elon
+        </Tooltip>{' '}
         on the grift leaderboards.
       </p>
     </div>

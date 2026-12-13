@@ -8,7 +8,7 @@ const colorScheme = (page: import('@playwright/test').Page) =>
 
 test('dark theme persists across navigation and reload', async ({ page }) => {
   await page.goto('/')
-  // The checkbox itself is visually hidden inside the daisyUI swap label.
+  // The checkbox itself is visually hidden inside its label.
   await page.locator('label[aria-label="Toggle dark mode"]').click()
   expect(await colorScheme(page)).toBe('dark')
 
@@ -39,16 +39,28 @@ test('dark theme persists across navigation and reload', async ({ page }) => {
   await expect(page.locator('input.theme-controller')).toBeChecked()
 })
 
-test('floating lights respect motion preferences and stay out of the Atlas', async ({ page }) => {
+test('reading pages have a still background that scrolls with the text', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
-  const lights = page.locator('.motes')
-  const moving = () => lights.evaluate((el) => el.getAnimations({ subtree: true }).length)
-  await expect(lights).toHaveAttribute('aria-hidden', 'true')
-  await expect(lights).toHaveCSS('pointer-events', 'none')
-  await expect.poll(moving).toBeGreaterThan(0)
+  for (const mode of ['light', 'dark']) {
+    if (mode === 'dark')
+      await page.getByRole('checkbox', { name: 'Toggle dark mode' }).press('Space')
+    await page.locator('#news').scrollIntoViewIfNeeded()
+    const fixed = await page.evaluate(() =>
+      [...document.body.querySelectorAll('*')]
+        .filter((el) => getComputedStyle(el).position === 'fixed')
+        .map((el) => el.tagName),
+    )
+    expect(fixed).toEqual([])
+    await expect(page.locator('body')).toHaveCSS('background-attachment', /^(scroll)(, scroll)*$/)
+    expect(
+      await page.evaluate(() =>
+        document.getAnimations().some((a) => a.effect?.getTiming().iterations === Infinity),
+      ),
+    ).toBe(false)
+  }
   await page.emulateMedia({ reducedMotion: 'reduce' })
-  await expect.poll(moving).toBe(0)
+  await expect(page.locator('.profile-photo')).toHaveCSS('rotate', '0deg')
   await page.goto('/bae/')
-  await expect(lights).toHaveCount(0)
+  await expect(page.locator('body')).toHaveCSS('background-image', 'none')
 })

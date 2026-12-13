@@ -27,10 +27,10 @@ const isHome = Astro.url.pathname === '/' || Astro.url.pathname === ''
         </a>
       </div>
     ) : (
-      <a href={homeHref} aria-label="Home" class="site-home btn btn-ghost btn-square btn-sm">
+      <a href={homeHref} aria-label="Home" class="site-home icon-button">
         <Icon icon={faHouse} class="h-4 w-4" />
       </a>
     )}
-    <ThemeToggle class="btn-circle border-base-300 text-secondary swap-rotate" />
+    <ThemeToggle class="size-10 rounded-full border border-base-300 text-secondary" />
   </div>
 </nav>

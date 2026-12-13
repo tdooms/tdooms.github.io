@@ -1,4 +1,4 @@
-// Convert any CSS colour string daisyUI emits (oklch, color-mix, …) into a
+// Convert CSS colours (oklch, color-mix, …) into a
 // `#rrggbb` hex by rasterising one pixel and reading the bytes back. Forces
 // the browser through its sRGB pixel pipeline, which guarantees a numeric
 // RGB result no matter how Chromium chooses to serialise computed styles.
@@ -44,8 +44,6 @@ const readTheme = (): Theme => {
     base200: cssVar('base-200'),
     base300,
     baseContent,
-    error: cssVar('error'),
-    warning: cssVar('warning'),
     // Pale tint of the primary colour — the low end of the sequential rank ramp,
     // so the UMAP follows the chosen palette.
     // Mix from already-resolved hexes: canvas fillStyle can't resolve `var()`,

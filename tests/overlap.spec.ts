@@ -19,7 +19,7 @@ for (const url of PAGES) {
     await page.waitForLoadState('networkidle')
 
     const overlaps = await page.evaluate(() => {
-      const SELECTOR = 'a, button, input, label.swap, [role="button"]'
+      const SELECTOR = 'a, button, input, label:has(.theme-controller), [role="button"]'
       const els = Array.from(document.querySelectorAll(SELECTOR)) as HTMLElement[]
       const visible = els
         .map((el) => ({ el, r: el.getBoundingClientRect() }))

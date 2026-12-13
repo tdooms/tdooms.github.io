@@ -12,9 +12,7 @@
   {#each panels as panel}
     <button
       type="button"
-      class="btn btn-sm flex-1 border-transparent shadow-none {value === panel.id
-        ? 'bg-base-200 text-base-content'
-        : 'btn-ghost text-base-content/70'}"
+      class="text-base-content/70 hover:bg-base-200 aria-pressed:bg-base-200 aria-pressed:text-base-content h-8 flex-1 cursor-pointer rounded px-3 text-xs font-semibold"
       aria-pressed={value === panel.id}
       aria-controls={panel.id}
       onclick={() => (value = panel.id)}

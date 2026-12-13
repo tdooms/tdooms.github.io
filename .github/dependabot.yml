@@ -14,7 +14,6 @@ updates:
         patterns:
           - tailwindcss
           - '@tailwindcss/*'
-          - daisyui
       three:
         patterns:
           - three

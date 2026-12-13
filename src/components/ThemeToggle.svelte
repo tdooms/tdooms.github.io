@@ -11,8 +11,16 @@
   })
 </script>
 
-<label class="btn btn-ghost swap {className}" aria-label="Toggle dark mode">
-  <input bind:this={input} type="checkbox" class="theme-controller" value="dark" />
-  <Icon icon={faSun} class="swap-off h-4 w-4" />
-  <Icon icon={faMoon} class="swap-on h-4 w-4" />
+<label
+  class="icon-button has-focus-visible:outline-primary has-focus-visible:outline-2 has-focus-visible:outline-offset-2 {className}"
+  aria-label="Toggle dark mode"
+>
+  <input
+    bind:this={input}
+    type="checkbox"
+    class="theme-controller peer sr-only"
+    aria-label="Toggle dark mode"
+  />
+  <Icon icon={faSun} class="size-4 peer-checked:hidden" />
+  <Icon icon={faMoon} class="hidden size-4 peer-checked:block" />
 </label>

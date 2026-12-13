@@ -2,7 +2,6 @@
 import '../assets/app.css'
 import 'katex/dist/katex.min.css'
 import { Font } from 'astro:assets'
-import Motes from '../components/Motes.astro'
 import Navbar from '../components/Navbar.astro'
 import profileImg from '../assets/profile/main.jpg'
 
@@ -150,8 +149,7 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
       }
     </script>
   </head>
-  <body class="flex min-h-screen flex-col">
-    {!bleed && <Motes />}
+  <body class:list={['flex min-h-screen flex-col', !bleed && 'reading-page']}>
     {!bleed && (
       <a
         href="#main-content"

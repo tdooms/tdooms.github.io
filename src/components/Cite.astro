@@ -9,10 +9,14 @@ interface Props {
 const { bib } = Astro.props
 ---
 
-<div class="card bg-base-200 shadow-md">
+<div class="citation overflow-hidden rounded-lg bg-base-200 shadow-md">
   <div class="bg-base-300 flex items-center justify-between px-4 py-2">
     <h2 class="text-base-content font-semibold">How to cite</h2>
-    <button type="button" class="btn btn-ghost btn-sm cite-copy" aria-label="Copy citation">
+    <button
+      type="button"
+      class="cite-copy inline-flex h-8 cursor-pointer items-center gap-1.5 rounded px-3 text-xs font-semibold hover:bg-base-content/10 disabled:cursor-wait"
+      aria-label="Copy citation"
+    >
       <Icon icon={faCopy} class="text-base" />
       <span>Copy</span>
     </button>
@@ -28,7 +32,7 @@ const { bib } = Astro.props
     if (!(target instanceof Element)) return
     const btn = target.closest('.cite-copy')
     if (!(btn instanceof HTMLButtonElement)) return
-    const card = btn.closest('.card')
+    const card = btn.closest('.citation')
     const citation = card?.querySelector('.cite-content')?.textContent
     const status = card?.querySelector('.cite-status')
     if (!citation || !status) return

@@ -182,12 +182,20 @@
   {#snippet children()}
     {#if layoutError}
       <div class="p-6">
-        <div class="alert alert-error" role="alert">Failed to load atlas data: {layoutError}</div>
+        <div
+          class="border-primary/40 bg-primary/10 text-base-content rounded-lg border p-4"
+          role="alert"
+        >
+          Failed to load atlas data: {layoutError}
+        </div>
       </div>
     {:else if activeComposite}
       {#if compositeError}
         <div class="p-6">
-          <div class="alert alert-error" role="alert">
+          <div
+            class="border-primary/40 bg-primary/10 text-base-content rounded-lg border p-4"
+            role="alert"
+          >
             Failed to load composite {activeComposite}: {compositeError}
           </div>
         </div>
@@ -198,17 +206,17 @@
           aria-busy="true"
         >
           <aside class="hidden min-h-0 flex-col gap-4 p-6 xl:flex">
-            <div class="skeleton h-6 w-2/3"></div>
-            <div class="skeleton h-24"></div>
-            <div class="skeleton h-40"></div>
-            <div class="skeleton h-32"></div>
+            <div class="loading-block h-6 w-2/3"></div>
+            <div class="loading-block h-24"></div>
+            <div class="loading-block h-40"></div>
+            <div class="loading-block h-32"></div>
           </aside>
           <section class="bg-base-100 relative">
-            <div class="skeleton absolute inset-3"></div>
+            <div class="loading-block absolute inset-3"></div>
           </section>
           <aside class="hidden min-h-0 flex-col gap-2 p-4 xl:flex">
             {#each Array(10) as _, i (i)}
-              <div class="skeleton h-8"></div>
+              <div class="loading-block h-8"></div>
             {/each}
           </aside>
         </div>
@@ -222,11 +230,11 @@
         aria-busy="true"
       >
         <section class="flex min-h-0 flex-col gap-4 p-6">
-          <div class="skeleton flex-1"></div>
+          <div class="loading-block flex-1"></div>
         </section>
         <aside class="hidden min-h-0 flex-col gap-2 overflow-hidden p-4 md:flex">
           {#each Array(12) as _, i (i)}
-            <div class="skeleton h-8"></div>
+            <div class="loading-block h-8"></div>
           {/each}
         </aside>
       </div>

@@ -19,8 +19,10 @@
 {#if active}
   <span
     class="text-base-content rounded-sm px-0.5 font-semibold
-               {positive ? 'bg-primary/15' : 'bg-secondary/15'}">{token}</span
+               {positive ? 'bg-primary/15' : 'bg-secondary/15'}"
   >
+    {token}
+  </span>
 {:else}
   <span class="text-base-content/65">{token}</span>
 {/if}

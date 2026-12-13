@@ -1,7 +1,10 @@
 import axe from 'axe-core'
 import { test, expect } from './fixtures/atlas'
 
-test('Atlas overview and composite remain accessible in both themes', async ({ page }) => {
+test('Atlas overview and composite remain accessible in both themes', async ({
+  page,
+  browserName,
+}) => {
   // Short desktop view forces Details to scroll even with the small fixture.
   await page.setViewportSize({ width: 1440, height: 600 })
   for (const path of ['/bae/', '/bae/?composite=1627']) {
@@ -11,7 +14,10 @@ test('Atlas overview and composite remain accessible in both themes', async ({ p
     if (path.includes('composite')) {
       const details = page.getByRole('complementary', { name: 'Composite details' })
       await details.focus()
-      await page.keyboard.press('ArrowDown')
+      await expect(details).toBeFocused()
+      // The first ArrowDown can be consumed by native focus handling on macOS.
+      const macWebKit = browserName === 'webkit' && process.platform === 'darwin'
+      await page.keyboard.press(macWebKit ? 'PageDown' : 'ArrowDown')
       await expect.poll(() => details.evaluate((node) => node.scrollTop)).toBeGreaterThan(0)
     }
     await page.addScriptTag({ content: axe.source })

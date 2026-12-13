@@ -1,7 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro'
 import { Image } from 'astro:assets'
-import { Icon } from 'astro-icon/components'
+import Icon from '@/components/Icon.svelte'
+import { faEnvelope, faFileLines } from '@fortawesome/free-solid-svg-icons'
+import { faGithub, faLinkedin, faXTwitter } from '@fortawesome/free-brands-svg-icons'
 import profileImg from '../assets/profile/main.jpg'
 import skiImg from '../assets/profile/ski.jpg'
 import oldImg from '../assets/profile/old.jpg'
@@ -12,35 +14,38 @@ import PaperCompact from '../components/PaperCompact.astro'
 import Blog from '../components/Blog.astro'
 import { getCollection } from 'astro:content'
 
-const papers = (await getCollection('papers')).sort((a, b) =>
-  b.data.date.localeCompare(a.data.date),
-)
-const blogs = (await getCollection('blogs')).sort((a, b) => b.data.date.localeCompare(a.data.date))
-const news = (await getCollection('news')).sort((a, b) => b.data.date.localeCompare(a.data.date))
+const [papers, blogs, news] = await Promise.all([
+  getCollection('papers'),
+  getCollection('blogs'),
+  getCollection('news'),
+])
+for (const entries of [papers, blogs, news]) {
+  entries.sort((a, b) => b.data.date.localeCompare(a.data.date))
+}
 
 // `external` gates target="_blank" (site convention: explicit flag, never a
 // protocol heuristic). Email and Resume stay in-tab.
 const contactLinks = [
   {
-    icon: 'fa6-solid:envelope',
+    icon: faEnvelope,
     label: 'Email',
     href: 'mailto:doomsthomas@gmail.com',
     external: false,
   },
   {
-    icon: 'fa6-brands:x-twitter',
+    icon: faXTwitter,
     label: 'Twitter',
     href: 'https://x.com/thomasdooms',
     external: true,
   },
-  { icon: 'fa6-brands:github', label: 'GitHub', href: 'https://github.com/tdooms', external: true },
+  { icon: faGithub, label: 'GitHub', href: 'https://github.com/tdooms', external: true },
   {
-    icon: 'fa6-brands:linkedin',
+    icon: faLinkedin,
     label: 'LinkedIn',
     href: 'https://www.linkedin.com/in/thomas-dooms-5518a4169/',
     external: true,
   },
-  { icon: 'fa6-solid:file-lines', label: 'Resume', href: '/resume', external: false },
+  { icon: faFileLines, label: 'Resume', href: '/resume', external: false },
 ]
 ---
 
@@ -59,13 +64,12 @@ const contactLinks = [
           loading="eager"
         />
       </div>
-      <h1
-        class="text-base-content mt-5 font-serif text-[2.65rem] leading-tight font-medium tracking-[-0.05em]"
-      >
+      <h1 class="text-base-content mt-5 font-serif text-[2.65rem] leading-tight font-medium tracking-[-0.05em]">
         Thomas Dooms
       </h1>
       <p class="text-base-content/70 mt-1 text-sm font-medium">
-        Member of Technical Staff <a
+        Member of Technical Staff{' '}
+        <a
           href="https://www.goodfire.ai/"
           target="_blank"
           rel="noopener noreferrer"
@@ -80,45 +84,41 @@ const contactLinks = [
       </p>
       <p class="text-base-content/70 text-sm">PhD in interpretable AI</p>
 
-      <div
-        class="text-base-content/75 mt-5 grid grid-cols-3 justify-items-center gap-x-4 gap-y-2 text-sm lg:justify-items-start"
-      >
-        {
-          contactLinks.map(({ icon, label, href, external }) => (
-            <a
-              href={href}
-              class="contact-link hover:text-primary focus-visible:text-primary inline-flex items-center gap-1.5"
-              target={external ? '_blank' : undefined}
-              rel={external ? 'noopener noreferrer' : undefined}
-            >
-              {/* Same box for every glyph, so icons and labels line up per column. */}
-              <Icon name={icon} class="w-[1em] shrink-0" />
-              <span>{label}</span>
-            </a>
-          ))
-        }
+      <div class="text-base-content/75 mt-5 grid grid-cols-3 justify-items-center gap-x-4 gap-y-2 text-sm lg:justify-items-start">
+        {contactLinks.map(({ icon, label, href, external }) => (
+          <a
+            href={href}
+            class="contact-link hover:text-primary focus-visible:text-primary inline-flex items-center gap-1.5"
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+          >
+            {/* Same box for every glyph, so icons and labels line up per column. */}
+            <Icon {icon} class="w-[1em] shrink-0" />
+            <span>{label}</span>
+          </a>
+        ))}
       </div>
     </div>
 
     <!-- Bio -->
-    <div
-      class="biography prose flex max-w-none flex-col gap-4 text-[1.0625rem] leading-[1.66] [&>p]:my-0"
-    >
+    <div class="biography prose flex max-w-none flex-col gap-4 text-[1.0625rem] leading-[1.66] [&>p]:my-0">
       <p>
-        Hey, I'm Thomas. I work on interpretability at <a
-          href="https://www.goodfire.ai/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="hl">Goodfire</a
-        >, as part of the life sciences team. Interpretability is the <span
-          class="tooltip tooltip-bottom cursor-help align-baseline [--tt-bg:var(--color-base-100)]"
-          ><span
+        Hey, I'm Thomas. I work on interpretability at{' '}
+        <a href="https://www.goodfire.ai/" target="_blank" rel="noopener noreferrer" class="hl">
+          Goodfire
+        </a>
+        , as part of the life sciences team. Interpretability is the{' '}
+        <span class="tooltip tooltip-bottom cursor-help align-baseline [--tt-bg:var(--color-base-100)]">
+          <span
             tabindex="0"
             class="hl focus-visible:outline-primary rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >science</span
-          ><span class="tooltip-content not-prose text-base-content p-2">read dark art</span></span
-        > of understanding what AI models have learned. These models can solve problems without us fully
-        understanding how they do it. My work starts with a question:
+          >
+            science
+          </span>
+          <span class="tooltip-content not-prose text-base-content p-2">read dark art</span>
+        </span>{' '}
+        of understanding what AI models have learned. These models can solve problems without us
+        fully understanding how they do it. My work starts with a question:
       </p>
 
       <p class="question border-primary/50 border-l-2 pl-5">
@@ -133,13 +133,15 @@ const contactLinks = [
       </p>
 
       <p>
-        When I'm not researching, you'll find me on a long bike ride, <span
-          class="tooltip tooltip-top cursor-help align-baseline [--tt-bg:var(--color-base-100)]"
-          ><span
+        When I'm not researching, you'll find me on a long bike ride,{' '}
+        <span class="tooltip tooltip-top cursor-help align-baseline [--tt-bg:var(--color-base-100)]">
+          <span
             tabindex="0"
             class="hl focus-visible:outline-primary rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >gaming</span
-          ><span class="tooltip-content not-prose text-base-content p-2">
+          >
+            gaming
+          </span>
+          <span class="tooltip-content not-prose text-base-content p-2">
             <span class="grid grid-cols-2 gap-2">
               {/* Chronological: childhood photo first, recent photo second. */}
               <Image
@@ -162,14 +164,17 @@ const contactLinks = [
             <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
               doing the computer stuff since ...
             </span>
-          </span></span
-        > with friends, skiing, wearing shorts, or some
-        <span class="tooltip tooltip-top cursor-help align-baseline [--tt-bg:var(--color-base-100)]"
-          ><span
+          </span>
+        </span>{' '}
+        with friends, skiing, wearing shorts, or some
+        <span class="tooltip tooltip-top cursor-help align-baseline [--tt-bg:var(--color-base-100)]">
+          <span
             tabindex="0"
             class="hl focus-visible:outline-primary rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >combination</span
-          ><span class="tooltip-content not-prose text-base-content p-2">
+          >
+            combination
+          </span>
+          <span class="tooltip-content not-prose text-base-content p-2">
             <Image
               src={skiImg}
               alt=""
@@ -181,60 +186,64 @@ const contactLinks = [
             <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
               It's a sunny day!
             </span>
-          </span></span
-        >. I used to play a lot of Diablo 3, reaching <span
-          class="tooltip tooltip-top cursor-help align-baseline [--tt-bg:var(--color-base-100)]"
-          ><span
+          </span>
+        </span>
+        . I used to play a lot of Diablo 3, reaching{' '}
+        <span class="tooltip tooltip-top cursor-help align-baseline [--tt-bg:var(--color-base-100)]">
+          <span
             tabindex="0"
             class="hl focus-visible:outline-primary rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
-            >top-1</span
-          ><span class="tooltip-content not-prose text-base-content p-2">suck it Elon</span></span
-        > on the grift leaderboards.
+          >
+            top-1
+          </span>
+          <span class="tooltip-content not-prose text-base-content p-2">suck it Elon</span>
+        </span>{' '}
+        on the grift leaderboards.
       </p>
     </div>
   </section>
 
   <!-- Blog -->
-  {
-    blogs.length > 0 && (
-      <section id="blog" class="mt-14 scroll-mt-22">
-        <h2 class="section-title">
-          <span>
-            Blog<span class="text-primary">.</span>
-          </span>
-        </h2>
-        <div class="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
-          {blogs.map((blog) => (
-            <Blog
-              title={blog.data.title}
-              date={blog.data.date}
-              slug={blog.id}
-              link={blog.data.external ?? `/blog/${blog.id}`}
-              external={!!blog.data.external}
-            />
-          ))}
-        </div>
-      </section>
-    )
-  }
+  {blogs.length > 0 && (
+    <section id="blog" class="mt-14 scroll-mt-22">
+      <h2 class="section-title">
+        <span>
+          Blog<span class="text-primary">.</span>
+        </span>
+      </h2>
+      <div class="grid grid-cols-1 gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
+        {blogs.map((blog) => (
+          <Blog entry={blog} />
+        ))}
+      </div>
+    </section>
+  )}
 
   <!-- Papers -->
   <section id="papers" class="mt-16 scroll-mt-22">
     <h2 class="section-title">
-      <span>Papers<span class="text-primary">.</span></span>
+      <span>
+        Papers<span class="text-primary">.</span>
+      </span>
     </h2>
     <div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {papers.map((paper) => <PaperCompact {...paper.data} link={`/research/${paper.id}`} />)}
+      {papers.map((paper) => (
+        <PaperCompact entry={paper} />
+      ))}
     </div>
   </section>
 
   <!-- News -->
   <section id="news" class="mt-16 scroll-mt-22">
     <h2 class="section-title">
-      <span>News<span class="text-primary">.</span></span>
+      <span>
+        News<span class="text-primary">.</span>
+      </span>
     </h2>
     <div class="divide-base-300/70 divide-y">
-      {news.map((item) => <News {...item.data} />)}
+      {news.map((item) => (
+        <News {...item.data} />
+      ))}
     </div>
   </section>
 </Layout>

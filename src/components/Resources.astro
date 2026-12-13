@@ -1,5 +1,14 @@
 ---
-import { Icon } from 'astro-icon/components'
+import Icon from '@/components/Icon.svelte'
+import {
+  faFile,
+  faCode,
+  faPlay,
+  faDatabase,
+  faVideo,
+  faChalkboard,
+  faNewspaper,
+} from '@fortawesome/free-solid-svg-icons'
 
 interface Props {
   paper?: string | undefined
@@ -14,28 +23,26 @@ interface Props {
 const { paper, code, demo, models, video, slides, news } = Astro.props
 
 const resources = [
-  { url: paper, icon: 'fa6-regular:file', label: 'Paper' },
-  { url: code, icon: 'fa6-solid:code', label: 'Code' },
-  { url: demo, icon: 'fa6-solid:play', label: 'Demo' },
-  { url: models, icon: 'fa6-solid:database', label: 'Models' },
-  { url: video, icon: 'fa6-solid:video', label: 'Video' },
-  { url: slides, icon: 'fa6-solid:chalkboard', label: 'Slides' },
-  { url: news, icon: 'fa6-solid:newspaper', label: 'News' },
+  { url: paper, icon: faFile, label: 'Paper' },
+  { url: code, icon: faCode, label: 'Code' },
+  { url: demo, icon: faPlay, label: 'Demo' },
+  { url: models, icon: faDatabase, label: 'Models' },
+  { url: video, icon: faVideo, label: 'Video' },
+  { url: slides, icon: faChalkboard, label: 'Slides' },
+  { url: news, icon: faNewspaper, label: 'News' },
 ].flatMap((r) => (r.url ? [{ ...r, url: r.url, external: !r.url.startsWith('/') }] : []))
 ---
 
 <div class="flex flex-wrap items-center gap-2">
-  {
-    resources.map((resource) => (
-      <a
-        href={resource.url}
-        target={resource.external ? '_blank' : undefined}
-        rel={resource.external ? 'noopener noreferrer' : undefined}
-        class="btn btn-sm btn-outline"
-      >
-        <Icon name={resource.icon} />
-        <span>{resource.label}</span>
-      </a>
-    ))
-  }
+  {resources.map((resource) => (
+    <a
+      href={resource.url}
+      target={resource.external ? '_blank' : undefined}
+      rel={resource.external ? 'noopener noreferrer' : undefined}
+      class="btn btn-sm btn-outline"
+    >
+      <Icon icon={resource.icon} />
+      <span>{resource.label}</span>
+    </a>
+  ))}
 </div>

@@ -56,22 +56,21 @@
     </summary>
     {#if histogramOpen}
       <table class="table-xs table w-full table-fixed [&_td]:break-all">
-        <caption class="sr-only"
-          >Firing distribution values, rounded to six significant digits</caption
-        >
-        <thead
-          ><tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Count</th></tr
-          ></thead
-        >
+        <caption class="sr-only">
+          Firing distribution values, rounded to six significant digits
+        </caption>
+        <thead>
+          <tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Count</th></tr>
+        </thead>
         <tbody>
           {#each meta.histogram.counts as count, i}
             <tr>
-              <td title={String(meta.histogram.edges[i])}
-                >{formatValue(meta.histogram.edges[i]!)}</td
-              >
-              <td title={String(meta.histogram.edges[i + 1])}
-                >{formatValue(meta.histogram.edges[i + 1]!)}</td
-              >
+              <td title={String(meta.histogram.edges[i])}>
+                {formatValue(meta.histogram.edges[i]!)}
+              </td>
+              <td title={String(meta.histogram.edges[i + 1])}>
+                {formatValue(meta.histogram.edges[i + 1]!)}
+              </td>
               <td>{count}</td>
             </tr>
           {/each}
@@ -94,21 +93,20 @@
     </summary>
     {#if spectrumOpen}
       <table class="table-xs table w-full table-fixed [&_td]:break-all">
-        <caption class="sr-only"
-          >Eigenvalue spectrum values, relative to the largest absolute eigenvalue, rounded to six
-          significant digits</caption
-        >
-        <thead
-          ><tr><th scope="col">Bar</th><th scope="col">Value</th><th scope="col">Axis</th></tr
-          ></thead
-        >
+        <caption class="sr-only">
+          Eigenvalue spectrum values, relative to the largest absolute eigenvalue, rounded to six
+          significant digits
+        </caption>
+        <thead>
+          <tr><th scope="col">Bar</th><th scope="col">Value</th><th scope="col">Axis</th></tr>
+        </thead>
         <tbody>
           {#each spectrum.values as value, i}
-            <tr
-              ><td>{i + 1}</td><td title={String(value)}>{formatValue(value)}</td><td
-                >{spectrum.labels[i] ?? ''}</td
-              ></tr
-            >
+            <tr>
+              <td>{i + 1}</td><td title={String(value)}>{formatValue(value)}</td><td>
+                {spectrum.labels[i] ?? ''}
+              </td>
+            </tr>
           {/each}
         </tbody>
       </table>

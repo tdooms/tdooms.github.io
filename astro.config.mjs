@@ -4,7 +4,6 @@ import { defineConfig, fontProviders } from 'astro/config'
 import svelte from '@astrojs/svelte'
 import mdx from '@astrojs/mdx'
 import sitemap from '@astrojs/sitemap'
-import icon from 'astro-icon'
 import tailwindcss from '@tailwindcss/vite'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
@@ -14,7 +13,6 @@ import { unified } from '@astrojs/markdown-remark'
 // https://astro.build/config
 export default defineConfig({
   site: 'https://tdooms.github.io',
-  compressHTML: true,
   // Dev-only chrome, disabled: its lazy-loaded chunks 504 ("Outdated Optimize
   // Dep") after every Vite re-optimization, polluting the console on each
   // config/lockfile change. Its audit features duplicate the real gates
@@ -64,7 +62,7 @@ export default defineConfig({
       ],
     }),
   },
-  integrations: [svelte(), mdx(), sitemap(), icon({ iconDir: 'src/assets/icons' })],
+  integrations: [svelte(), mdx(), sitemap()],
   vite: {
     plugins: [tailwindcss()],
     build: {

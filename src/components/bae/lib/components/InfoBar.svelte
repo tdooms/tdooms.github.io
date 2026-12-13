@@ -8,7 +8,8 @@
   import HoverCard from '$lib/components/HoverCard.svelte'
   import HoverHeader from '$lib/components/HoverHeader.svelte'
   import StatTip from '$lib/components/StatTip.svelte'
-  // Shared site navigation glyphs.
+  import { faHouse } from '@fortawesome/free-solid-svg-icons'
+  import ThemeToggle from '@/components/ThemeToggle.svelte'
   import Icon from '@/components/Icon.svelte'
 
   let { data }: { data: AtlasData | null } = $props()
@@ -35,12 +36,6 @@
   let query = $derived(route.url.searchParams.get('q') ?? '')
   const overviewHref = $derived(query ? `${base}/?q=${encodeURIComponent(query)}` : `${base}/`)
   let inputEl = $state<HTMLInputElement>()
-  let themeInput = $state<HTMLInputElement>()
-
-  // The client-only navbar mounts after Layout's initial theme restoration.
-  $effect(() => {
-    if (themeInput) themeInput.checked = document.documentElement.dataset.theme === 'dark'
-  })
 
   const setQuery = (v: string) => {
     const url = route.url
@@ -81,7 +76,7 @@
   <nav aria-label="breadcrumb" class="flex shrink-0 items-center gap-3">
     <div class="flex items-center">
       <a href="/" class="btn btn-ghost btn-square btn-sm text-base-content/65" aria-label="Home">
-        <Icon name="house" class="h-4 w-4" />
+        <Icon icon={faHouse} class="h-4 w-4" />
       </a>
       {#if route.compositeId}
         <a
@@ -182,13 +177,6 @@
       />
       <kbd class="kbd kbd-sm hidden lg:inline-flex" aria-hidden="true">⌘/Ctrl K</kbd>
     </label>
-    <label
-      class="btn btn-ghost btn-square btn-sm swap text-base-content/65 shrink-0"
-      aria-label="Toggle dark mode"
-    >
-      <input bind:this={themeInput} type="checkbox" class="theme-controller" value="dark" />
-      <Icon name="sun" class="swap-off h-4 w-4" />
-      <Icon name="moon" class="swap-on h-4 w-4" />
-    </label>
+    <ThemeToggle class="btn-square btn-sm text-base-content/65 shrink-0" />
   </div>
 </header>

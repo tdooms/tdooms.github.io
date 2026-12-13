@@ -14,19 +14,19 @@ permissions:
 
 jobs:
   build:
+    permissions:
+      contents: read
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Setup Node
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '26'
 
       - name: Setup Bun
-        # Version comes from package.json's `packageManager` field, so CI and
-        # local dev run the same pinned Bun instead of drifting on `latest`.
         uses: oven-sh/setup-bun@v2
 
       - name: Install dependencies
@@ -35,34 +35,12 @@ jobs:
       - name: Run build checks
         run: bun run check:build
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist/
-
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Node
-        uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-
-      - name: Setup Bun
-        # Version comes from package.json's `packageManager` field, so CI and
-        # local dev run the same pinned Bun instead of drifting on `latest`.
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile
-
       - name: Install Playwright browsers
         run: bunx playwright install --with-deps chromium firefox webkit
 
       - name: Run Playwright tests
+        env:
+          PLAYWRIGHT_SKIP_BUILD: '1'
         shell: bash
         # xvfb gives the headed Firefox project a virtual display, the only
         # way Firefox gets (software) WebGL on a GPU-less runner. Chromium and
@@ -70,12 +48,12 @@ jobs:
         run: |
           set -o pipefail
           command -v xvfb-run >/dev/null || sudo apt-get install -y -qq xvfb
-          xvfb-run --auto-servernum bun run check:test 2>&1 | tee pw.log
+          xvfb-run --auto-servernum bun run test 2>&1 | tee pw.log
 
       # Annotations are readable via the public API even when raw step logs
       # require admin auth — surface the failure tail where it can be seen.
       - name: Surface failure tail as annotation
-        if: failure()
+        if: failure() && hashFiles('pw.log') != ''
         shell: bash
         run: |
           tailtxt=$(tail -c 1800 pw.log | tr -d '\r')
@@ -83,8 +61,14 @@ jobs:
           tailtxt="${tailtxt//$'\n'/%0A}"
           echo "::error title=Playwright failure tail::$tailtxt"
 
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
   deploy:
-    needs: [build, test]
+    needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:

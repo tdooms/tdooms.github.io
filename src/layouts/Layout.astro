@@ -2,6 +2,7 @@
 import '../assets/app.css'
 import 'katex/dist/katex.min.css'
 import { Font } from 'astro:assets'
+import Motes from '../components/Motes.astro'
 import Navbar from '../components/Navbar.astro'
 import profileImg from '../assets/profile/main.jpg'
 
@@ -37,17 +38,13 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    {
-      /* base-100 per theme; the theme script below keeps it in sync with the
-        manual dark toggle so the browser chrome matches the page surface. */
-    }
+    {/* base-100 per theme; the theme script below keeps it in sync with the
+        manual dark toggle so the browser chrome matches the page surface. */}
     <meta name="theme-color" content="#fffefa" />
 
-    {
-      /* Preload every Fira Sans weight the pages use — a used-but-unpreloaded
+    {/* Preload every Fira Sans weight the pages use — a used-but-unpreloaded
         weight is only discovered after the render-blocking CSS and its swap
-        repaints the text LCP (the home bio links are weight 500). */
-    }
+        repaints the text LCP (the home bio links are weight 500). */}
     <Font
       cssVariable="--font-fira-sans"
       preload={[{ weight: 400 }, { weight: 500 }, { weight: 600 }, { weight: 700 }]}
@@ -154,16 +151,15 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
     </script>
   </head>
   <body class="flex min-h-screen flex-col">
-    {
-      !bleed && (
-        <a
-          href="#main-content"
-          class="focus:bg-primary focus:text-primary-content sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:px-4 focus:py-2"
-        >
-          Skip to content
-        </a>
-      )
-    }
+    {!bleed && <Motes />}
+    {!bleed && (
+      <a
+        href="#main-content"
+        class="focus:bg-primary focus:text-primary-content sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:px-4 focus:py-2"
+      >
+        Skip to content
+      </a>
+    )}
 
     {
       /* Site Navbar only on regular pages. Bleed (app-style) pages — currently
@@ -173,17 +169,15 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
       !bleed && <Navbar {homeHref} />
     }
 
-    {
-      bleed ? (
-        <div class="flex h-dvh flex-col overflow-hidden">
-          <slot />
-        </div>
-      ) : (
-        <main id="main-content" class="mx-auto w-full max-w-[1100px] px-4 pb-20">
-          <slot />
-        </main>
-      )
-    }
+    {bleed ? (
+      <div class="flex h-dvh flex-col overflow-hidden">
+        <slot />
+      </div>
+    ) : (
+      <main id="main-content" class="mx-auto w-full max-w-[1100px] px-4 pb-20">
+        <slot />
+      </main>
+    )}
   </body>
 </html>
 

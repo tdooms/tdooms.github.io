@@ -38,3 +38,17 @@ test('dark theme persists across navigation and reload', async ({ page }) => {
   expect(await colorScheme(page)).toBe('dark')
   await expect(page.locator('input.theme-controller')).toBeChecked()
 })
+
+test('floating lights respect motion preferences and stay out of the Atlas', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const lights = page.locator('.motes')
+  const moving = () => lights.evaluate((el) => el.getAnimations({ subtree: true }).length)
+  await expect(lights).toHaveAttribute('aria-hidden', 'true')
+  await expect(lights).toHaveCSS('pointer-events', 'none')
+  await expect.poll(moving).toBeGreaterThan(0)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect.poll(moving).toBe(0)
+  await page.goto('/bae/')
+  await expect(lights).toHaveCount(0)
+})

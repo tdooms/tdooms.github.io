@@ -25,16 +25,12 @@ const homeHref = '/#blog'
 
 <Layout title={blog.data.title} description={blog.data.description} {homeHref}>
   <div class="mx-auto max-w-3xl">
-    <header
-      class="border-base-300 mb-8 grid items-center gap-6 border-b py-7 sm:grid-cols-[1fr_45%]"
-    >
+    <header class="border-base-300 mb-8 grid items-center gap-6 border-b py-7 sm:grid-cols-[1fr_45%]">
       <div>
-        <time class="text-base-content/75 font-mono text-sm" datetime={blog.data.date}
-          >{formattedDate}</time
-        >
-        <h1
-          class="mt-3 font-serif text-4xl leading-tight font-medium tracking-tight text-balance md:text-5xl"
-        >
+        <time class="text-base-content/75 font-mono text-sm" datetime={blog.data.date}>
+          {formattedDate}
+        </time>
+        <h1 class="mt-3 font-serif text-4xl leading-tight font-medium tracking-tight text-balance md:text-5xl">
           {blog.data.title}
         </h1>
       </div>

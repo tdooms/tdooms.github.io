@@ -160,7 +160,7 @@
   transition: none !important;
 }
 
-/* Nothing moves on arrival. Fine-pointer hovers add a small response;
+/* Fine-pointer hovers add a small response;
    keyboard focus and reduced motion keep the same static, visible cues. */
 @media (prefers-reduced-motion: no-preference) {
   .publication-card {

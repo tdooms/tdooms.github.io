@@ -12,9 +12,8 @@ export default defineConfig({
   // (Under exactOptionalPropertyTypes an explicit `undefined` is rejected.)
   ...(process.env.CI ? { workers: 1 } : {}),
   webServer: {
-    // check:ci already verified the build. Use Astro's preview API so the
-    // server stays owned by Playwright: the v7 CLI backgrounds it in agents.
-    command: `${process.env.PLAYWRIGHT_SKIP_BUILD === '1' ? '' : 'bun run build && '}node --input-type=module --eval "import { preview } from 'astro'; await preview({ server: { host: '127.0.0.1', port: ${previewPort} } });"`,
+    // Keep the server in the foreground and independent of any local preview.
+    command: `${process.env.PLAYWRIGHT_SKIP_BUILD === '1' ? '' : 'bun run build && '}bun run preview --ignore-lock --host 127.0.0.1 --port ${previewPort}`,
     url: baseURL,
     timeout: 120_000,
     reuseExistingServer: false,

@@ -1,5 +1,6 @@
 ---
-import { Icon } from 'astro-icon/components'
+import Icon from '@/components/Icon.svelte'
+import { faCopy } from '@fortawesome/free-solid-svg-icons'
 
 interface Props {
   bib: string
@@ -12,7 +13,7 @@ const { bib } = Astro.props
   <div class="bg-base-300 flex items-center justify-between px-4 py-2">
     <h2 class="text-base-content font-semibold">How to cite</h2>
     <button type="button" class="btn btn-ghost btn-sm cite-copy" aria-label="Copy citation">
-      <Icon name="fa6-solid:copy" class="text-base" />
+      <Icon icon={faCopy} class="text-base" />
       <span>Copy</span>
     </button>
   </div>

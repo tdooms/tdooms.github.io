@@ -39,8 +39,10 @@
               <span
                 class="w-12 shrink-0 text-right font-semibold tabular-nums {tone === 'primary'
                   ? 'text-primary'
-                  : 'text-secondary'}">{fmt(row.value)}</span
+                  : 'text-secondary'}"
               >
+                {fmt(row.value)}
+              </span>
               <span class="min-w-0 flex-1 break-all whitespace-pre-wrap">
                 {#each row.tokens as t, i}<TokenChip
                     token={t}

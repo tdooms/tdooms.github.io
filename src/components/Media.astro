@@ -35,26 +35,20 @@ const dateRange = `${formatMonthYear(start)} — ${end ? formatMonthYear(end) : 
     </div>
   </div>
   {text && <p class="text-base-content/85 mt-3 text-sm">{text}</p>}
-  {
-    subject && (
-      <p class="text-base-content/85 mt-2 text-sm">
-        <span class="font-semibold">Subject:</span> {subject}
-      </p>
-    )
-  }
-  {
-    advisor && (
-      <p class="text-base-content/85 mt-1 text-sm">
-        <span class="font-semibold">Advisor:</span> {advisor}
-      </p>
-    )
-  }
-  {
-    grade && (
-      <p class="text-base-content/85 mt-1 text-sm">
-        <span class="font-semibold">Grade:</span> {grade}
-      </p>
-    )
-  }
+  {subject && (
+    <p class="text-base-content/85 mt-2 text-sm">
+      <span class="font-semibold">Subject:</span> {subject}
+    </p>
+  )}
+  {advisor && (
+    <p class="text-base-content/85 mt-1 text-sm">
+      <span class="font-semibold">Advisor:</span> {advisor}
+    </p>
+  )}
+  {grade && (
+    <p class="text-base-content/85 mt-1 text-sm">
+      <span class="font-semibold">Grade:</span> {grade}
+    </p>
+  )}
   <slot />
 </div>

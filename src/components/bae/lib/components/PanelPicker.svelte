@@ -17,7 +17,9 @@
         : 'btn-ghost text-base-content/70'}"
       aria-pressed={value === panel.id}
       aria-controls={panel.id}
-      onclick={() => (value = panel.id)}>{panel.label}</button
+      onclick={() => (value = panel.id)}
     >
+      {panel.label}
+    </button>
   {/each}
 </div>

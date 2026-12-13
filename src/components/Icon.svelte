@@ -1,16 +1,19 @@
 <script lang="ts">
-  // Renders one of the chrome icons from `src/lib/icons.ts`. Used by both
-  // the Astro Navbar (rendered server-side, no hydration) and the bae
-  // InfoBar (inside the Svelte island). Single SVG source, identical output.
-  import { icons, type IconName } from '../lib/icons'
+  import type { IconDefinition } from '@fortawesome/free-solid-svg-icons'
 
-  let { name, class: className = '' }: { name: IconName; class?: string } = $props()
-  let icon = $derived(icons[name])
+  let { icon, class: className }: { icon: IconDefinition; class?: string } = $props()
+  let [width, height, , , paths] = $derived(icon.icon)
 </script>
 
 <svg
-  xmlns="http://www.w3.org/2000/svg"
-  viewBox="0 0 {icon.width} {icon.height}"
+  viewBox="0 0 {width} {height}"
+  width="1em"
+  height="1em"
+  fill="currentColor"
   class={className}
-  aria-hidden="true">{@html icon.body}</svg
+  aria-hidden="true"
 >
+  {#each Array.isArray(paths) ? paths : [paths] as path}
+    <path d={path} />
+  {/each}
+</svg>

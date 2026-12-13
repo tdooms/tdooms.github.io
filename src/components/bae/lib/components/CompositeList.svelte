@@ -40,9 +40,9 @@
     <header
       class="border-base-200 bg-base-100 flex items-baseline justify-between border-b px-4 py-3"
     >
-      <span class="text-base-content/70 text-xs font-semibold tracking-wider uppercase"
-        >{title}</span
-      >
+      <span class="text-base-content/70 text-xs font-semibold tracking-wider uppercase">
+        {title}
+      </span>
       {#if valueLabel}
         {#if valueTip}
           <HoverCard side={valueSide} align={valueAlign} width="w-64" tip={valueTip}>
@@ -53,9 +53,9 @@
             </span>
           </HoverCard>
         {:else}
-          <span class="text-base-content/65 font-mono text-[10px] tracking-wider uppercase"
-            >{valueLabel}</span
-          >
+          <span class="text-base-content/65 font-mono text-[10px] tracking-wider uppercase">
+            {valueLabel}
+          </span>
         {/if}
       {/if}
     </header>

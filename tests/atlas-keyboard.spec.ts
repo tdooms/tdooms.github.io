@@ -2,16 +2,19 @@ import { test, expect } from './fixtures/atlas'
 
 test('Atlas skips its header, announces search counts and restores the reading position', async ({
   page,
+  browserName,
 }) => {
+  // macOS WebKit uses Option+Tab to include links and buttons by default.
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab'
   await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/bae/')
   await expect(page.getByRole('img', { name: /^UMAP overview of 2 composites/ })).toBeVisible()
   const heading = page.getByRole('heading', { level: 1, name: 'Atlas', exact: true })
   await expect(heading).not.toBeFocused()
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tab)
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused()
   await page.keyboard.press('Enter')
-  await page.keyboard.press('Tab')
+  await page.keyboard.press(tab)
   await expect(page.getByRole('button', { name: 'Plot', exact: true })).toBeFocused()
 
   // A plain slash must not hijack character navigation. The modified shortcut remains.

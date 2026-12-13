@@ -43,8 +43,9 @@
 <a
   href="#main-content"
   class="focus:bg-primary focus:text-primary-content sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded focus:px-4 focus:py-2"
-  >Skip to content</a
 >
+  Skip to content
+</a>
 <InfoBar {data} />
 <main id="main-content" class="min-h-0 flex-1">
   <h1 bind:this={heading} tabindex="-1" aria-describedby="atlas-selection" class="sr-only">

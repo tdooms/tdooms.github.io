@@ -49,9 +49,6 @@ test.describe('blog', () => {
     expect(count).toBeGreaterThan(0)
 
     const first = externalLinks.first()
-    // Indicator is the iconify-rendered "arrow-up-right-from-square" — astro-icon
-    // inlines an SVG, so check on the wrapping <svg> via title/class rather than
-    // the old fontawesome class.
     await expect(first.locator('svg').first()).toBeVisible()
     await expect(first).toHaveAttribute('rel', /noopener/)
   })

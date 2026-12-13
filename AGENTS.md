@@ -1,6 +1,6 @@
 # tdooms.github.io
 
-Personal research website: Astro 7 generates static HTML, Svelte 5 handles the eigenvector demo and Atlas, and Tailwind 4 with DaisyUI 5 supplies styling. Bun manages dependencies; Node.js 22.19+ runs Astro and the checks. GitHub Actions deploys to GitHub Pages after both build and browser checks pass.
+Personal research website: Astro 7 generates static HTML, Svelte 5 handles the eigenvector demo and Atlas, and Tailwind 4 with DaisyUI 5 supplies styling. Bun manages dependencies; Node.js 22.23.4+ runs Astro and the checks. CI uses Node 26 LTS. GitHub Actions deploys to GitHub Pages after the build and browser checks pass on the same artifact.
 
 Keep project guidance in this file. Do not commit review logs, local agent settings, credentials, or unpublished drafts. An underscore excludes content from the site; it does not make a tracked file private. Use GitHub's noreply email for commits. Check the commit and built output before publishing.
 
@@ -18,6 +18,8 @@ Keep project guidance in this file. Do not commit review logs, local agent setti
 ## Styling and content
 
 `src/assets/app.css` owns the birch and solarpunk palettes through DaisyUI semantic tokens. Use `base-*`, `base-content`, `primary`, and `secondary`; avoid hardcoded surface/text grays that break dark mode. Override the existing tokens instead of adding a parallel palette.
+
+The floating lights are decorative CSS. Keep them off Atlas, disable movement with reduced motion, and hide them when printing.
 
 Light is the default. The manual toggle persists to localStorage, restores before paint, and resynchronizes on native `pageshow`. Atlas canvas renderers subscribe to the shared theme store because CSS cannot repaint a canvas.
 
@@ -56,7 +58,7 @@ bun run dev
 bun run check:ci
 ```
 
-`check:ci` formats, checks Astro and Svelte/TypeScript, runs the static-link checker fixtures, builds once, validates built links/fragments, and runs Playwright against that output. Standalone `check:test` builds before testing.
+`check:ci` checks formatting, checks Astro and Svelte/TypeScript, runs the static-link checker fixtures, builds once, validates built links/fragments, and runs Playwright against that output. Standalone `bun run test` builds before testing.
 
 Use `bunx prettier --write <files>` for scoped formatting. Do not weaken a check to make a change pass. Static checks cover all maintained source, including Atlas.
 

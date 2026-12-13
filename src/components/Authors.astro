@@ -1,26 +1,27 @@
 ---
-import Author from './Author.astro'
-
 interface Props {
   authors: string[]
 }
 
 const { authors } = Astro.props
-
-const parsed = authors.map((a) => {
-  const isEqual = a.endsWith('*')
-  const name = isEqual ? a.slice(0, -1) : a
-  return { name, isEqual, isSelf: name === 'Thomas Dooms' }
-})
 ---
 
 <p class="text-base-content/75">
-  {
-    parsed.map((author, i) => (
+  {authors.map((author, i) => {
+    const equal = author.endsWith('*')
+    const name = equal ? author.slice(0, -1) : author
+    return (
       <>
-        <Author {...author} />
-        {i < parsed.length - 1 && <span class="text-base-content/65">, </span>}
+        {i > 0 && <span class="text-base-content/65">, </span>}
+        <span class:list={[name === 'Thomas Dooms' && 'text-base-content font-semibold']}>
+          {name}
+          {equal && (
+            <span class="tooltip tooltip-bottom" data-tip="Equal contribution">
+              <sup class="text-primary">*</sup>
+            </span>
+          )}
+        </span>
       </>
-    ))
-  }
+    )
+  })}
 </p>

@@ -1,18 +1,19 @@
 ---
 import BlogCover from './BlogCover.astro'
-import { Icon } from 'astro-icon/components'
+import Icon from '@/components/Icon.svelte'
+import { faArrowUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
 import { formatDate } from '../lib/format'
+import type { CollectionEntry } from 'astro:content'
 
 interface Props {
-  title: string
-  date: string
-  link: string
-  slug: string
-  external?: boolean | undefined
+  entry: CollectionEntry<'blogs'>
 }
 
-const { title, date, link, slug, external = false } = Astro.props
-
+const {
+  id: slug,
+  data: { title, date, external },
+} = Astro.props.entry
+const link = external ?? `/blog/${slug}`
 const formattedDate = formatDate(date)
 ---
 
@@ -28,15 +29,9 @@ const formattedDate = formatDate(date)
       <time datetime={date} class="text-base-content/75 font-mono text-xs">
         {formattedDate}
       </time>
-      {
-        external && (
-          <Icon name="fa6-solid:arrow-up-right-from-square" class="text-base-content/65 text-xs" />
-        )
-      }
+      {external && <Icon icon={faArrowUpRightFromSquare} class="text-base-content/65 text-xs" />}
     </div>
-    <h3
-      class="card-title font-serif text-[1.35rem] leading-tight font-medium tracking-tight text-balance"
-    >
+    <h3 class="card-title font-serif text-[1.35rem] leading-tight font-medium tracking-tight text-balance">
       {title}
     </h3>
   </div>

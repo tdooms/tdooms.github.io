@@ -103,7 +103,9 @@ const news = defineCollection({
     // `title` supports **bold** markdown — rendered in the primary accent to emphasize key words.
     title: z.string(),
     date: z.string(),
-    icon: z.string().optional(),
+    icon: z
+      .enum(['briefcase', 'compass', 'fire', 'flask', 'graduation-cap', 'newspaper', 'star'])
+      .optional(),
     link: z.string().optional(),
     external: z.boolean().optional(),
   }),

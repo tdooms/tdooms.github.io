@@ -70,13 +70,13 @@
     />
   </div>
   <div
-    class="divide-base-200 grid min-h-0 flex-1 grid-cols-1 grid-rows-1 xl:grid-cols-[24rem_1fr_20rem] xl:divide-x"
+    class="divide-base-200 grid min-h-0 flex-1 grid-cols-1 grid-rows-1 xl:grid-cols-[clamp(23rem,28vw,27rem)_minmax(0,1fr)_20rem] xl:divide-x"
   >
     <!-- svelte-ignore a11y_no_noninteractive_tabindex (Focus enables native keyboard scrolling; covered by the accessibility browser test.) -->
     <aside
       id="composite-details"
       tabindex="0"
-      class="focus-visible:outline-secondary min-h-0 flex-col gap-6 overflow-y-auto p-6 focus-visible:outline-2 focus-visible:-outline-offset-2 {wide.current ||
+      class="focus-visible:outline-secondary min-h-0 flex-col gap-4 overflow-y-auto p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 {wide.current ||
       panel === 'composite-details'
         ? 'flex'
         : 'hidden'}"

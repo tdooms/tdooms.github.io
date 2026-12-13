@@ -37,10 +37,11 @@
         <a
           href={href(c.id)}
           data-astro-prefetch="false"
-          class="group hover:bg-base-200/70 grid grid-cols-[1fr_auto] items-center gap-3 rounded-lg px-2 py-2.5 transition-colors duration-100 focus-visible:-outline-offset-2"
+          class="group hover:bg-base-200/70 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-2.5 transition-colors duration-100 focus-visible:-outline-offset-2"
         >
           <span
-            class="text-base-content/85 group-hover:text-primary text-sm leading-snug text-pretty"
+            title={c.label}
+            class="text-base-content/85 group-hover:text-primary truncate text-sm leading-snug"
           >
             {c.label}
           </span>

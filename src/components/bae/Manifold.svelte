@@ -1,7 +1,8 @@
 <script lang="ts">
   import { ManifoldScene, PALETTE, type Hover, type LabelPosition } from './lib/manifoldScene'
   import type { PointsData } from './lib/types'
-  import TokenChip from './TokenChip.svelte'
+  import Context from './Context.svelte'
+  import { innerWidth, innerHeight } from 'svelte/reactivity/window'
 
   // Reactive shell around ``ManifoldScene`` (the imperative Three.js side).
   // Props in via ``$effect`` → method calls; hover + cluster-label state owned
@@ -24,6 +25,11 @@
   let scene = $state<ManifoldScene>()
   let hover = $state<Hover | null>(null)
   let tooltipPos = $state({ x: 0, y: 0 })
+  let width = $state(0)
+  let height = $state(0)
+  function place(cursor: number, size: number, limit: number) {
+    return cursor + size + 22 <= limit ? cursor + 14 : Math.max(8, cursor - size - 14)
+  }
   let labels = $state<LabelPosition[]>([])
   const instructionsId = $props.id()
 
@@ -93,18 +99,16 @@
   {#if hover}
     <div
       role="status"
-      aria-live="polite"
-      class="bg-base-100/95 border-base-300 pointer-events-none fixed z-50 max-w-[min(28rem,calc(100vw-1rem))] truncate rounded-lg border px-3 py-2 font-mono text-sm shadow-lg backdrop-blur-sm"
-      style="left: {tooltipPos.x}px; top: {tooltipPos.y}px;"
+      bind:offsetWidth={width}
+      bind:offsetHeight={height}
+      class="bg-base-100/95 border-base-300 pointer-events-none fixed z-50 w-max max-w-[min(28rem,calc(100vw-1rem))] rounded-lg border px-3 py-2 text-sm shadow-lg backdrop-blur-sm"
+      style:left={place(tooltipPos.x, width, innerWidth.current ?? 0) + 'px'}
+      style:top={place(tooltipPos.y, height, innerHeight.current ?? 0) + 'px'}
     >
       {#if hover.kind === 'origin'}
         <span class="text-base-content/70 italic">origin</span>
       {:else}
-        {#each hover.tokens as t, i}<TokenChip
-            token={t}
-            active={i === hover.center}
-            positive={hover.sign >= 0}
-          />{/each}
+        <Context {points} index={hover.index} />
       {/if}
     </div>
   {/if}

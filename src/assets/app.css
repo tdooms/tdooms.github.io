@@ -59,17 +59,6 @@ html[data-theme='dark'] {
     @apply bg-base-200 rounded-lg motion-safe:animate-pulse;
   }
 
-  .values-table {
-    @apply w-full table-fixed text-left text-xs;
-    tr {
-      @apply border-base-200 border-b;
-    }
-    th,
-    td {
-      @apply p-1 break-all;
-    }
-  }
-
   .icon-button {
     @apply hover:bg-base-content/10 focus-visible:outline-primary inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-2;
   }

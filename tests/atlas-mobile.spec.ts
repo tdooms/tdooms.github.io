@@ -94,6 +94,12 @@ test('tablet composite details and neighbours remain accessible by keyboard and 
     await heading.scrollIntoViewIfNeeded()
     await expect(heading).toBeInViewport()
   }
+  const charts = details.getByRole('img')
+  await expect(charts).toHaveCount(2)
+  const [distribution, spectrum] = await charts.evaluateAll((nodes) =>
+    nodes.map((node) => node.getBoundingClientRect().top),
+  )
+  expect(spectrum).toBe(distribution)
   await expect(details).toContainText('alpha')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(768)
 

@@ -68,9 +68,7 @@ test('a completed composite request does not take focus from someone typing', as
   }
 })
 
-test('tablet charts describe their data and expose their plotted values by keyboard', async ({
-  page,
-}) => {
+test('tablet charts expose the full data to screen readers without dropdowns', async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 812 })
   await page.goto('/bae/?composite=1627')
   const plot = page.getByRole('application', { name: /^3D scatter of 4 sampled token contexts/ })
@@ -80,19 +78,13 @@ test('tablet charts describe their data and expose their plotted values by keybo
   await expect(
     page.getByRole('img', { name: /^Firing distribution with 2 bins from -1 to 1/ }),
   ).toBeVisible()
-  const histogram = page.locator('details').filter({ hasText: 'for firing distribution' })
-  await expect(histogram.locator('table')).toHaveCount(0)
-  await histogram.locator('summary').focus()
-  await histogram.locator('summary').press('Enter')
-  await expect(histogram.getByRole('table')).toHaveAccessibleName(/Firing distribution values/)
+  await expect(page.locator('#composite-details details, #composite-details summary')).toHaveCount(
+    0,
+  )
+  const histogram = page.getByRole('table', { name: /Firing distribution values/ })
   await expect(histogram.getByRole('cell')).toHaveText(['-1', '0', '1', '0', '1', '2'])
 
-  const spectrum = page.locator('details').filter({ hasText: 'for eigenvalue spectrum' })
-  await spectrum.locator('summary').focus()
-  await spectrum.locator('summary').press('Space')
-  await expect(spectrum.getByRole('table')).toHaveAccessibleName(
-    /relative to the largest absolute eigenvalue/,
-  )
+  const spectrum = page.getByRole('table', { name: /relative to the largest absolute eigenvalue/ })
   await expect(spectrum.getByRole('cell')).toHaveText([
     '1',
     '-0.5',
@@ -105,8 +97,6 @@ test('tablet charts describe their data and expose their plotted values by keybo
     'X',
   ])
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(768)
-  await spectrum.locator('summary').press('Space')
-  await expect(spectrum.locator('table')).toHaveCount(0)
 })
 
 test('camera keys work only while the plot has focus and stop when focus leaves', async ({

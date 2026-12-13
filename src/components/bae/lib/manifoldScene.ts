@@ -17,8 +17,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { theme } from './theme'
 import type { PointsData, Theme } from './types'
 
-export type Hover =
-  { kind: 'origin' } | { kind: 'context'; tokens: string[]; center: number; sign: number }
+export type Hover = { kind: 'origin' } | { kind: 'context'; index: number }
 
 export interface LabelPosition {
   x: number
@@ -381,31 +380,11 @@ export class ManifoldScene {
 
     let next: Hover | null
     if (originHit && originDist2 <= bestDist2) next = { kind: 'origin' }
-    else if (bestDist2 < tol2) next = { kind: 'context', ...this.readContext(bestI) }
+    else if (bestDist2 < tol2) next = { kind: 'context', index: bestI }
     else next = null
 
     this.hover = next
-    const W = window.innerWidth,
-      H = window.innerHeight
-    this.cb.onHover(next, {
-      x: Math.max(8, Math.min(e.clientX + 14, W - 456)),
-      y: Math.max(8, Math.min(e.clientY + 14, H - 56)),
-    })
-  }
-
-  private readContext(i: number): { tokens: string[]; center: number; sign: number } {
-    const p = this.points
-    if (!Number.isInteger(i) || i < 0 || i >= p.n) {
-      throw new RangeError(`Manifold context index ${i} is outside the point buffer`)
-    }
-    const length = p.contextLength
-    const start = i * length
-    const tokens = new Array<string>(length)
-    // Buffers are checked above; dequantize validates every vocabulary reference.
-    for (let j = 0; j < length; j++) {
-      tokens[j] = p.vocab[p.context[start + j]!]!
-    }
-    return { tokens, center: length >> 1, sign: Math.sign(p.activation[i]!) }
+    this.cb.onHover(next, { x: e.clientX, y: e.clientY })
   }
 
   // ─── Keyboard fly-camera ──────────────────────────────────────────────

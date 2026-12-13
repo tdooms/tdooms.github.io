@@ -124,7 +124,7 @@
 
   {#if data}
     <div class="hidden xl:block">
-      <CompositeStats {data} compact />
+      <CompositeStats {data} />
     </div>
   {/if}
 

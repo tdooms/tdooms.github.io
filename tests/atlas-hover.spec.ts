@@ -62,3 +62,39 @@ test('3D hover resumes after switching panels', async ({ page }) => {
   await page.mouse.move(0, 0)
   await expect(tooltip).toHaveCount(0)
 })
+
+test('long examples stay on one line with the firing token visible', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 })
+  const before = 'In the museum I noticed beautiful paintings and some'
+  const after = 'zantine mosaics in the galleries along the eastern wall'
+  await page.route('**/vocab.json', (route) =>
+    route.fulfill({
+      headers: { 'access-control-allow-origin': '*' },
+      json: { 1: after, 2: ' by', 3: before },
+    }),
+  )
+  await page.goto('/bae/?composite=1627')
+  const example = page
+    .getByRole('list', { name: 'Positive activations' })
+    .locator('li [title]')
+    .first()
+  const full = before + ' by' + after
+  await expect(example).toHaveAttribute('title', full)
+  await expect(example).toHaveText(full)
+  const mark = example.locator('mark')
+  await expect(mark).toHaveText('by')
+  await expect(mark).toBeInViewport({ ratio: 1 })
+  const sides = example.locator(':scope > span')
+  await expect(sides).toHaveCount(2)
+  for (const side of await sides.all()) {
+    await expect(side).toHaveCSS('text-overflow', 'ellipsis')
+    expect(await side.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+  }
+  expect(
+    await example.evaluate(
+      (el) =>
+        el.clientHeight <= Math.ceil(parseFloat(getComputedStyle(el).lineHeight)) &&
+        el.scrollWidth <= el.clientWidth,
+    ),
+  ).toBe(true)
+})

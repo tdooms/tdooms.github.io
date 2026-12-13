@@ -4,7 +4,7 @@
   import HoverCard from './HoverCard.svelte'
   import StatTip from './StatTip.svelte'
 
-  let { data, compact = false }: { data: Selection; compact?: boolean } = $props()
+  let { data }: { data: Selection } = $props()
 
   // One presentation of the same five measurements in the header and Details.
   let rows = $derived.by(() => {
@@ -49,11 +49,7 @@
   })
 </script>
 
-<div
-  role="group"
-  aria-label="Composite statistics"
-  class={compact ? 'flex items-center gap-9' : 'grid grid-cols-3 gap-x-4 gap-y-3'}
->
+<div role="group" aria-label="Composite statistics" class="flex items-center justify-between gap-9">
   {#each rows as row}
     <HoverCard>
       <span class="flex flex-col items-center">

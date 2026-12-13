@@ -7,32 +7,17 @@
   import CompositeStats from './CompositeStats.svelte'
 
   let { data, axes }: { data: Selection; axes: boolean } = $props()
-  let meta = $derived(data.meta)
-  let points = $derived(data.points)
-  // Curated description for the loaded composite. Missing entries show
-  // "no description" in the heading.
-  let label = $derived<string | null>(data.labels[meta.latent_id] ?? null)
-
-  // Top 32 eigenvalues by |λ|, sorted in signed-ascending order for a
-  // symmetric bar chart. Labels mark the three bars matching the manifold's
-  // X/Y/Z axes — but only when those axes are actually shown in the scene.
-  let spectrum = $derived(topSpectrum(meta.eigvals))
-  let axisLabels = $derived(axes ? spectrum.labels : [])
-  let histogramOpen = $state(false)
-  let spectrumOpen = $state(false)
-  // Keep table values readable; the cell title retains the full loaded value.
-  const formatValue = (value: number) => Number(value.toPrecision(6)).toString()
+  const meta = $derived(data.meta)
+  const label = $derived(data.labels[meta.latent_id])
+  const spectrum = $derived(topSpectrum(meta.eigvals))
 </script>
 
-<header class="border-base-200 flex flex-col gap-1 border-b pb-4">
-  <span class="text-primary font-mono text-[11px] tracking-wider uppercase">
+<header class="border-base-200 border-b pb-3">
+  <p class="text-primary mb-1 font-mono text-[11px] tracking-wider uppercase">
     latent {meta.latent_id}
-  </span>
-  <h2
-    class="font-[Georgia,serif] text-2xl leading-tight tracking-tight
-             {label ? 'text-base-content' : 'text-base-content/65 italic'}"
-  >
-    {label ?? 'no description'}
+  </p>
+  <h2 title={label} class="truncate font-[Georgia,serif] text-2xl leading-tight tracking-tight">
+    {label ?? 'Unlabelled latent'}
   </h2>
 </header>
 
@@ -40,78 +25,39 @@
   <CompositeStats {data} />
 </div>
 
-<section class="flex flex-col gap-2">
-  <h3 class="text-base-content/65 text-[11px] tracking-wider uppercase">firing distribution</h3>
-  <div class="h-36"><Histogram counts={meta.histogram.counts} edges={meta.histogram.edges} /></div>
-  <details bind:open={histogramOpen} class="text-base-content/70 text-xs">
-    <summary
-      class="focus-visible:outline-primary cursor-pointer rounded-sm py-1 focus-visible:outline-2"
-    >
-      View values <span class="sr-only">for firing distribution</span>
-    </summary>
-    {#if histogramOpen}
-      <table class="values-table">
-        <caption class="sr-only">
-          Firing distribution values, rounded to six significant digits
-        </caption>
-        <thead>
-          <tr><th scope="col">From</th><th scope="col">To</th><th scope="col">Count</th></tr>
-        </thead>
-        <tbody>
-          {#each meta.histogram.counts as count, i}
-            <tr>
-              <td title={String(meta.histogram.edges[i])}>
-                {formatValue(meta.histogram.edges[i]!)}
-              </td>
-              <td title={String(meta.histogram.edges[i + 1])}>
-                {formatValue(meta.histogram.edges[i + 1]!)}
-              </td>
-              <td>{count}</td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    {/if}
-  </details>
+<div class="grid grid-cols-2 gap-5 xl:contents">
+  <section>
+    <h3>Firing distribution</h3>
+    <div class="h-[clamp(8rem,16vh,9.5rem)]">
+      <Histogram {...meta.histogram} />
+    </div>
+  </section>
+
+  <section>
+    <h3>Eigenvalue spectrum <span>Top {spectrum.values.length}</span></h3>
+    <div class="h-[clamp(7rem,14vh,8.5rem)] xl:h-[clamp(6.5rem,13vh,8rem)]">
+      <Spectrum {...spectrum} {axes} />
+    </div>
+  </section>
+</div>
+<section>
+  <h3>Top activations <span>Relative</span></h3>
+  <TopActivations points={data.points} />
 </section>
 
-<section class="flex flex-col gap-2">
-  <h3 class="text-base-content/65 text-[11px] tracking-wider uppercase">
-    eigenvalue spectrum · top 32
-  </h3>
-  <div class="h-36"><Spectrum values={spectrum.values} {axisLabels} /></div>
-  <details bind:open={spectrumOpen} class="text-base-content/70 text-xs">
-    <summary
-      class="focus-visible:outline-primary cursor-pointer rounded-sm py-1 focus-visible:outline-2"
-    >
-      View values <span class="sr-only">for eigenvalue spectrum</span>
-    </summary>
-    {#if spectrumOpen}
-      <table class="values-table">
-        <caption class="sr-only">
-          Eigenvalue spectrum values, relative to the largest absolute eigenvalue, rounded to six
-          significant digits
-        </caption>
-        <thead>
-          <tr><th scope="col">Bar</th><th scope="col">Value</th><th scope="col">Axis</th></tr>
-        </thead>
-        <tbody>
-          {#each spectrum.values as value, i}
-            <tr>
-              <td>{i + 1}</td><td title={String(value)}>{formatValue(value)}</td><td>
-                {spectrum.labels[i] ?? ''}
-              </td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    {/if}
-  </details>
-</section>
-
-<section class="flex flex-col gap-2">
-  <h3 class="text-base-content/65 text-[11px] tracking-wider uppercase">
-    top activations <span class="text-base-content/65 tracking-normal normal-case">(relative)</span>
-  </h3>
-  <div><TopActivations {points} top={6} /></div>
-</section>
+<style>
+  h3 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.4rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  h3 span {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+</style>

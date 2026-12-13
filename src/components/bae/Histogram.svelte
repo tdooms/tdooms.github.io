@@ -19,7 +19,7 @@
     return {
       backgroundColor: 'transparent',
       animationDuration: 250,
-      grid: { left: 56, right: 16, top: 12, bottom: 28, containLabel: false },
+      grid: { left: 46, right: 18, top: 8, bottom: 24 },
       tooltip: {
         trigger: 'axis',
         // `shadow` makes the entire column hoverable, including zero-count bins
@@ -45,7 +45,7 @@
         // Value-axis lets ECharts pick round-number tick positions automatically.
         type: 'value',
         splitNumber: 5,
-        axisLabel: { fontSize: 11, color: t.faint, formatter: xLabel },
+        axisLabel: { fontSize: 11, color: t.faint, formatter: xLabel, hideOverlap: true },
         axisLine: { lineStyle: { color: t.base300 } },
         axisTick: { show: false },
         splitLine: { show: false },
@@ -54,7 +54,7 @@
         type: 'log',
         logBase: 10,
         min: 1,
-        axisLabel: { fontSize: 11, color: t.faint, formatter: compact },
+        axisLabel: { fontSize: 11, color: t.faint, formatter: compact, hideOverlap: true },
         axisTick: { show: false },
         splitLine: { lineStyle: { color: t.base200 } },
       },
@@ -85,6 +85,18 @@
   role="img"
   aria-label="Firing distribution with {counts.length} bins from {edges[0]} to {edges.at(
     -1,
-  )}. Bar heights show counts on a logarithmic scale. View values below."
+  )}. Bar heights show counts on a logarithmic scale."
   class="h-full w-full"
 ></div>
+
+<div class="sr-only">
+  <table>
+    <caption>Firing distribution values</caption>
+    <thead><tr><th>From</th><th>To</th><th>Count</th></tr></thead>
+    <tbody>
+      {#each counts as count, i}
+        <tr><td>{edges[i]}</td><td>{edges[i + 1]}</td><td>{count}</td></tr>
+      {/each}
+    </tbody>
+  </table>
+</div>

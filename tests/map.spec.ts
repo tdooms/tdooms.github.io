@@ -3,9 +3,12 @@ import { test, expect } from '@playwright/test'
 test('research map follows scrolling and keeps each topic directly reachable', async ({ page }) => {
   await page.goto('/')
   const blog = page.locator('#blog')
-  await expect(
-    blog.locator('a[href="https://www.goodfire.com/research/primer-steering"] h3'),
-  ).toHaveText('Designing therapeutic peptides with multi-property control')
+  const primer = blog.locator('a[href="https://www.goodfire.com/research/primer-steering"]')
+  await expect(primer).toHaveAttribute(
+    'title',
+    'Designing therapeutic peptides with multi-property control',
+  )
+  await expect(primer.locator('h3')).toHaveText('Steering peptide generation')
   await expect(page.locator('.terrain')).toBeInViewport()
   await expect(page.locator('.profile h1')).toBeInViewport()
   const topics = page.locator('.journal section')
@@ -32,6 +35,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(snapshots).toBeHidden()
   const computer = topics.first().locator('[aria-describedby="tip-snapshots"]')
   await computer.focus()
+  await expect(snapshots).toContainText('Gradually more locked in')
   await expect(snapshots.getByRole('img')).toHaveCount(2)
   await expect(snapshots).toBeInViewport({ ratio: 0.99 })
   await computer.blur()
@@ -437,6 +441,11 @@ test('every publication and update has an island and a newest-first index', asyn
         await expect(
           stop.locator('li a[href="' + (await row.locator('a').getAttribute('href')) + '"]'),
         ).toHaveCount(1)
+    }
+    if (collection !== 'news') {
+      await expect(rows.locator('img[data-light][data-dark]')).toHaveCount(await rows.count())
+      await expect(rows.locator('.record-subtitle')).toHaveCount(await rows.count())
+      await expect(rows.first().locator('a')).toHaveCSS('border-top-width', '0px')
     }
     const dates = await rows
       .locator('time')

@@ -4,6 +4,8 @@ date = "2025-02-01"
 conference = "AAAI'25"
 labels = ["workshop"]
 description = "Scaling up weight-based interpretability from single layers to deep multi-layer models."
+imagePrompt = "An exquisite layered paper theatre viewed obliquely from the front. Four freestanding sheets of cream and honey birch veneer stand upright in slots on a simple oak base. Each has the cut-out silhouette of part of a conifer. Looking through all the cut-outs, the layers line up into a single beautiful pine tree with a glowing orange sun beyond it. A simple and clever sculptural object on an empty tabletop, with long shadows. No mountains."
+nightDetail = "Soft amber light shines out through the tree-shaped cut-outs in the layered wood, casting elegant shadows onto a dark emerald desk."
 authors = ["Thomas Dooms*", "Ward Gauderis*", "Geraint A. Wiggins", "Jose Oramas"]
 
 paper = "https://openreview.net/pdf?id=bXAt5iZ69l"

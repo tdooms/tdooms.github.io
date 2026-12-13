@@ -3,6 +3,8 @@ shortTitle = "Tensor Similarity"
 date = "2026-05-14"
 conference = "arXiv"
 description = "A weight-based similarity metric for neural networks, invariant to weight symmetries."
+imagePrompt = "Two beautifully folded origami swans face each other, echoed in their still reflections on a calm lake. One is warm honey birch veneer, one is a few simple angular planes of dark pine-green folded paper. Their distinct folds make the exact same graceful silhouette. The two birds fill the middle of the illustration, viewed side-on with a sliver of apricot sky, a single quiet ripple and a distant low wooded shore. No mountains."
+nightDetail = "The two swans float on inky forest-green water. One catches amber light and one catches mint light. A handful of small fireflies over the water."
 authors = ["ML Nissen Gonzalez", "Melwina Albuquerque", "Laurence Wroe", "Jacob Meyer Cohen", "Logan Riggs Smith", "Thomas Dooms"]
 
 paper = "https://arxiv.org/abs/2605.15183"

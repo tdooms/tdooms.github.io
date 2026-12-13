@@ -63,8 +63,8 @@ test.describe('site behavior regressions', () => {
     await page.goto('/')
     await page.waitForLoadState('networkidle')
 
-    for (const view of ['.story', '#blog']) {
-      if (view === '#blog') await page.getByRole('link', { name: 'Blog', exact: true }).click()
+    for (const view of ['.story', '#blog', '#papers']) {
+      if (view !== '.story') await page.locator(`.collections [href="${view}"]`).click()
       const images = page.locator(view + ' img')
       const count = await images.count()
       expect(count).toBeGreaterThan(0)

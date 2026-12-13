@@ -3,6 +3,8 @@ shortTitle = "The Trifecta"
 date = "2023-11-01"
 conference = "TMLR"
 description = "Three techniques that improve the forward-forward algorithm, achieving 84% on CIFAR-10."
+imagePrompt = "Three little folded paper aeroplanes gliding forward in a rising diagonal over a stylised low forest. The nearest plane is large and vivid persimmon, the next one is honey birch veneer and the last sage green. All three have crisp, very simple origami glider silhouettes, strong light and shadow. A misty horizon with a few layers of evergreens along the very bottom. Expansive sky. No mountains, no trails."
+nightDetail = "Warm amber running lights along the folds of the planes, moonlit jade treetops beneath them, against a deep teal night sky."
 authors = ["Thomas Dooms", "Ing Jyh Tsang", "Jose Oramas"]
 
 paper = "https://arxiv.org/abs/2311.18130"

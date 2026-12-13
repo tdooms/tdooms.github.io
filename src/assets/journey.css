@@ -264,7 +264,7 @@
   object-fit: cover;
   border-radius: 0.45rem;
 }
-.journal ul {
+.work-list {
   container-type: inline-size;
   margin-top: 1.35rem;
 }
@@ -548,16 +548,16 @@ body:has(.voyage dialog[open]) {
   position: static;
 }
 /* All work uses one of two scales, including papers with companion posts. */
-.journal li {
+.work-list li {
   --title-size: clamp(0.91rem, 3.9cqw, 1.18rem);
   --space: clamp(0.7rem, 2.2cqw, 0.9rem);
 }
-.journal .headline {
+.work-list .headline {
   --cover-width: clamp(4.75rem, 32cqw, 13.75rem);
   --title-size: clamp(1rem, 4.95cqw, 1.65rem);
   --space: clamp(1rem, 3cqw, 1.25rem);
 }
-.journal .record {
+.work-list .record {
   grid-template-columns: minmax(0, 1fr);
   padding-block: var(--space);
 }
@@ -565,7 +565,7 @@ body:has(.voyage dialog[open]) {
   grid-template-columns: minmax(0, 1fr) var(--cover-width);
   gap: clamp(0.5rem, 2.7cqw, 1.1rem);
 }
-.journal .record img {
+.work-list .record img {
   width: 100%;
   aspect-ratio: 5 / 3;
   border-radius: 0.45rem;
@@ -581,7 +581,7 @@ body:has(.voyage dialog[open]) {
   color: var(--color-secondary);
   font-size: 0.8rem;
 }
-.journal .record-title {
+.work-list .record-title {
   font-size: var(--title-size);
   line-height: 1.18;
 }
@@ -615,11 +615,11 @@ body:has(.voyage dialog[open]) {
   text-decoration-color: currentColor;
 }
 @container (width < 22rem) {
-  .journal .headline {
+  .work-list .headline {
     --cover-width: 26cqw;
     --title-size: min(5.45cqw, 1.12rem);
   }
-  .journal li {
+  .work-list li {
     --title-size: min(4.95cqw, 0.94rem);
   }
   .record-meta {
@@ -677,20 +677,14 @@ body:has(.voyage dialog[open]) {
 .reading:has(.archive:target) :is(.journal, .profile-photo, .contacts, .biography) {
   display: none;
 }
-#blog .publication-card {
-  display: grid;
-  grid-template-columns: 34% 1fr;
+.archive .publication-card {
+  border: 0;
+  padding-block: clamp(0.9rem, 2.5cqw, 1.15rem);
+}
+.archive .detail {
+  display: inline-flex;
   align-items: center;
-  gap: clamp(0.9rem, 2vw, 2rem);
-}
-#blog .publication-card > div {
-  padding-top: 0;
-}
-#blog h3 {
-  font-size: clamp(1.12rem, 1.65vw, 1.6rem);
-}
-#papers h3 {
-  font-size: clamp(1.2rem, 1.65vw, 1.6rem);
+  gap: 0.35rem;
 }
 @media (max-width: 1150px) {
   .map-tools {

@@ -69,10 +69,6 @@ html[data-theme='dark'] {
     @apply hover:bg-base-content/10 focus-visible:outline-primary inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded focus-visible:outline-2 focus-visible:outline-offset-2;
   }
 
-  .publication-card {
-    @apply flex h-full flex-col;
-  }
-
   kbd {
     @apply border-base-300 bg-base-200 inline-flex h-5 shrink-0 items-center justify-center rounded border border-b-2 px-1.5 text-xs;
   }
@@ -218,9 +214,6 @@ html[data-theme='dark'] {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .publication-card:hover {
-    border-color: color-mix(in oklab, var(--color-primary) 55%, var(--color-base-300));
-  }
   .publication-card:hover h3,
   .site-home:hover {
     color: var(--color-primary);
@@ -242,23 +235,13 @@ html[data-theme='dark'] {
 /* Fine-pointer hovers add a small response;
    keyboard focus and reduced motion keep the same static, visible cues. */
 @media (prefers-reduced-motion: no-preference) {
-  .publication-card {
-    transition:
-      translate 180ms ease-out,
-      border-color 180ms ease-out;
-  }
   .publication-card h3 {
-    transition:
-      color 180ms ease-out,
-      background-color 180ms ease-out;
+    transition: color 180ms ease-out;
   }
   .site-home svg {
     transition: rotate 180ms ease-out;
   }
   @media (hover: hover) and (pointer: fine) {
-    .publication-card:hover {
-      translate: 0 -2px;
-    }
     .site-home:hover svg {
       rotate: -6deg;
     }

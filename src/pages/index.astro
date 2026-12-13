@@ -2,11 +2,9 @@
 import { getCollection } from 'astro:content'
 import Profile from '@/components/Profile.astro'
 import Tooltip from '@/components/Tooltip.astro'
-import BlogCover from '@/components/BlogCover.astro'
+import WorkRow from '@/components/WorkRow.astro'
 import Shore from '../components/Shore.astro'
 import News from '../components/News.astro'
-import PaperCompact from '../components/PaperCompact.astro'
-import Blog from '../components/Blog.astro'
 import { Image } from 'astro:assets'
 import { faExpand, faXmark } from '@fortawesome/free-solid-svg-icons'
 import Layout from '@/layouts/Layout.astro'
@@ -16,7 +14,7 @@ import Icon from '@/components/Icon.svelte'
 import Coast from '@/components/Coast.astro'
 import young from '@/assets/profile/young.jpg'
 import older from '@/assets/profile/old.jpg'
-import { venue, formatMonthYear } from '@/lib/format'
+import { venue } from '@/lib/format'
 import '../assets/journey.css'
 
 const [papers, blogs, news] = await Promise.all([
@@ -247,14 +245,43 @@ const topics = [
 
 // The same publications appear by subject on the route and newest first
 // in the indexes. Keep one assignment for both views.
-type Work = ReturnType<typeof paper | typeof post | typeof project>
-function stopFor(href: string) {
-  return topics.find((topic) =>
-    topic.work.some(
-      (item: Work) => item.href === href || ('companion' in item && item.companion?.href === href),
-    ),
-  )?.id
+type Work = ReturnType<typeof paper | typeof post | typeof project> & { subtitle?: string }
+
+// These works are text-only on the timeline.
+const summaries: Record<string, string> = {
+  primer: 'Steering a model towards several peptide properties at once.',
+  bazinga: 'I spent years mastering the em dash — then came ChatGPT.',
+  questions: 'The questions I had when I first studied neural networks.',
+  trifecta: 'Three ways to train deeper networks without backpropagation.',
+  xnets: 'Tracing a digit through several layers of a neural network.',
+  similarity: 'Can two networks with different weights do the same thing?',
 }
+
+const route = topics.flatMap(({ id: stop, work }) => work.map((item: Work) => ({ stop, item })))
+function publication(href: string, date: string) {
+  const match = route.find(
+    ({ item }) => item.href === href || ('companion' in item && item.companion?.href === href),
+  )
+  if (!match) throw new Error('Missing timeline entry for ' + href)
+  const { item, stop } = match
+  const source = 'companion' in item && item.companion?.href === href ? item.companion : item
+  const subtitle = item.subtitle ?? summaries[item.id]
+  if (!subtitle) throw new Error('Missing subtitle for ' + href)
+  return { stop, item: { ...source, title: item.title, date, subtitle } }
+}
+
+const archives = [
+  {
+    id: 'blog',
+    title: 'Blog',
+    entries: blogs.map(({ data, id }) => publication(data.external ?? `/blog/${id}`, data.date)),
+  },
+  {
+    id: 'papers',
+    title: 'Papers',
+    entries: papers.map(({ data, id }) => publication(`/research/${id}`, data.date)),
+  },
+]
 function newsStop(id: string) {
   return topics.find(
     (topic) =>
@@ -443,51 +470,10 @@ function newsStop(id: string) {
                 )}
               </p>
               {work.length > 0 && (
-                <ul>
-                  {work.map((item: Work & { subtitle?: string }) => {
-                    const featured = !!item.subtitle
-                    const companion = 'companion' in item && item.companion
-                    const Row = companion ? 'div' : 'a'
-                    return (
-                      <li class:list={{ headline: featured }}>
-                        <Row
-                          class="record"
-                          {...(!companion && {
-                            title: item.full,
-                            href: item.href,
-                            target: item.external ? '_blank' : undefined,
-                            rel: item.external ? 'noopener noreferrer' : undefined,
-                          })}
-                        >
-                          <div class="record-copy">
-                            <div class="record-meta">
-                              <time datetime={item.date}>{formatMonthYear(item.date)}</time>
-                              {companion ? (
-                                <div class="work-links">
-                                  <a href={item.href} aria-label={'Paper on ' + item.title}>
-                                    Paper
-                                  </a>
-                                  <a
-                                    href={companion.href}
-                                    aria-label={'Blog on ' + item.title}
-                                    target={companion.external ? '_blank' : undefined}
-                                    rel={companion.external ? 'noopener noreferrer' : undefined}
-                                  >
-                                    {companion.title}
-                                  </a>
-                                </div>
-                              ) : (
-                                <span class="detail">{item.detail}</span>
-                              )}
-                            </div>
-                            <span class="record-title">{item.title}</span>
-                            {item.subtitle && <span class="record-subtitle">{item.subtitle}</span>}
-                          </div>
-                          {featured && <BlogCover slug={item.id} compact />}
-                        </Row>
-                      </li>
-                    )
-                  })}
+                <ul class="work-list">
+                  {work.map((item) => (
+                    <WorkRow item={item} />
+                  ))}
                 </ul>
               )}
               {id === 'safety' && (
@@ -499,34 +485,19 @@ function newsStop(id: string) {
           ))}
         </div>
       </div>
-      <!-- Blog -->
-      {blogs.length > 0 && (
-        <section id="blog" class="archive" tabindex="-1">
+      {archives.map(({ id, title, entries }) => (
+        <section id={id} class="archive" tabindex="-1">
           <h2 class="section-title">
-            Blog
-            <Shore />
+            {title}
+            {id === 'blog' && <Shore />}
           </h2>
-          <div class="grid gap-6">
-            {blogs.map((blog) => (
-              <div data-stop={stopFor(blog.data.external ?? `/blog/${blog.id}`)}>
-                <Blog entry={blog} />
-              </div>
+          <ul class="work-list">
+            {entries.map(({ item, stop }) => (
+              <WorkRow item={item} stop={stop} />
             ))}
-          </div>
+          </ul>
         </section>
-      )}
-
-      <!-- Papers -->
-      <section id="papers" class="archive" tabindex="-1">
-        <h2 class="section-title">Papers</h2>
-        <div class="grid gap-5">
-          {papers.map((paper) => (
-            <div data-stop={stopFor(`/research/${paper.id}`)}>
-              <PaperCompact entry={paper} />
-            </div>
-          ))}
-        </div>
-      </section>
+      ))}
 
       <!-- News -->
       <section id="news" class="archive" tabindex="-1">

@@ -7,13 +7,7 @@ import News from '../components/News.astro'
 import PaperCompact from '../components/PaperCompact.astro'
 import Blog from '../components/Blog.astro'
 import { Image } from 'astro:assets'
-import {
-  faArrowDown,
-  faArrowUp,
-  faArrowRight,
-  faExpand,
-  faXmark,
-} from '@fortawesome/free-solid-svg-icons'
+import { faExpand, faXmark } from '@fortawesome/free-solid-svg-icons'
 import Layout from '@/layouts/Layout.astro'
 import Mark from '@/components/Mark.astro'
 import ThemeToggle from '@/components/ThemeToggle.svelte'
@@ -80,8 +74,7 @@ const topics = [
     id: 'gaming',
     label: 'Gaming',
     island: 'Spawn Point',
-    era: 'Growing up',
-    text: 'I grew up playing video games. Somewhere along the way I got curious about how those worlds ended up on my screen.',
+    text: 'I grew up playing video games. Eventually I wanted to know how to draw a world of my own, one pixel at a time.',
     work: [],
     x: 350,
     y: 402,
@@ -91,7 +84,6 @@ const topics = [
     id: 'cpp',
     label: 'Tinkering',
     island: 'Foundry Bay',
-    era: '2019–2020',
     text: 'At uni I wrote a ray tracer in C++ and got into template metaprogramming. For a while I knew the entire standard library by heart.',
     work: [
       project('ini-parser', 'C++ INI parser', '2019-06'),
@@ -103,16 +95,14 @@ const topics = [
   },
   {
     id: 'learning',
-    updates: ['website'],
     label: 'Learning',
     island: 'Gradient Pass',
-    era: '2023–2024',
     text: 'I could trace the colour of a pixel back to a light source. I started my PhD wanting to understand neural networks just as well.',
     work: [
       paper('trifecta', 'The Trifecta'),
       post('questions', 'Deep learning questions'),
       post('medicine', 'AI and the human body'),
-      post('tokenized', 'Token-based SAEs'),
+      paper('simplestories', 'SimpleStories'),
     ],
     x: 276,
     y: 783,
@@ -123,12 +113,15 @@ const topics = [
     updates: ['iclr25'],
     label: 'Weights',
     island: 'Bilinear Peaks',
-    era: '2024–2025',
     text: 'At MATS we studied a network trained to recognise handwritten digits. We could see individual pen strokes in its weights.',
     // Use the arXiv posting for Tokenized SAEs (arxiv.org/abs/2502.17332).
     work: [
+      post('tokenized', 'Token-based SAEs'),
       paper('bilinear', 'Bilinear layers'),
+      paper('xnets', 'Interpretable models'),
       { ...paper('tokenized', 'Tokenized autoencoders'), date: '2025-02-24', detail: 'arXiv' },
+      post('tensors', 'Tensor networks'),
+      paper('similarity', 'Tensor similarity'),
     ],
     x: 929,
     y: 999,
@@ -139,15 +132,10 @@ const topics = [
     updates: ['neurips25', 'manifolds', 'mars', 'bae-explorer'],
     label: 'Geometry',
     island: 'Manifold Arch',
-    era: '2025–2026',
     text: 'Ward Gauderis and I built the C compiler together. Five years later, we were studying the geometry of language models.',
     work: [
-      paper('xnets', 'Interpretable models'),
-      post('tensors', 'Tensor networks'),
       paper('bae', 'Bilinear autoencoders', 'neurips25'),
-      paper('simplestories', 'SimpleStories'),
       paper('compositional', 'Compositionality'),
-      paper('similarity', 'Tensor similarity'),
       post('bazinga', 'Bazinga emdash'),
     ],
 
@@ -160,7 +148,6 @@ const topics = [
     updates: ['fellowship', 'evee'],
     label: 'Life sciences',
     island: 'Helix Grove',
-    era: '2026',
     text: 'At Goodfire I studied how changes in DNA affect gene function and worked on peptide design.',
     work: [
       post('covariance', 'Sequence pooling'),
@@ -175,7 +162,6 @@ const topics = [
     id: 'safety',
     label: 'Safety',
     island: 'Cape Sentinel',
-    era: '2026',
     text: 'Can we spot unsafe behaviour by looking inside a model, even when its answers seem harmless?',
     work: [post('biosecurity', 'Biosecurity monitors'), post('kimi', 'Kimi K3.1 monitors')],
     x: 385,
@@ -207,24 +193,10 @@ function newsStop(id: string) {
           <a href="#news">News</a>
         </nav>
         <div class="map-tools">
-          <nav aria-label="Navigate research topics" hidden>
-            <a role="link" class="previous step" aria-label="Previous topic" aria-disabled="true">
-              <Icon icon={faArrowUp} />
-            </a>
-            <button
-              class="expand"
-              aria-label="Full map"
-              type="button"
-              aria-haspopup="dialog"
-              hidden
-            >
-              <Icon icon={faExpand} />
-              <span>Full map</span>
-            </button>
-            <a class="next step" href={`#${topics[1]!.id}`} aria-label="Next topic">
-              <Icon icon={faArrowDown} />
-            </a>
-          </nav>
+          <button class="expand" aria-label="Full map" type="button" aria-haspopup="dialog" hidden>
+            <Icon icon={faExpand} />
+            <span>Full map</span>
+          </button>
           <ThemeToggle class="size-10 rounded-full border border-base-content/20 text-base-content" />
         </div>
       </div>
@@ -364,14 +336,10 @@ function newsStop(id: string) {
       <div class="story">
         <Profile />
         <div class="journal">
-          {topics.map(({ id, label, era, text, work, updates }) => (
+          {topics.map(({ id, label, island, text, work, updates }) => (
             <section id={id} tabindex="-1" aria-labelledby={id + '-title'}>
-              <div class="era">{era}</div>
-              <h2 id={id + '-title'}>
-                <a href={`#${id}`} aria-label={`Go to ${label}`}>
-                  {label}
-                </a>
-              </h2>
+              <div class="place-name">{island}</div>
+              <h2 id={id + '-title'}>{label}</h2>
               <p>{text}</p>
               {id === 'gaming' && (
                 <div class="snapshots">
@@ -396,7 +364,7 @@ function newsStop(id: string) {
                   {work.map((item) => (
                     <li>
                       <a
-                        class="record"
+                        class:list={['record', { illustrated: 'cover' in item }]}
                         title={item.full + ' · ' + item.detail}
                         href={item.href}
                         target={item.external ? '_blank' : undefined}
@@ -405,11 +373,13 @@ function newsStop(id: string) {
                         <time datetime={item.date}>{formatMonthYear(item.date)}</time>
                         <span class="record-title">{item.title}</span>
                         {'cover' in item ? (
-                          <BlogCover slug={item.cover} compact />
+                          <>
+                            <span class="sr-only">Blog</span>
+                            <BlogCover slug={item.cover} compact />
+                          </>
                         ) : (
                           <span class="detail">{item.detail}</span>
                         )}
-                        <Icon icon={faArrowRight} class={item.external ? '-rotate-45' : ''} />
                       </a>
                     </li>
                   ))}
@@ -424,7 +394,7 @@ function newsStop(id: string) {
               )}
               {id === 'safety' && (
                 <a class="demo" href="#top">
-                  Back to top <Icon icon={faArrowRight} />
+                  Back to top
                 </a>
               )}
             </section>

@@ -12,9 +12,6 @@ const routes = Array.from(map.querySelectorAll<SVGPathElement>('.sailed path'))
 const lengths = routes.map((leg) => leg.getTotalLength())
 const boat = map.querySelector<SVGGElement>('.boat')!
 const sections = Array.from(page.querySelectorAll<HTMLElement>('.journal section'))
-const nav = page.querySelector<HTMLElement>('.map-tools nav')!
-const previous = nav.querySelector<HTMLAnchorElement>('.previous')!
-const next = nav.querySelector<HTMLAnchorElement>('.next')!
 const expand = page.querySelector<HTMLButtonElement>('.expand')!
 const overview = page.querySelector('dialog')!
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -31,12 +28,6 @@ function activate(index: number) {
     if (i === index) link.setAttribute('aria-current', 'step')
     else link.removeAttribute('aria-current')
   })
-  previous.setAttribute('aria-disabled', String(index === 0))
-  if (index > 0) previous.href = islands[index - 1]!.hash
-  else previous.removeAttribute('href')
-  next.href = islands[index + 1]?.hash ?? '#top'
-  next.setAttribute('aria-label', index === islands.length - 1 ? 'Back to homepage' : 'Next topic')
-  next.style.transform = index === islands.length - 1 ? 'rotate(90deg)' : ''
 }
 
 // Measure the actual text flow. Long entries and large fonts can take more
@@ -110,7 +101,7 @@ function draw(now: number, snap = false) {
 function schedule() {
   if (!frame) frame = requestAnimationFrame(draw)
 }
-expand.hidden = nav.hidden = false
+expand.hidden = false
 expand.addEventListener('click', () => {
   cancelAnimationFrame(frame)
   draw(performance.now(), true)

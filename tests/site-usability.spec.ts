@@ -77,10 +77,13 @@ test('photo tooltips do not widen a phone page', async ({ page }) => {
   await page.evaluate(() => document.fonts.ready)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
 
-  const gaming = page.locator('.tooltip').filter({ has: page.getByText('gaming', { exact: true }) })
-  await gaming.locator('[tabindex="0"]').focus()
-  const photos = gaming.locator('img')
-  await expect(photos).toHaveCount(2)
+  await expect(page.locator('#tip-gaming')).toHaveCount(0)
+  const skiing = page
+    .locator('.tooltip')
+    .filter({ has: page.getByText('in shorts', { exact: true }) })
+  await skiing.locator('[tabindex="0"]').focus()
+  const photos = skiing.locator('img')
+  await expect(photos).toHaveCount(1)
   for (const photo of await photos.all()) {
     const bounds = await photo.boundingBox()
     expect(bounds).not.toBeNull()

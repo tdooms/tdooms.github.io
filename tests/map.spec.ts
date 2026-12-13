@@ -31,6 +31,12 @@ test('research map follows scrolling and keeps each topic directly reachable', a
     'Life sciences',
     'Safety',
   ])
+  await expect(topics.locator('h2 a')).toHaveCount(0)
+  await expect(topics.locator('.place-name')).toHaveText(
+    await page.locator('.island span').allTextContents(),
+  )
+  await expect(page.locator('.journal .record svg')).toHaveCount(0)
+  await expect(page.locator('main')).not.toContainText('Welcome to my new website')
   await expect(topics.first().getByRole('img')).toHaveCount(2)
   await expect(page.locator('#cpp .record')).toHaveCount(2)
   await expect(page.locator('#cpp').getByRole('link', { name: /C compiler/ })).toHaveAttribute(
@@ -41,7 +47,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
     'href',
     'https://github.com/tdooms/ini-parser',
   )
-  await page.getByRole('link', { name: 'Next topic' }).click()
+  await page.getByRole('link', { name: 'Foundry Bay — Tinkering' }).click()
   await expect(marks).toHaveText('Foundry Bay')
   await expect(boat).not.toHaveAttribute('transform', start!)
   await page.getByRole('button', { name: 'Full map' }).click()
@@ -63,7 +69,7 @@ test('research map follows scrolling and keeps each topic directly reachable', a
   await expect(marks).toHaveText('Foundry Bay')
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect(marks).toHaveText('Cape Sentinel')
-  await expect(page.getByRole('link', { name: 'Back to homepage' })).toHaveAttribute('href', '#top')
+  await expect(page.getByRole('link', { name: 'Back to top' })).toHaveAttribute('href', '#top')
 })
 
 test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
@@ -72,7 +78,13 @@ test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
   await page.goto('/map/')
   const terrain = page.locator('.terrain')
   const current = page.locator('.island[aria-current]')
+  const colorFilter = (id: string) =>
+    page
+      .locator('.island[href="#' + id + '"]')
+      .evaluate((el) => getComputedStyle(el, '::before').filter)
   await expect(current).toHaveText('Spawn Point')
+  expect(await colorFilter('gaming')).toBe('none')
+  expect(await colorFilter('cpp')).toContain('saturate')
   const initial = (await terrain.boundingBox())!
   const initialTransform = await terrain.evaluate((el) => el.style.transform)
   await page.evaluate(() => scrollBy(0, 60))
@@ -84,9 +96,12 @@ test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
   await page.getByRole('button', { name: 'Full map' }).click()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).not.toBeVisible()
-  await page.getByRole('link', { name: 'Go to Geometry' }).press('Enter')
+  await page.getByRole('link', { name: 'Manifold Arch — Geometry' }).press('Enter')
   await expect(current).toHaveText('Manifold Arch')
   await expect(page.locator('#geometry')).toBeFocused()
+  expect(await colorFilter('cpp')).toBe('none')
+  expect(await colorFilter('geometry')).toBe('none')
+  expect(await colorFilter('safety')).toContain('saturate')
   await page.getByLabel('Toggle dark mode').first().click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await expect(current).toHaveText('Manifold Arch')
@@ -129,8 +144,12 @@ test('the timeline stays chronological and the map follows the writing', async (
   expect((await map.boundingBox())!.y).toBeCloseTo(start!.y, 0)
   await expect(questions).toHaveAttribute('href', '/blog/questions')
   await expect(page.locator('#weights .record-title')).toHaveText([
+    'Token-based SAEs',
     'Bilinear layers',
+    'Interpretable models',
     'Tokenized autoencoders',
+    'Tensor networks',
+    'Tensor similarity',
   ])
   await expect(page.locator('#weights .record[href="/research/bilinear"]')).toHaveCount(1)
   await expect(page.locator('#weights .record[href="/research/tokenized"]')).toHaveCount(1)
@@ -163,7 +182,7 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
   await expect.poll(frame).toEqual(initial)
   await expect(page.locator('.voyage header')).toHaveCSS('width', '1440px')
   expect((await page.locator('.voyage header').boundingBox())!.y).toBe(0)
-  await page.getByRole('link', { name: 'Go to Weights' }).click()
+  await page.getByRole('link', { name: 'Bilinear Peaks — Weights' }).click()
   await expect(cabin).not.toHaveAttribute('transform', start!)
   await expect.poll(frame).toEqual(initial)
   const sea = page.locator('.terrain')

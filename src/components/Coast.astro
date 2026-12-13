@@ -165,15 +165,41 @@ const scenes = [
         top: `${(cy - height) / 16}%`,
         width: `${width / 12.8}%`,
         height: `${height / 16}%`,
-        backgroundPosition: `0 ${top ? (100 * top) / (source.height - row) : 0}%`,
-        backgroundSize: `100% ${(100 * source.height) / row}%`,
+        '--position': `0 ${top ? (100 * top) / (source.height - row) : 0}%`,
+        '--size': `100% ${(100 * source.height) / row}%`,
       }}
     >
       <span>{island}</span>
     </a>
   )
 })}
+<!-- Slivers of reflected light cross the painted shorelines. -->
+<svg class="shallows" viewBox="0 0 1280 1600" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="foam">
+      <stop stop-color="var(--glint)" stop-opacity="0" />
+      <stop offset=".43" stop-color="var(--glint)" stop-opacity=".75" />
+      <stop offset="1" stop-color="var(--glint)" stop-opacity="0" />
+    </linearGradient>
+  </defs>
+  <g stroke="url(#foam)" stroke-width="3.25" stroke-linecap="round">
+    <path d="M5 324l264 1m86-1 266-2M170 337l172-1m85 5 210-2M218 347l305 1" />
+    <path d="M689 450l247-3m11 6 305-2M760 466l203-2m32 0 138 2M899 476l182-3" />
+    <path d="M21 705l195 1m31-1 278-2M135 715l163 1m52-2 134-1M209 725l172 1" />
+    <path d="M522 906l269 2m138 1 318-1M651 922l264-3m92 3 208 1M818 931l140 2" />
+    <path d="M0 1125l209 2m100 1 281-2M54 1142l224-2m68 1 139-2M210 1154l230-2" />
+    <path d="M672 1284l214 1m51 0 284-2M749 1301l269 2m34-7 176 1M860 1310l184 1" />
+    <path d="M49 1467l265 1m91 2 287-2M193 1482l226-1m55 0 167 2M257 1494l198-1" />
+  </g>
+</svg>
 <style>
+  .shallows {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
   .waters {
     position: absolute;
     left: -25%;
@@ -185,11 +211,36 @@ const scenes = [
   }
   .island {
     position: absolute;
-    background-image: var(--day);
-    background-repeat: no-repeat;
   }
-  :global([data-theme='dark']) .island {
+  .island::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--day) var(--position) / var(--size) no-repeat;
+    /* Mist enters from the sides. Keep the centre and skyline crisp. */
+    mask-image:
+      linear-gradient(black 62%, #000e 72%, #0008 86%, #0002 95%, transparent),
+      radial-gradient(ellipse 54% 81% at 51% 42%, black 58%, #000d 71%, #0005 89%, transparent 99%);
+    mask-composite: intersect;
+    opacity: 0.94;
+  }
+  :global([data-theme='dark']) .island::before {
     background-image: var(--night);
+  }
+  .island[aria-current] ~ .island:not(:hover, :focus-visible)::before {
+    opacity: 0.82;
+    filter: saturate(0.72);
+  }
+  .island:is(:hover, :focus-visible, [aria-current])::before {
+    opacity: 1;
+    filter: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .island::before {
+      transition:
+        opacity 0.65s ease,
+        filter 0.8s ease;
+    }
   }
   @container (width < 360px) {
     .foreground {

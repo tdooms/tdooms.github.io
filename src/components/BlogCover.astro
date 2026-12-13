@@ -17,7 +17,7 @@ if (!light || !dark)
   throw new Error(`Missing artwork for ${slug}. Run bun run cover ${slug} for prompts.`)
 
 const source = async (src: ImageMetadata) =>
-  compact ? (await getImage({ src, width: 224, format: 'webp', quality: 82 })).src : src.src
+  compact ? (await getImage({ src, width: 408, format: 'webp', quality: 82 })).src : src.src
 const [day, night] = await Promise.all([source(light), source(dark)])
 ---
 

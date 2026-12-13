@@ -5,8 +5,6 @@ import { faEnvelope, faFileLines } from '@fortawesome/free-solid-svg-icons'
 import { faGithub, faLinkedin, faXTwitter } from '@fortawesome/free-brands-svg-icons'
 import profileImg from '../assets/profile/main.jpg'
 import skiImg from '../assets/profile/ski.jpg'
-import oldImg from '../assets/profile/old.jpg'
-import youngImg from '../assets/profile/young.jpg'
 import goodfireSvg from '../assets/goodfire.svg?raw'
 import Tooltip from '../components/Tooltip.astro'
 // `external` gates target="_blank" (site convention: explicit flag, never a
@@ -78,39 +76,11 @@ const contactLinks = [
           set:html={goodfireSvg}
         />
       </a>
-      . During my PhD I studied the geometry of neural networks. I’m fascinated by the structure
+      . During my PhD, I studied the geometry of neural networks. I’m fascinated by the structure
       these models learn and how we can use it to keep AI safe.
     </p>
     <p>
-      I also like long bike rides,{' '}
-      <Tooltip below id="tip-gaming">
-        <span slot="trigger" class="hl">
-          gaming
-        </span>
-        <span class="grid grid-cols-2 gap-2">
-          {/* Chronological: childhood photo first, recent photo second. */}
-          <Image
-            src={youngImg}
-            alt=""
-            class="aspect-square w-full min-w-0 rounded-md object-cover"
-            width={320}
-            height={320}
-            loading="lazy"
-          />
-          <Image
-            src={oldImg}
-            alt=""
-            class="aspect-square w-full min-w-0 rounded-md object-cover"
-            width={320}
-            height={320}
-            loading="lazy"
-          />
-        </span>
-        <span class="text-base-content/70 mt-2 block text-left text-xs leading-relaxed">
-          Then and now
-        </span>
-      </Tooltip>{' '}
-      with friends, and skiing. Occasionally{' '}
+      I also like long bike rides, gaming with friends, and skiing. Occasionally{' '}
       <Tooltip below id="tip-combination">
         <span slot="trigger" class="hl">
           in shorts

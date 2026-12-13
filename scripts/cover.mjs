@@ -2,8 +2,15 @@ import { parseFrontmatter } from '@astrojs/markdown-remark'
 import { existsSync } from 'node:fs'
 import { readFile, writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
+import { audit, width, height, themes } from './artwork.mjs'
 
 const [slug, ...sources] = process.argv.slice(2)
+if (slug === '--check') {
+  const legacy = await audit()
+  if (legacy.length) console.warn('Original 530×318 covers still in use — ' + legacy.join(', '))
+  console.log('Cover pairs verified')
+  process.exit(0)
+}
 if (!slug || !/^[a-z0-9-]+$/.test(slug) || ![0, 2].includes(sources.length)) {
   throw new Error('Usage: bun run cover <slug> [light.png dark.png]')
 }
@@ -27,15 +34,19 @@ if (sources.length === 0) {
     sources.map((file) =>
       sharp(file)
         .autoOrient()
-        .resize(950, 570, { withoutEnlargement: true })
+        .resize(width, height, { withoutEnlargement: true })
         .webp({ quality: 84 })
         .toBuffer({ resolveWithObject: true }),
     ),
   )
-  if (images.some(({ info }) => info.width !== 950 || info.height !== 570)) {
-    throw new Error('Both source images must be at least 950 × 570. Neither file was replaced.')
+  if (images.some(({ info }) => info.width !== width || info.height !== height)) {
+    throw new Error(
+      `Both source images must be at least ${width} × ${height}. Neither file was replaced.`,
+    )
   }
-  for (const [index, theme] of ['light', 'dark'].entries()) {
+  if (images[0].data.equals(images[1].data))
+    throw new Error('Use distinct day and night images. Neither file was replaced.')
+  for (const [index, theme] of themes.entries()) {
     await writeFile(`src/assets/thumbnails/${slug}-${theme}.webp`, images[index].data)
   }
 }

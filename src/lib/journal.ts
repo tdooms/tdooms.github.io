@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content'
 import { islands, type Island } from '../islands'
+import { checkBody } from './publication'
 import { venue } from './format'
 
 type Entry = CollectionEntry<'blogs'> | CollectionEntry<'papers'>
@@ -32,6 +33,7 @@ async function publications() {
   for (const entry of [...blogs, ...papers]) {
     if (ids.has(entry.id)) throw new Error('Duplicate artwork ID: ' + entry.id)
     ids.add(entry.id)
+    checkBody(entry.filePath ?? entry.id, entry.data.external, entry.body)
     if (entry.data.external) continue
     const path = slug(entry)
     if (paths.has(path)) throw new Error('Duplicate or reserved path /' + path)
@@ -44,7 +46,7 @@ export async function readingPages() {
   const { blogs, papers } = await publications()
   function pages(collection: Entry[]) {
     const entries = collection
-      .filter((entry) => !entry.data.external)
+      .filter((entry) => entry.data.external === undefined)
       .sort((a, b) => newest(a.data, b.data))
     const links = entries.map((entry) => ({
       href: '/' + slug(entry),
@@ -71,7 +73,7 @@ function row(entry: Entry): Work {
     full: full ?? heading ?? title,
     href: external ?? '/' + slug(entry),
     detail: paper ? venue(paper) : 'Blog',
-    coverage: paper?.news?.outlet,
+    coverage: paper && paper.external === undefined ? paper.news?.outlet : undefined,
   }
 }
 
@@ -94,7 +96,8 @@ export async function loadJournal() {
     else {
       research.push(item)
       // A companion post shares the paper's page and its single place in the story.
-      if (entry.data.posted) posts.push({ ...item, date: entry.data.posted, detail: 'Blog' })
+      if (entry.data.external === undefined && entry.data.posted)
+        posts.push({ ...item, date: entry.data.posted, detail: 'Blog' })
     }
   }
 
@@ -103,7 +106,6 @@ export async function loadJournal() {
     const text = section.text.map((part) => {
       if (typeof part === 'string' || 'photos' in part) return part
       const { link } = event(part.id, id)
-      if (!link) throw new Error('Missing inline link for ' + part.id)
       return { label: part.label, link, external: !link.startsWith('/') }
     })
     const work = timeline.filter((item) => item.island === id)

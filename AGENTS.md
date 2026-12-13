@@ -76,13 +76,13 @@ The article starts here.
 ```
 
 - `title` labels the card and the reader. Keep it short. `subtitle` is one sentence of about 10–15 words. Optional `heading` changes the reader and adjacent links. Use `full` only when the formal publication title differs and belongs in the link tooltip.
-- `island` is a key from `src/islands.ts`. Set `featured: true` for an illustrated timeline entry. The default is compact text. Both archives always display the cover and subtitle.
+- `island` is a key from `src/islands.ts`. Choose `featured: true` for an illustrated timeline entry or `featured: false` for compact text. The choice is required. Both archives always display the cover and subtitle.
 - Use a quoted ISO date. Each island reads oldest first. The archives read newest first. Only set `milestone` when a particular news event should supply the timeline date while the archive retains the publication date.
-- For a local paper, add `conference`, `authors`, `description` and the relevant links. See `src/content/papers/bae.mdx`. Use `paper` for the primary resource and `earlier` for a workshop version. Preserve published BibTeX and author forms. A local body starts below the page heading, with sections at h2.
-- Use `external` to link directly to a remote publication. A paper's `blog` adds a companion link. Adding its date as `posted` also lists that paper in Blog. See `tokenized.mdx` for the single entry that appears in both archives.
+- For a local paper, include `conference`, `authors`, `description`, `paper` and `bibtex`. See `src/content/papers/bae.mdx`. Use `paper` for the primary resource and `earlier` for a workshop version. Preserve published BibTeX and author forms. Local blogs and papers need a nonempty body. Begin sections at h2.
+- Use `external` to link directly to a remote publication. Omit local fields, reader resources and body text. A paper's `blog` adds a companion link. Adding its date as `posted` also lists that paper in Blog. See `tokenized.mdx` for the single entry that appears in both archives.
 - The route defaults to `/<id>/`. Optional `path` overrides the slug independently of the artwork. The Atlas owns `/bae/` and its paper uses `/bilinear-autoencoders/`. Preserve the printed links `/demos/manifolds` and `/research/bae` in `astro.config.mjs`.
 - News uses `title`, `date`, `island` and `link`. Use `**bold**` sparingly and omit trailing periods. Reference the news ID in the island paragraph or link to a publication on that island. The news file owns the destination.
-- The build checks the schema in `src/content.config.ts`. `src/lib/journal.ts` derives the timeline, archive cards and local reading order. External links open in a new tab with `rel="noopener noreferrer"`.
+- The publication contracts live in `src/lib/publication.ts`. The collections are registered in `src/content.config.ts`. `src/lib/journal.ts` derives the timeline, archive cards and local reading order. External links open in a new tab with `rel="noopener noreferrer"`.
 
 ## Illustration guide
 
@@ -95,7 +95,7 @@ The article starts here.
 
 ### Map and headings
 
-For island art, read [the seven island prompts](src/assets/map/prompts.md). Use the transparent AVIF sheets as visual references. Each effect follows its named island. After changing the route, reconnect the hand-drawn paths between neighbouring stops. The moving parts live in `src/components/Coast.astro` and `src/lib/journey.ts`. The crop boundaries, label positions and sailing paths live in `src/lib/coast.ts`. Keep the original silhouettes aligned in both themes. Test with reduced motion, then follow the boat in both directions. Check the lift cable endpoints, the wheel axle, the arch opening and the beam pivot before replacing artwork.
+Before changing a cover, island or animation, read [what the details mean](src/assets/map/prompts.md#what-the-details-mean). Keep this short record of personal and scientific connections up to date alongside the art. The same file contains the seven island prompts. Use the transparent AVIF sheets as visual references. Each effect follows its named island. After changing the route, reconnect the hand-drawn paths between neighbouring stops. The moving parts live in `src/components/Coast.astro` and `src/lib/journey.ts`. The crop boundaries, label positions and sailing paths live in `src/lib/coast.ts`. Keep the original silhouettes aligned in both themes. Test with reduced motion, then follow the boat in both directions. Check the lift cable endpoints, the wheel axle, the arch opening and the beam pivot before replacing artwork.
 
 The archive illustrations are native SVG. Draw on the existing 220 × 62 viewBox. The shore meets the rule at y=48. Use `currentColor` for silhouettes, the shared mist gradient for distance and `--light` for windows and reflections. Check at 120px wide. Keep SVG IDs unique across the hidden archives too.
 
@@ -110,6 +110,8 @@ The archive illustrations are native SVG. Draw on the existing 220 × 62 viewBox
 ### Generate and inspect a cover
 
 The shared wording lives in `scripts/cover.mjs`. Each publication supplies `prompt` for the day scene and `night` for the lighting changes in its own frontmatter. The approved WebPs preserve the exact illustration. The nine original sheet crops are 530 × 318. Keep them at their native resolution until deliberately replacing a pair. New pairs require at least 950 × 570 source pixels per image.
+
+Run `bun run cover --check` for an inventory. The production build runs the same audit. Only the original paired files qualify for the size exception, identified by their combined fingerprint in `scripts/artwork.mjs`. A replacement must pass the current contract even when it keeps an old filename. Never add new exceptions. Missing, orphaned, unreadable, identical or incorrectly sized files fail the build. Review image meaning, day and night alignment, and landmark placement by eye.
 
 1. Run `bun run cover <id>` with no image arguments. For example, `bun run cover shaping` prints both prompts without writing files.
 2. Generate one opaque image with ImageGen using the entire LIGHT prompt. Inspect the result before continuing. Check the silhouette, meaning and any mechanical or optical details. If an important adjustment is needed, save it in the source prompt too.

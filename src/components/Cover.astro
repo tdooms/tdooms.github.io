@@ -16,15 +16,10 @@ const dark = covers[`../assets/thumbnails/${slug}-dark.webp`]?.default
 if (!light || !dark)
   throw new Error(`Missing artwork for ${slug}. Run bun run cover ${slug} for prompts.`)
 
-// Nine original covers were painted on shared sheets, at 530 × 318 per scene.
+// The build audit verifies the source resolution and both theme files.
 const { width, height } = light
-if (
-  dark.width !== width ||
-  dark.height !== height ||
-  !((width === 950 && height === 570) || (width === 530 && height === 318))
-) {
-  throw new Error('Expected matching 5:3 covers for ' + slug + '. Run bun run cover ' + slug)
-}
+if (dark.width !== width || dark.height !== height)
+  throw new Error('Day and night dimensions differ for ' + slug)
 
 const source = async (src: ImageMetadata) =>
   compact && width > 600

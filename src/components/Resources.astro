@@ -12,7 +12,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 
 import type { CollectionEntry } from 'astro:content'
-type Props = CollectionEntry<'papers'>['data']
+type Props = Extract<CollectionEntry<'papers'>['data'], { paper: string }>
 
 const { paper, code, demo, models, video, slides, news, blog, preprint, earlier } = Astro.props
 

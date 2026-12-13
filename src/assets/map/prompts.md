@@ -2,6 +2,34 @@
 
 The seven cutouts share a 1280 × 1600 coordinate system with the boat and cable in `src/components/Coast.astro`. Use ImageGen with a transparent background. Export as AVIF at quality 63, preserving alpha. Check row boundaries in `src/lib/coast.ts`, the waterline, the mill hub, both lift terminals and the bicycle in light and dark modes.
 
+## What the details mean
+
+The archipelago follows scientific interests. Antwerp is the one real place at the start. A viewer should be able to enjoy the whole coast on a first visit, then recognise a small detail after reading an article. Keep the landmarks part of the scenery. Give them a place to stand, a shadow or a reflection, and the same haze as the island. Leave room for the reader to discover them.
+
+| Island         | What to preserve                                                                                                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spawn Point    | Antwerp’s Cathedral of Our Lady and the stepped gables are home. The cathedral also anchors the masthead. Building cities and houses in games came before writing code. Keep the snowy backdrop and let the birds leave the town. |
+| Foundry Bay    | The mill is a working mechanism for the chapter about making things. The axle stays dry. The paddles dip into the stream at the bottom.                                                                                           |
+| Gradient Pass  | Water drops in steps. The spray belongs at the ledges and the red kayak rests on the bank. Resist filling every learning topic with another object.                                                                               |
+| Bilinear Peaks | The small moving cabin is part of the lift. Keep the grip on the cable and the cabin smaller than its stations. The observatory, sharp snowy ridge and orange light set the level of detail for the other islands.                |
+| Manifold Arch  | The kingfisher on the Compositional interpretability cover is assembled from pieces. Here it comes to life, dives through the opening and leaves one ripple at the point of contact. The arch must stay open.                     |
+| Helix Grove    | The two twisting trunks evoke genetics. The leaves trace opposite sides of a helix. The field station has a small touring bike because Thomas loves cycling. Keep it shaded against the porch so it rewards a second look.        |
+| Cape Sentinel  | The lighthouse watches the same boat that has carried the reader through the story. The beam pivots at the lantern and follows the boat on the last approach. It is the visual connection to monitoring.                          |
+
+The sailboat, birds, gondola, leaves, wheel, kingfisher and light belong to the SVG and scroll logic. Keep them out of the painted sheets. The chart stays still as the reader scrolls. Keep the boat at rest in the archives and respect reduced motion. Day and night share one coastline. Only the light, the sun and the moon change.
+
+On the covers, preserve the slender bridge in **Bazinga emdash**. Its single horizontal stroke is the punctuation joke. The tiny walker and folded birds give it scale. Keep it out of the compact timeline row. The heart sprouting into a tree is the central image of **Interpretability and the body**. Both ideas should survive a change in rendering style.
+
+### Studies awaiting review
+
+These are proposals for the three cover studies, separate from the installed artwork. Keep the current assets until a study is selected.
+
+- **Monitoring Kimi K3.1** uses one beam finding a red paper sailboat. Cape Sentinel already tells this story. A second tower or a row of floating lenses would distract from it.
+- **Biosecurity monitoring** puts a curled fern under glass with one ladybird. A small glasshouse can sit behind the rocks on the right of the Cape Sentinel lighthouse. Preserve the fern silhouette. The detail belongs to Safety even though it depicts a plant.
+- **Covariance pooling** uses two distinct streams that bend together through a carved birch valley. Each has a small orange canoe and a landing. At Helix Grove, a pair of canoes at the cabin landing can recall the two streams without repainting the island. Keep the bike clear. The earlier wave sculpture read as a single abstract stripe.
+
+When a study is adopted, update its MDX prompts and move its intent into the corresponding island row. Remove superseded study notes. Inspect both themes at normal reading size and on a phone. If a detail looks like an icon pasted onto the map, tuck it behind a natural edge or leave it out.
+
 ## Daylight style
 
 Use the previous sheets as references for the silhouettes. Paint a Scandinavian screen print with layered wilderness silhouettes, pastel apricot and coral sunlit planes, honey gold, ivory snow, misty eucalyptus layers and petrol teal spruce shadows. Use broad areas of flat ink with natural contours, atmospheric depth and no outlines. Retain architectural details and individual pine branches. Keep the gaps transparent. Only a few strokes of reflected light below each shoreline. No sky, labels, boat, cables or gondola.

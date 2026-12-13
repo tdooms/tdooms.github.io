@@ -10,6 +10,7 @@ import rehypeKatex from 'rehype-katex'
 import rehypeExternalLinks from 'rehype-external-links'
 import { unified } from '@astrojs/markdown-remark'
 
+import { audit } from './scripts/artwork.mjs'
 import { atlas, dataOrigin } from './scripts/atlas.mjs'
 
 export default defineConfig({
@@ -75,7 +76,21 @@ export default defineConfig({
       ],
     }),
   },
-  integrations: [svelte(), mdx(), sitemap(), atlas()],
+  integrations: [
+    svelte(),
+    mdx(),
+    sitemap(),
+    atlas(),
+    {
+      name: 'publication-art',
+      hooks: {
+        'astro:build:start': async ({ logger }) => {
+          const small = await audit()
+          if (small.length) logger.warn('Original 530×318 cover pairs — ' + small.join(', '))
+        },
+      },
+    },
+  ],
   vite: {
     plugins: [tailwindcss()],
     build: {

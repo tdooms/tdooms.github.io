@@ -1,15 +1,31 @@
 # tdooms.github.io
 
-Personal research website: Astro 7 generates static HTML, Svelte 5 handles the eigenvector demo and Atlas, and Tailwind 4 supplies styling. Bun manages dependencies; Node.js 22.23.4+ runs Astro and the checks. CI uses Node 26 LTS. GitHub Actions deploys to GitHub Pages after the build and browser checks pass on the same artifact.
+Astro 7 generates the static site. Svelte 5 handles the eigenvector demo and Atlas. Tailwind 4 supplies styling. Use the Node version in `.node-version` and the Bun version in `package.json`. CI uses the same pins and `bun.lock`. GitHub Actions publishes the checked build to GitHub Pages on main.
 
 Keep project guidance in this file. Do not commit review logs, local agent settings, credentials, or unpublished drafts. An underscore excludes content from the site; it does not make a tracked file private. Use GitHub's noreply email for commits. Check the commit and built output before publishing.
+
+## Where to edit
+
+| Change                                                      | Source                                                                                    |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Publish a blog or paper                                     | One MDX file in `src/content/blogs/` or `src/content/papers/` and its reviewed cover pair |
+| Edit the introduction                                       | `src/components/Profile.astro`                                                            |
+| Rename an island, change its paragraph or reorder the story | `src/islands.ts`                                                                          |
+| Edit a news announcement                                    | `src/content/news/<id>.toml`                                                              |
+| Change the two list sizes, spacing or card typography       | `src/assets/records.css`                                                                  |
+| Change the shared palette, typefaces or reading width       | `src/assets/app.css`                                                                      |
+| Edit the map layout, water and painted accents              | `src/assets/journey.css`                                                                  |
+| Change map placement or sailing paths                       | `src/lib/coast.ts`                                                                        |
+| Change the reader for both blogs and papers                 | `src/pages/[slug].astro` and `EntryHeader.astro`, `EntryNav.astro`                        |
+| Change the Atlas overview or selected view                  | `src/components/bae/Overview.svelte` or `Composite.svelte`                                |
 
 ## Architecture
 
 - Use normal links between static pages. Hover prefetch remains enabled; no client-side page router is needed.
 - Atlas owns `/bae/`. Its small navigation module stores `?composite=` and `?q=` in browser history. Composite links must work when copied or opened in another tab. Back/Forward must preserve the current search and selected view.
-- `Explorer.svelte` owns fetching and error states. It resolves the selected index row once and passes it with the loaded composite data; display components do not repeat that lookup or validate decoded buffers. It cancels requests for an abandoned view. Composite code and vocabulary load on first selection. Only HTTP 404 means an optional cluster annotation is absent.
-- The Atlas HTML preloads the three shared index files through the same URL builder as Explorer, and supplies a loading fallback before hydration. Production builds serve a snapshot of the three overview files alongside the site. Rebuild after updating the model data. If the snapshot is unavailable or a custom `VITE_DATA_URL` is set, all files load from the configured origin. KaTeX loads with the first equation; share its in-flight promise across instances so WebKit does not duplicate the download.
+- `Explorer.svelte` switches between overview and detail, manages focus and cancels stale requests. `bae/lib/load.ts` fetches and validates the data. Composite code and vocabulary load on first selection. Only HTTP 404 means an optional cluster annotation is absent.
+- A clean build uses the exact fonts in `src/assets/fonts/` and the Atlas overview in `public/<base>/<name>/`. When updating the model, use `src/components/bae/lib/manifest.json` for the two path segments. Replace the three files named in `index-files.json` together and check their distribution. A missing file fails the build. Individual composites and vocabulary still load on demand from R2. For data experiments, `VITE_DATA_URL` overrides the origin for all requests.
+- `bae/lib/data.ts` supplies the same URLs to HTML preloads and the viewer. `lib/chart.svelte.ts` owns ECharts setup and disposal. KaTeX loads with the first equation. Keep the shared in-flight promise so WebKit only downloads it once.
 - Arrow decoding and coordinate conversion live in `bae/lib/arrow.ts` and `manifold.ts`. Validate the transport boundary; never fill missing scientific data with zeros.
 - Validate every context token against the vocabulary before exposing a composite. Renderers consume the verified data; they must not discover missing tokens after the loading error boundary.
 - `Manifold.svelte` owns a Three.js scene for its current points, stops requesting frames when idle or hidden, and disposes it on replacement. Custom shaders must convert linear colours to the renderer's output colour space. Charts import only the ECharts features they use.
@@ -41,14 +57,32 @@ Keep the introduction conversational and curious; avoid forceful metaphors such 
 
 Keep Google Analytics and its deferred loading; Thomas uses it.
 
-- Blogs: `src/content/blogs/*.mdx`; an initial underscore excludes drafts. The filename is the default URL slug.
-- Papers live in `src/content/papers/<id>/metadata.toml`. Local papers also have `content.mdx` starting at h2. The page supplies h1. Set `external` to a full URL for a paper or blog hosted elsewhere. It will appear in the archive without a local page. Use `paper` for the resource linked from a local paper page. An earlier workshop paper can be attached with `workshopPaper`.
-- Local blog and paper entries share `src/pages/[slug].astro` and a single URL namespace. The default URL is `/<id>/`. Use the optional `path` field for a more descriptive slug or to avoid a collision. Keep the ID and art unchanged. The Atlas owns `/bae/`, the paper is `/bilinear-autoencoders/`. The paper and poster printed `/demos/manifolds` and `/research/bae`. Keep the two redirects in `astro.config.mjs` working.
-- Assign each work to an island in `src/lib/journal.ts`. Use `compact(...)` for a text-only timeline item. Both archives use illustrated cards. When a paper and a related external post share an ID, a single local research page can collect both resources. Check the two archive links after adding shared IDs.
-- Titles and headings use sentence case. Paper `shortTitle` uses title case for cards and page headings. Descriptions are one sentence ending in a period, 80–91 characters.
-- Preserve published BibTeX and author forms. Use one display name per author; BibTeX may differ.
-- News lives in TOML. `**bold**` emphasizes the named thing announced, not the verb. Titles have no trailing period.
-- External links open in a new tab with `rel="noopener noreferrer"`. Astro components use an explicit external flag; MDX gets these attributes from the configured rehype plugin.
+## Publications
+
+Use the filename as a unique lowercase ID across both folders. Prefix a draft with `_`. An ordinary new entry needs no edits to TypeScript, navigation or tests. For a local blog, start with this MDX and supply both images as described below.
+
+```mdx
+---
+title: A paper city
+subtitle: How a set of simple rules can give each street a character.
+date: '2026-01-18'
+island: learning
+featured: true
+prompt: A folded birch city with one persimmon tram winding between the houses.
+night: Keep the same streets and light the tram windows with warm amber.
+---
+
+The article starts here.
+```
+
+- `title` labels the card and the reader. Keep it short. `subtitle` is one sentence of about 10–15 words. Optional `heading` changes the reader and adjacent links. Use `full` only when the formal publication title differs and belongs in the link tooltip.
+- `island` is a key from `src/islands.ts`. Set `featured: true` for an illustrated timeline entry. The default is compact text. Both archives always display the cover and subtitle.
+- Use a quoted ISO date. Each island reads oldest first. The archives read newest first. Only set `milestone` when a particular news event should supply the timeline date while the archive retains the publication date.
+- For a local paper, add `conference`, `authors`, `description` and the relevant links. See `src/content/papers/bae.mdx`. Use `paper` for the primary resource and `earlier` for a workshop version. Preserve published BibTeX and author forms. A local body starts below the page heading, with sections at h2.
+- Use `external` to link directly to a remote publication. A paper's `blog` adds a companion link. Adding its date as `posted` also lists that paper in Blog. See `tokenized.mdx` for the single entry that appears in both archives.
+- The route defaults to `/<id>/`. Optional `path` overrides the slug independently of the artwork. The Atlas owns `/bae/` and its paper uses `/bilinear-autoencoders/`. Preserve the printed links `/demos/manifolds` and `/research/bae` in `astro.config.mjs`.
+- News uses `title`, `date`, `island` and `link`. Use `**bold**` sparingly and omit trailing periods. Reference the news ID in the island paragraph or link to a publication on that island. The news file owns the destination.
+- The build checks the schema in `src/content.config.ts`. `src/lib/journal.ts` derives the timeline, archive cards and local reading order. External links open in a new tab with `rel="noopener noreferrer"`.
 
 ## Illustration guide
 
@@ -61,7 +95,7 @@ Keep Google Analytics and its deferred loading; Thomas uses it.
 
 ### Map and headings
 
-For island art, read [the seven island prompts](src/assets/map/prompts.md). Use the transparent AVIF sheets as visual references. The moving parts live in `src/components/Coast.astro` and `src/lib/journey.ts`. The crop boundaries, label positions and sailing paths live in `src/lib/coast.ts`. Keep the original silhouettes aligned in both themes. Test with reduced motion, then follow the boat in both directions. Check the lift cable endpoints, the wheel axle, the arch opening and the beam pivot before replacing artwork.
+For island art, read [the seven island prompts](src/assets/map/prompts.md). Use the transparent AVIF sheets as visual references. Each effect follows its named island. After changing the route, reconnect the hand-drawn paths between neighbouring stops. The moving parts live in `src/components/Coast.astro` and `src/lib/journey.ts`. The crop boundaries, label positions and sailing paths live in `src/lib/coast.ts`. Keep the original silhouettes aligned in both themes. Test with reduced motion, then follow the boat in both directions. Check the lift cable endpoints, the wheel axle, the arch opening and the beam pivot before replacing artwork.
 
 The archive illustrations are native SVG. Draw on the existing 220 × 62 viewBox. The shore meets the rule at y=48. Use `currentColor` for silhouettes, the shared mist gradient for distance and `--light` for windows and reflections. Check at 120px wide. Keep SVG IDs unique across the hidden archives too.
 
@@ -75,12 +109,12 @@ The archive illustrations are native SVG. Draw on the existing 220 × 62 viewBox
 
 ### Generate and inspect a cover
 
-The source of the shared day and night wording is `scripts/cover.mjs`. Each entry supplies an `imagePrompt` for the scene and an optional `nightDetail` for the lighting change. Store them in blog MDX frontmatter or paper metadata. If the same ID has both, the blog prompt currently wins. Use the same illustration wherever that work appears.
+The shared wording lives in `scripts/cover.mjs`. Each publication supplies `prompt` for the day scene and `night` for the lighting changes in its own frontmatter. The approved WebPs preserve the exact illustration. The nine original sheet crops are 530 × 318. Keep them at their native resolution until deliberately replacing a pair. New pairs require at least 950 × 570 source pixels per image.
 
 1. Run `bun run cover <id>` with no image arguments. For example, `bun run cover shaping` prints both prompts without writing files.
 2. Generate one opaque image with ImageGen using the entire LIGHT prompt. Inspect the result before continuing. Check the silhouette, meaning and any mechanical or optical details. If an important adjustment is needed, save it in the source prompt too.
 3. Pass the selected day image as the editing reference to ImageGen with the entire DARK prompt. Check that switching between the two leaves the composition steady. Regeneration is approximate. Keep the reviewed WebPs for exact reproduction.
-4. Run `bun run cover <id> /path/to/light.png /path/to/dark.png`. The **day file comes first**. This replaces both outputs at `src/assets/thumbnails/<id>-{light,dark}.webp`, cropped to 950 × 570 at quality 84 for full-size inputs. Commit both WebPs and the prompt together. The site serves static assets and never calls an image model at runtime.
+4. Run `bun run cover <id> /path/to/light.png /path/to/dark.png`. The **day file comes first**. This replaces both outputs at `src/assets/thumbnails/<id>-{light,dark}.webp`, cropped to 950 × 570 at quality 84. Commit both WebPs and the prompt together. The site serves static assets and never calls an image model at runtime.
 5. Inspect the pair on the archive, on the timeline if featured, and on the local page if one exists. Check a phone and a wide desktop, including a reload in dark mode. Ensure that the small crop reads clearly and that no text, captions or unrelated scenery slipped in.
 
 ## Verification
@@ -93,6 +127,12 @@ bun run check:ci
 ```
 
 `check:ci` checks formatting, checks Astro and Svelte/TypeScript, runs the static-link checker fixtures, builds once, validates built links/fragments, and runs Playwright against that output. Standalone `bun run test` builds before testing.
+
+### Visual checks
+
+Run `bun run visual` to build and compare the site with the committed Chromium views in `tests/views/`. Use `PLAYWRIGHT_SKIP_BUILD=1 bun run visual` after a fresh build. These are opt-in macOS references. Other operating systems can rasterize type differently. The two viewports render at 1440 × 810 and 390 × 844 with motion reduced. Half-resolution captures limit repository size. The Atlas overview uses the checked-in index and the composite detail uses fixed test data.
+
+Inspect expected, actual and diff images in `test-results/` before accepting changes. For an intentional change, refresh the affected views only, for example `bun run visual:update --grep 'desktop light.*weights'`. Review the PNG changes alongside the source. A routine article may change its archive and island views.
 
 Use `bunx prettier --write <files>` for scoped formatting. Do not weaken a check to make a change pass. Static checks cover all maintained source, including Atlas.
 

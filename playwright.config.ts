@@ -5,6 +5,13 @@ const baseURL = `http://127.0.0.1:${previewPort}/`
 
 export default defineConfig({
   testDir: './tests',
+  ...(process.env.VISUAL
+    ? {
+        testMatch: 'visual.ts',
+        snapshotPathTemplate: '{testDir}/views/{arg}{ext}',
+        updateSnapshots: 'none' as const,
+      }
+    : {}),
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,

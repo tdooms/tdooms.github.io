@@ -195,8 +195,9 @@
 .journal section:focus {
   outline: none;
 }
-.journal a,
-.voyage .tooltip > button {
+.reading,
+.reading a,
+.reading .tooltip > button {
   scroll-margin-top: var(--start);
 }
 .journal section:last-of-type {
@@ -405,9 +406,6 @@
   overflow: hidden;
   clip-path: inset(50%);
   margin: 0;
-}
-.archive a {
-  scroll-margin-top: var(--start);
 }
 .archive:not(:target),
 .reading:has(.archive:target) :is(.journal, .profile-photo, .contacts, .biography) {

@@ -120,6 +120,21 @@ test('skip to content bypasses navigation without closing an archive', async ({
   }
 })
 
+test('the sticky map leaves the profile and its links visible after a keyboard skip', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.goto('/')
+  await page.getByRole('link', { name: 'Skip to content' }).press('Enter')
+  await expect(page.locator('.reading')).toBeFocused()
+  const map = await page.locator('.sidecar').boundingBox()
+  const bottom = map!.y + map!.height
+  expect((await page.locator('.profile').boundingBox())!.y).toBeGreaterThanOrEqual(bottom)
+  const goodfire = page.locator('.biography a')
+  await goodfire.evaluate((link) => link.scrollIntoView({ block: 'start' }))
+  expect((await goodfire.boundingBox())!.y).toBeGreaterThanOrEqual(bottom)
+})
+
 test('the future stays close to the last post on tall screens', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 })
   await page.emulateMedia({ reducedMotion: 'reduce' })

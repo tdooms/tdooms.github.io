@@ -67,6 +67,7 @@ test.describe('research pages', () => {
         'Workshop paper',
         'https://openreview.net/attachment?id=ybJXIh4vcF&name=pdf',
       ],
+      ['bilinear-autoencoders', 'Code', 'https://github.com/tdooms/manifolds'],
       ['bilinear', 'Workshop paper', 'https://arxiv.org/abs/2406.03947'],
       [
         'pathogenicity',

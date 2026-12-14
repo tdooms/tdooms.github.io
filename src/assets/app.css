@@ -19,6 +19,7 @@
 }
 
 html {
+  overscroll-behavior-y: none;
   --muted: color-mix(in srgb, var(--color-base-content) 72%, transparent);
   --caption: color-mix(in srgb, var(--color-base-content) 74%, var(--color-base-100));
   color-scheme: light;

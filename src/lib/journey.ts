@@ -129,7 +129,9 @@ function sail(now: number) {
 }
 
 function progress(y: number) {
-  const index = starts.findLastIndex((start) => start <= y)
+  // scrollY can be fractional while the document height is rounded to CSS pixels.
+  const end = starts[starts.length - 1]!
+  const index = y >= end - 1 ? starts.length - 1 : starts.findLastIndex((start) => start <= y)
   if (index < 0) return 0
   if (index === starts.length - 1) {
     // On tall screens several islands can share the bottom scroll position.
@@ -335,10 +337,14 @@ window.addEventListener('pageshow', (event) => {
   if (event.persisted || !location.hash) return
   const target = sections.find((section) => '#' + section.id === location.hash)
   if (!target) return
-  // Its history restoration can run one paint after pageshow.
+  // Fonts can shift a fragment after Firefox's initial scroll. Realign a fresh
+  // visit once layout settles, but leave restored history positions alone.
+  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[]
+  const y = window.scrollY
   requestAnimationFrame(() =>
     requestAnimationFrame(() => {
-      if (!trip && window.scrollY === 0 && location.hash === '#' + target.id) {
+      if (trip || location.hash !== '#' + target.id) return
+      if (window.scrollY === 0 || (visit?.type === 'navigate' && window.scrollY === y)) {
         target.scrollIntoView({ behavior: 'instant' })
         measure()
       }

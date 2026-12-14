@@ -89,6 +89,8 @@ test('the final islands remain reachable when the whole ending fits on screen', 
   await page.goto('/#safety')
   const active = page.locator('.island[aria-current]')
   await expect(active).toHaveText('Cape Sentinel')
+  await page.evaluate(() => window.scrollBy(0, -1))
+  await expect(active).toHaveText('Cape Sentinel')
   for (const [id, title] of [
     ['life-sciences', 'Helix Grove'],
     ['safety', 'Cape Sentinel'],
@@ -371,7 +373,11 @@ test('timeline has two sizes and only headline works use covers', async ({ page 
         ]
       })
     })
-    for (const i of [0, 1, 2]) expect(new Set(sizes.map((r) => r[i])).size).toBe(2)
+    for (const i of [0, 1, 2])
+      expect(
+        new Set(sizes.map((r) => r[i])).size,
+        `Timeline at ${width}px: ${JSON.stringify(sizes)}`,
+      ).toBe(2)
   }
 })
 
@@ -400,7 +406,12 @@ test('island details follow nearby sections and stay still with reduced motion',
     .toBeLessThan(-60)
   await visit('geometry')
   await expect(kingfisher).not.toHaveAttribute('transform', startFlight!)
-  await expect.poll(async () => Number(await rings.getAttribute('opacity'))).toBeGreaterThan(0.4)
+  // Sample every frame so a slow runner can't skip the entire ripple between polls.
+  await page.waitForFunction(
+    () => Number(document.querySelector('.rings')?.getAttribute('opacity')) > 0.4,
+    undefined,
+    { timeout: 5000 },
+  )
   await visit('life-sciences')
   await expect(leaves).toHaveAttribute('opacity', '1')
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -496,7 +507,7 @@ test('the full map stays still on the left as the boat and lift move', async ({ 
           )
           .map((el) => el.textContent),
       )
-    expect(wraps).toEqual([])
+    expect(wraps, `Title wrapping at ${width}px`).toEqual([])
   }
 })
 
@@ -645,12 +656,20 @@ test('Back and Forward remember each visit to an archive', async ({ page }) => {
   await expect(current).toHaveText('Papers')
   await expect(page).toHaveTitle('Papers — Thomas Dooms')
   const y = () => page.evaluate(() => scrollY)
-  await page.evaluate(() => scrollTo(0, 480))
-  await expect.poll(y).toBe(480)
+  // WebKit can apply the fragment's own scroll a paint after hashchange.
+  const read = async (offset: number) => {
+    await page.evaluate(async (top) => {
+      await new Promise<void>((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => done())),
+      )
+      scrollTo(0, top)
+    }, offset)
+    await expect.poll(y).toBe(offset)
+  }
+  await read(480)
   await nav.getByText('Blog').click()
   await expect(current).toHaveText('Blog')
-  await page.evaluate(() => scrollTo(0, 215))
-  await expect.poll(y).toBe(215)
+  await read(215)
   await nav.getByText('Papers').click()
   await expect.poll(y).toBe(0)
   await page.goBack()

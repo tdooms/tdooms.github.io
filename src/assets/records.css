@@ -33,7 +33,7 @@
 }
 .work-list .headline {
   --cover-width: clamp(4.75rem, 32cqw, 13.75rem);
-  --title-size: clamp(1rem, 4.95cqw, 1.65rem);
+  --title-size: clamp(1rem, 4.8cqw, 1.65rem);
   --space: clamp(1rem, 3cqw, 1.25rem);
 }
 .headline .record {
@@ -60,6 +60,12 @@
   line-height: 1.4;
   text-wrap: balance;
 }
+@container (width < 35rem) {
+  /* Keep fractional glyph widths when a title has to fit beside a cover. */
+  .headline .record-title {
+    text-rendering: geometricPrecision;
+  }
+}
 @container (width < 30rem) {
   .record-subtitle {
     min-block-size: 2lh;
@@ -68,7 +74,7 @@
 @container (width < 22rem) {
   .work-list .headline {
     --cover-width: 26cqw;
-    --title-size: min(5.45cqw, 1.12rem);
+    --title-size: min(5.2cqw, 1.12rem);
   }
   .work-list li {
     --title-size: min(4.95cqw, 0.94rem);

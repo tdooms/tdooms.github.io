@@ -75,7 +75,7 @@ test('cover audit detects missing, duplicated, undersized and orphaned files', a
   copy('kimi-light')
   await assert.rejects(audit(root), /kimi-dark/)
   copy('kimi-dark')
-  await audit(root)
+  assert.deepEqual(await audit(root), [])
   copy('kimi-light', 'kimi-dark')
   await assert.rejects(audit(root), /identical/)
   copyFileSync('public/icon-192.png', join(dir, 'kimi-dark.webp'))
@@ -86,11 +86,15 @@ test('cover audit detects missing, duplicated, undersized and orphaned files', a
   for (const legacy of await audit()) {
     copy(legacy + '-light', 'kimi-light')
     copy(legacy + '-dark', 'kimi-dark')
-    if (legacy === 'kimi') assert.deepEqual(await audit(root), ['kimi'])
-    else await assert.rejects(audit(root), /950×570/)
+    await assert.rejects(audit(root), /950×570/)
   }
   writeFileSync(join(dir, 'kimi-dark.webp'), 'broken')
   await assert.rejects(audit(root), /unreadable/)
   copy('bae-light')
   await assert.rejects(audit(root), /No publication/)
+})
+
+test('motifs are optional but a supplied one must describe the idea', () => {
+  papers.parse({ ...paper, motif: 'Three pieces fit the bird that dives at the arch.' })
+  assert.throws(() => papers.parse({ ...paper, motif: '   ' }))
 })

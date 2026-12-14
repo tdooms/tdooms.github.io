@@ -13,6 +13,7 @@ const publication = entry.extend({
   featured: z.boolean(),
   full: text.optional(),
   milestone: text.optional(),
+  motif: text.optional(),
   prompt: text,
   night: text,
 })

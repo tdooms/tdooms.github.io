@@ -91,7 +91,7 @@ The article starts here.
 - `evee` shows how a single vermilion rung in a wooden helix can explain variation. This is the reference for a close-up.
 - `similarity` uses two differently folded swans with the same silhouette. This is the reference for a visual analogy.
 - `shaping` sets a glass prism beside the water. Use it for the balance of tabletop, landscape and light.
-- `medicine` turns a heart into a grove. `compositional` uses fitted pieces of a kingfisher. Both leave space around the subject.
+- `medicine` turns a heart into a grove. `compositional` shows a kingfisher with three loose feathers. Both leave space around the subject.
 
 ### Map and headings
 
@@ -107,9 +107,13 @@ The archive illustrations are native SVG. Draw on the existing 220 × 62 viewBox
 4. For night, edit the approved day image. Preserve the crop, viewpoint, object count, geometry and scale. Light the same materials with deep emerald shadows, jade mist, a mint rim and sparse amber windows or glowing seams. Keep the subject readable. Use a moon only when the sky is visible. Leave out neon circuitry and elaborate technology.
 5. Keep the rest of the site quiet. The map's personal landmarks include Antwerp Cathedral, the tiny gondola and the lighthouse that follows the boat. The three archive headings are hand-drawn SVG in `src/components/Shore.astro`. Blog has a writing cabin, Papers an observatory and News a coastal radio station. Reuse their shared colours, waterline and sun or crescent. Keep these small enough to sit on the heading rule. The résumé stays plain.
 
+### When a cover belongs on an island
+
+Use optional `motif` in the publication frontmatter to record the question behind the illustration and what the reader should recognise later. This stays out of public copy. Leave it out if the cover stands alone. See [the kingfisher study](src/assets/map/prompts.md#the-kingfisher-study).
+
 ### Generate and inspect a cover
 
-The shared wording lives in `scripts/cover.mjs`. Each publication supplies `prompt` for the day scene and `night` for the lighting changes in its own frontmatter. The approved WebPs preserve the exact illustration. The nine original sheet crops are 530 × 318. Keep them at their native resolution until deliberately replacing a pair. New pairs require at least 950 × 570 source pixels per image.
+The shared wording lives in `scripts/cover.mjs`. Each publication supplies `prompt` for the day scene and `night` for the lighting changes in its own frontmatter. The approved WebPs preserve the exact illustration. The remaining original sheet crops are 530 × 318. Keep them at their native resolution until deliberately replacing a pair. New pairs require at least 950 × 570 source pixels per image.
 
 Run `bun run cover --check` for an inventory. The production build runs the same audit. Only the original paired files qualify for the size exception, identified by their combined fingerprint in `scripts/artwork.mjs`. A replacement must pass the current contract even when it keeps an old filename. Never add new exceptions. Missing, orphaned, unreadable, identical or incorrectly sized files fail the build. Review image meaning, day and night alignment, and landmark placement by eye.
 

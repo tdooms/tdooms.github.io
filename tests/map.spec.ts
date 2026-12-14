@@ -169,6 +169,27 @@ test('clicks ease the page and boat together, and manual input takes over', asyn
   expect(Math.abs(distance)).toBeLessThan(2)
 })
 
+test('the sky and near bank reach the window edges as the desktop map narrows', async ({
+  page,
+}) => {
+  await page.goto('/')
+  for (const width of [1600, 1400, 1200]) {
+    await page.setViewportSize({ width, height: 900 })
+    const edges = await page.locator('.terrain').evaluate((chart) => {
+      const sky = getComputedStyle(chart, '::before')
+      const bank = chart.querySelector('.foreground > g')!
+      return {
+        top: chart.getBoundingClientRect().top + parseFloat(sky.top),
+        bottom: innerHeight - bank.getBoundingClientRect().bottom,
+      }
+    })
+    expect(Math.abs(edges.top)).toBeLessThan(1)
+    expect(Math.abs(edges.bottom)).toBeLessThan(1)
+    await expect(page.locator('.island').first()).toBeInViewport({ ratio: 0.99 })
+    await expect(page.locator('.island').last()).toBeInViewport({ ratio: 0.99 })
+  }
+})
+
 test('phone map, keyboard navigation and reduced motion', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await page.emulateMedia({ reducedMotion: 'reduce' })

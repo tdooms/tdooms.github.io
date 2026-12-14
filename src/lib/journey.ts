@@ -163,16 +163,47 @@ function draw(now: number, snap = false) {
   grip.setAttribute('transform', `rotate(${angle})`)
   gondola.setAttribute('transform', `translate(${cabin.x} ${cabin.y})`)
   const p = routes[leg]!.getPointAtLength(t * lengths[leg]!)
-  scenery(reduce.matches ? 0 : position, p)
+  scenery(reduce.matches ? 0 : position, p, now)
   boat.setAttribute('transform', `translate(${p.x} ${p.y})`)
 }
 // Avoid repainting distant islands while only one scene changes.
 function setAttributeIfChanged(el: SVGElement, name: string, value: string) {
   if (el.getAttribute(name) !== value) el.setAttribute(name, value)
 }
-// Each detail only moves while the boat is nearby. Use the same eased position
-// for all of them, so they stay in sync when scrolling backwards or jumping.
-function scenery(at: number, boatPoint: DOMPoint) {
+// Run one glide on arrival. The reader can stop scrolling without suspending
+// a bird mid-dive or pulling a ripple backwards into the water.
+let arrival: number | undefined
+function skim(distance: number, now: number) {
+  if (distance > 0.65) arrival = undefined
+  if (distance < 0.25) arrival ??= now
+  const t = arrival === undefined ? 0 : Math.min(1, Math.max(0, (now - arrival) / 2400))
+  if (arrival !== undefined && t < 1) schedule()
+
+  const depth = Math.sin(Math.PI * t)
+  const x = 464 - 308 * t
+  const y = 154 + 74 * depth ** 2
+  const pitch = -40 * Math.sin(2 * Math.PI * t) - 14 * depth ** 2
+  const size = 0.68 + 0.32 * depth
+  setAttributeIfChanged(
+    kingfisher,
+    'transform',
+    `translate(${x} ${y}) rotate(${pitch}) scale(${size})`,
+  )
+  // Fold at the shoulder on descent and lift out of the water.
+  const lift = 18 * Math.sin(2 * Math.PI * t) + 9 * Math.cos(4 * Math.PI * t)
+  setAttributeIfChanged(wing, 'transform', `rotate(${lift} -4 -4)`)
+
+  // The tip of the bill (-31, -3) reaches (304, 237.5) at 43% of the glide.
+  const spread = Math.max(0, Math.min(1, (t - 0.43) / 0.52))
+  setAttributeIfChanged(
+    rings,
+    'opacity',
+    spread === 1 ? '0' : String(0.9 * Math.sin(Math.PI * spread)),
+  )
+  setAttributeIfChanged(rings, 'transform', `scale(${0.12 + spread})`)
+}
+
+function scenery(at: number, boatPoint: DOMPoint, now: number) {
   const near = (island: number, span = 1) =>
     Math.max(0, Math.min(1, (at - island + span / 2) / span))
   const flight = Math.max(0, Math.min((at - spawn) / 1.25, 1))
@@ -188,26 +219,7 @@ function scenery(at: number, boatPoint: DOMPoint) {
   setAttributeIfChanged(ripple, 'transform', `translate(0 ${flow * 15})`)
   setAttributeIfChanged(ripple, 'opacity', String(0.75 * Math.sin(Math.PI * flow)))
 
-  // A shallow dive through the opening. The ripple stays at the point of contact.
-  const dive = near(arch, 1.3)
-  const angle = Math.PI * dive
-  const x = 455 - 292 * dive
-  const y = 171 + 59 * Math.sin(angle) ** 2
-  const pitch = -32 * Math.sin(2 * angle)
-  const size = 0.64 + 0.36 * Math.sin(angle)
-  setAttributeIfChanged(
-    kingfisher,
-    'transform',
-    `translate(${x} ${y}) rotate(${pitch}) scale(${size})`,
-  )
-  setAttributeIfChanged(wing, 'transform', `scale(1 ${0.32 - 0.68 * Math.cos(6 * angle)})`)
-  const spread = Math.max(0, Math.min(1, (dive - 0.43) * 3))
-  setAttributeIfChanged(
-    rings,
-    'opacity',
-    spread === 1 ? '0' : String(0.84 * Math.sin(Math.PI * spread)),
-  )
-  setAttributeIfChanged(rings, 'transform', `scale(${0.28 + spread})`)
+  skim(Math.abs(at - arch), now)
 
   // Two leaves trace opposite sides of a helix beside the twisted trunk.
   const fall = near(grove, 1.5)

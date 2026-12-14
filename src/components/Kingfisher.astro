@@ -1,0 +1,18 @@
+<span class="plumage">
+  <slot />
+</span>
+
+<style>
+  .plumage {
+    position: relative;
+    display: block;
+    align-self: center;
+  }
+  .plumage::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url('../assets/feathers.svg?no-inline') center / contain no-repeat;
+    pointer-events: none;
+  }
+</style>

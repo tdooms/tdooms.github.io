@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 950 570" stroke-linejoin="round">
+  <!-- Leave all three feathers suspended beside the wing. -->
+  <style>
+    .inlay {
+      transform-box: fill-box;
+      transform-origin: center;
+      filter: drop-shadow(1px 3px 2px #2b170745);
+    }
+  </style>
+  <defs>
+    <pattern
+        id="wing-wood"
+        width="98"
+        height="13"
+        patternUnits="userSpaceOnUse"
+        patternTransform="rotate(49)"
+      >
+        <path
+          stroke="#fff5cf"
+          stroke-width=".65"
+          opacity=".105"
+          fill="none"
+          d="M0 2Q53 1 98 2M14 6L59 5M3 9L32 9M73 10L96 9"
+        />
+        <path
+          stroke="#110f06"
+          stroke-width=".75"
+          opacity=".18"
+          fill="none"
+          d="M30 3L89 2M0 8Q21 8 52 7T98 8M55 11L79 11"
+        />
+      </pattern>
+    <path id="cut0" d="M622 294Q645 303 681 315Q699 340 704 367Q644 344 622 294Z" />
+    <linearGradient id="tone0" x1="0" y1=".9" x2="1" y2=".1">
+      <stop stop-color="#626e51"/>
+      <stop offset=".5" stop-color="#b6b280"/>
+      <stop offset="1" stop-color="#848d62"/>
+    </linearGradient>
+    <path id="cut1" d="M626 239Q652 252 676 255Q704 291 713 333Q670 328 648 297L660 299Q642 265 626 239Z" />
+    <linearGradient id="tone1" x1="0" y1=".9" x2="1" y2=".1">
+      <stop stop-color="#143638"/>
+      <stop offset=".5" stop-color="#407463"/>
+      <stop offset="1" stop-color="#265450"/>
+    </linearGradient>
+    <path id="cut2" d="M627 193Q660 212 685 232Q700 255 710 280Q652 274 630 240Q646 245 659 243Q646 216 627 193Z" />
+    <linearGradient id="tone2" x1="0" y1=".9" x2="1" y2=".1">
+      <stop stop-color="#0d1f26"/>
+      <stop offset=".5" stop-color="#1f424d"/>
+      <stop offset="1" stop-color="#102d36"/>
+    </linearGradient>
+  </defs>
+  <g class="inlay" style="transform:translate(126px, 17px) rotate(-19deg)">
+    <use href="#cut0" y="2" fill="#6e391f" stroke="#412309"/>
+    <use href="#cut0" fill="url(#tone0)" stroke="var(--rim, #b3824d)" stroke-width="1.1"/>
+    <use href="#cut0" fill="url(#wing-wood)"/>
+  </g>
+  <g class="inlay" style="transform:translate(123px, -16px) rotate(-51deg)">
+    <use href="#cut1" y="2" fill="#6e391f" stroke="#412309"/>
+    <use href="#cut1" fill="url(#tone1)" stroke="var(--rim, #b3824d)" stroke-width="1.1"/>
+    <use href="#cut1" fill="url(#wing-wood)"/>
+  </g>
+  <g class="inlay" style="transform:translate(115px, -46px) rotate(-68deg)">
+    <use href="#cut2" y="2" fill="#6e391f" stroke="#412309"/>
+    <use href="#cut2" fill="url(#tone2)" stroke="var(--rim, #b3824d)" stroke-width="1.1"/>
+    <use href="#cut2" fill="url(#wing-wood)"/>
+  </g>
+</svg>

@@ -122,8 +122,17 @@ const islands = await Promise.all(
       opacity=".52"
     />
   </g>
-  <!-- Across the near bank, the firs are seen in silhouette. -->
-  <g class="foreground" color="var(--bank)">
+</svg>
+
+<!-- The chart stays centred when the window narrows. Keep the bank on the bottom edge. -->
+<svg
+  class="waters foreground"
+  viewBox="-320 0 2070 1600"
+  preserveAspectRatio="xMidYMax meet"
+  fill="none"
+  aria-hidden="true"
+>
+  <g color="var(--bank)">
     <g opacity=".28">
       <path
         fill="currentColor"
@@ -204,6 +213,22 @@ const islands = await Promise.all(
       )}
       {id === 'learning' && (
         <svg class="cascade" viewBox="0 0 620 282" fill="none" aria-hidden="true">
+          {/* The folded fox from Simple stories stands on the rock above the pool. */}
+          <g class="fox" transform="translate(345 219) scale(.84)">
+            <path d="M-25 1L3-3 35 2 9 4Z" fill="var(--stone)" opacity=".58" />
+            <path fill="#713927" d="M-15-15L-7-12-6 0h-4Z M3-10L17-1 21-2 11-15Z" />
+            <path
+              fill="var(--fur)"
+              d="M-21-17L-6-30-2-20 16-18C28-19 31-7 44-6Q23 3 13-12L6-9 2 0h-5l3-11-11-1-5 13h-5l4-17-10-5Z"
+            />
+            <path
+              fill="#a34829"
+              d="M-16-14L-8-11-17-4ZM14-12L4-10 15-18ZM14-12Q27-3 34-5Q21 0 14-12"
+            />
+            <path fill="var(--fur)" d="M-31-19L-21-24-21-32-12-25-6-30-11-17-18-14Z" />
+            <path fill="#ffebc5" d="M-30-19L-18-20-11-17-14-10-17-15ZM33-9L44-6Q36-1 29-3L34-5Z" />
+            <path fill="#382d27" d="M-32-19L-28-20-29-17ZM-22-22L-18-22-20-20Z" />
+          </g>
           {/* Broken highlights follow the ledges in the painting. */}
           <g
             class="spray"
@@ -230,27 +255,53 @@ const islands = await Promise.all(
       )}
       {id === 'geometry' && (
         <svg class="inlet" viewBox="0 0 620 291" aria-hidden="true">
+          {/* The birch Möbius strip from Bilinear autoencoders rests on the western beach. */}
+          <g class="birch-loop" transform="translate(142 226) scale(.75)">
+            <path d="M-44 1Q-29-5 38-3L63 2Q3 8-44 1" fill="var(--stone)" opacity=".4" />
+            <path d="M-29-10V1M31-15V-1M-11-9V0" stroke="var(--pin)" stroke-width="3" />
+            <g stroke="var(--edge)" stroke-width="1.4" stroke-linejoin="round">
+              <path d="M-41-27C-34-40-10-30 0-28C-14-22-31-25-37-17Z" fill="var(--birch)" />
+              <path d="M0-28C19-37 21-46 36-39L42-22C34-34 15-31 0-28Z" fill="var(--underside)" />
+              <path
+                d="M-41-27C-43-3 52-14 31-40Q51-36 45-18C37-2-20 0-43-11Q-46-14-41-27Z"
+                fill="var(--birch)"
+              />
+            </g>
+            <path
+              d="M-32-15l-3 7m11-5-3 7m13-6-2 7m12-7-1 7M6-12v7m10-10 1 8m8-11 2 8m5-13 5 9m-2-15 10 6"
+              stroke="var(--underside)"
+              stroke-width="1.35"
+              opacity=".53"
+              fill="none"
+            />
+            <path
+              d="M-40-28C-46-3 52-14 31-40"
+              stroke="var(--brass)"
+              fill="none"
+              stroke-width="1.8"
+            />
+          </g>
           {/* A kingfisher, like the one on the compositional interpretability cover.
               It emerges from behind the right wall and disappears into the pines. */}
           <clipPath id="cove">
-            <path d="M130 130H393Q448 174 421 217L434 269H130V191L167 211 196 214 221 208 208 193 221 195 201 183 211 184 189 172 198 171 171 158 180 157 151 142Z" />
+            <path d="M130 130H379C408 143 446 182 422 217L458 271H130V191L167 211 196 214 221 208 208 193 221 195 201 183 211 184 189 172 198 171 171 158 180 157 151 142Z" />
           </clipPath>
           <g clip-path="url(#cove)">
-            <g transform="translate(298 238)">
+            <g transform="translate(304 237.5)">
               <g class="rings" opacity="0" fill="none" stroke="var(--sun)" stroke-width="2">
-                <path d="M-39 0Q-19 9 32 2M-28-3Q-4-8 38-2M-22 9Q-7 12 11 10" />
+                <ellipse rx="38" ry="6" />
               </g>
             </g>
-            <g class="kingfisher" transform="translate(455 171)">
-              <path fill="#16404a" d="M-29-4L-14-6Q-10-15-2-9L14-3 23-6 21 1 10 1Q-4 13-14-3Z" />
-              <path fill="#ee8e44" d="M-14-3L-7-4 9 2Q-5 13-14-3Z" />
-              <path fill="#ffebbb" d="M-13-2L-6-4-8 2Z" />
-              <path fill="#50b7b6" d="M-13-7Q-8-14-1-8L15-4 15-1-3-5Z" />
+            <g class="kingfisher" transform="translate(464 154)">
+              <path fill="#10383e" d="M-31-3L-15-6Q-10-15-2-10L14-3 24-5 21 1 11 1Q-5 15-15-2Z" />
+              <path fill="#fa893c" d="M-15-2L-8-5 10 1Q-5 15-15-2Z" />
+              <path fill="#ffebbb" d="M-14-2L-6-4-9 4Z" />
+              <path fill="#4ab5b3" d="M-14-7Q-8-15-1-9L15-4 15-1-3-5Z" />
               <circle cx="-10" cy="-6" r="1.2" fill="#fff2cc" />
               <g class="wing">
-                <path fill="#166475" d="M-4-4Q3-19 22-21L13-8Q8 2-4-4" />
-                <path fill="#70c7be" d="M-4-4Q3-19 22-21Q8-16-4-4" />
-                <path fill="#173e49" d="M6-6L20-19 14-7 9-4Z" />
+                <path fill="#123e48" d="M-4-4Q2-20 24-22L15-7Q6 3-4-4" />
+                <path fill="#31877e" d="M-4-4Q6-20 20-19Q12-5-4-4" />
+                <path fill="#a1bc95" d="M-4-4Q2-19 24-22Q11-17-4-4" />
               </g>
             </g>
           </g>
@@ -258,6 +309,34 @@ const islands = await Promise.all(
       )}
       {id === 'life-sciences' && (
         <svg class="canopy" viewBox="0 0 620 326" aria-hidden="true">
+          <g class="mooring" transform="translate(443 277) scale(.79)">
+            <path d="M-13-7L38 2 29 6-19-4Z" fill="var(--brass)" />
+            <path d="M-18-4L29 6 37 2v3l-8 5-46-10z" fill="#784a36" opacity=".74" />
+            <path d="M27-3v13m8-14V6" stroke="#715240" stroke-width="3" />
+            <path d="M26-4v5" stroke="var(--lamp)" stroke-width="4" />
+            {[
+              [-7, 11],
+              [31, 20],
+            ].map(([x, y]) => (
+              <g transform={`translate(${x} ${y}) rotate(-9)`}>
+                <path d="M-21 4q20 8 42 0l-12 6h-19z" fill="#22615d" opacity=".4" />
+                <path
+                  d="M-25 7h15m10 4h24m-18 3h10"
+                  stroke="var(--glint)"
+                  opacity=".7"
+                  stroke-width="2"
+                />
+                <path d="M-22-2Q-2-7 22-2L14 4Q-4 9-17 4Z" fill="var(--canoe)" />
+                <path d="M-19-2Q0-6 20-2Q0 3-19-2" fill="#763e2f" />
+                <path
+                  d="M-20-2Q0 3 20-2M-5-4v4M6-4v4"
+                  fill="none"
+                  stroke="var(--brass)"
+                  stroke-width="1.7"
+                />
+              </g>
+            ))}
+          </g>
           <g class="leaves" opacity="0">
             {['#eb9637', '#efcd68'].map((tone) => (
               <g class="leaf" fill={tone}>
@@ -265,6 +344,48 @@ const islands = await Promise.all(
                 <path d="M-16 4Q-7 2 7-3" fill="none" stroke="#976032" stroke-width="1.5" />
               </g>
             ))}
+          </g>
+        </svg>
+      )}
+      {id === 'safety' && (
+        <svg class="landmark" viewBox="0 0 887 404" aria-hidden="true">
+          <g transform="translate(521 244) scale(.86)">
+            <defs>
+              <linearGradient id="fern-glass" x1=".1" y1="0" x2=".7" y2="1">
+                <stop stop-color="var(--mint)" />
+                <stop offset=".65" stop-color="var(--glasshouse)" />
+                <stop offset="1" stop-color="var(--lamp)" />
+              </linearGradient>
+            </defs>
+            <ellipse cx="7" cy="1" rx="37" ry="5" fill="#123d40" opacity=".42" />
+            <path fill="var(--brass)" d="M-33 1v-6h66v6z" />
+            <path fill="url(#fern-glass)" d="M-29-5v-27a29 29 0 0 1 58 0v27z" />
+            <path fill="var(--mint)" opacity=".37" d="M-26-8v-24q1-20 20-25-12 14-12 27v22z" />
+            <path
+              d="M-3-6C-9-16 9-22 8-34c-1-13-21-13-19-1q2 9 10 4"
+              fill="none"
+              stroke="var(--frond)"
+              stroke-width="5"
+              stroke-linecap="round"
+            />
+            <path d="M-3-6q-18-4-16-18Q-7-22-3-6M0-6q5-14 19-16Q15-8 0-6" fill="var(--frond)" />
+            <path
+              d="M-29-5v-27a29 29 0 0 1 58 0v27m-32-56h4"
+              fill="none"
+              stroke="var(--brass)"
+              stroke-width="2.1"
+            />
+            <path
+              d="M-25-42q4-10 16-14"
+              fill="none"
+              stroke="#fff2c8"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <circle cy="-63" r="4" fill="var(--brass)" />
+            <path d="M-42 2L-29-9-14-8 2-2 13-5 26-6 47 7 9 9-20 6Z" fill="var(--stone)" />
+            <path d="M-40 2L-28-9-14-8-1-1-20-5ZM9 0l16-6 16 12-17-6Z" fill="var(--cap)" />
+            <path d="M-30-9l1-6 4 4 4-6 1 6 7-2-3 5Z" fill="var(--frond)" />
           </g>
         </svg>
       )}
@@ -384,6 +505,53 @@ const islands = await Promise.all(
   </g>
 </svg>
 <style>
+  .island {
+    --stone: #425955;
+    --cap: #e98856;
+    --glasshouse: #a8c3ac;
+    --brass: #ffcc7d;
+    --mint: #fff6bd;
+    --frond: #28615a;
+    --canoe: #da6339;
+    --fur: #d5572b;
+    --birch: #ffbd74;
+    --edge: #ae582c;
+    --underside: #ad562f;
+    --pin: #775031;
+  }
+  :global([data-theme='dark']) .island {
+    --stone: #144341;
+    --cap: #568976;
+    --glasshouse: #397b67;
+    --brass: #b99763;
+    --mint: #82ffdb;
+    --frond: #113c30;
+    --canoe: #fa9350;
+    --fur: #e88c4e;
+    --birch: #b88451;
+    --edge: #ffc575;
+    --underside: #6c4738;
+    --pin: #ffca81;
+  }
+  .landmark {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .fox,
+  .birch-loop,
+  .landmark,
+  .mooring {
+    opacity: 0.87;
+  }
+  .island[aria-current]
+    ~ .island:not(:hover, :focus-visible)
+    :is(.landmark, .mooring, .fox, .birch-loop) {
+    opacity: 0.58;
+  }
+
   .cascade,
   .inlet,
   .canopy {
@@ -432,9 +600,9 @@ const islands = await Promise.all(
   .waters {
     position: absolute;
     left: -25%;
-    top: 0;
+    top: calc(50% - 50cqh);
     width: 161.71875%;
-    height: 100%;
+    height: 100cqh;
     pointer-events: none;
     mask-image: linear-gradient(to right, transparent, black 15%, black 64%, transparent 91%);
   }

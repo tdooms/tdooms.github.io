@@ -16,10 +16,7 @@ const originals = new Map(
     tokenized: 'bb869097d21eaa602a7f',
     tensors: 'bcc11b9d2d55a3e8b3cd',
     bazinga: '9afe499e1ac14e8b766e',
-    covariance: '528b36824d0c2c271ec7',
     primer: '4fe52feb413eccc6c224',
-    biosecurity: '25806f5bc4378b100843',
-    kimi: 'db84ee7149a622a970e7',
   }),
 )
 

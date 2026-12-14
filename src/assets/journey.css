@@ -130,7 +130,8 @@
 .voyage .terrain::before {
   content: '';
   position: absolute;
-  inset: 0 -45%;
+  /* Fill the sea above and below the centred 4:5 chart on narrower desktops. */
+  inset: calc(50% - 50cqh) -45%;
   pointer-events: none;
   background:
     radial-gradient(ellipse 28% 15% at 37% 25%, var(--sunny), transparent),

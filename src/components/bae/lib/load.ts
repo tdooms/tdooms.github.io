@@ -81,6 +81,15 @@ export async function loadIndex(signal: AbortSignal): Promise<Index> {
   }))
 
   const byId = new Map(composites.map((row) => [row.id, row]))
+  // Search and the curated list must only offer links to real composites.
+  if (!labels || typeof labels !== 'object' || Array.isArray(labels))
+    throw new Error('Missing composite labels')
+  for (const [id, label] of Object.entries(labels)) {
+    if (!byId.has(Number(id)) || String(Number(id)) !== id || typeof label !== 'string')
+      throw new Error(`Invalid label for composite ${id}`)
+  }
+  if (!Array.isArray(clustered) || !clustered.every((id) => byId.has(id)))
+    throw new Error('Invalid clustered composite IDs')
   return { labels, clustered, composites, byId }
 }
 
@@ -105,6 +114,19 @@ export async function loadSelection(
   const { counts, edges } = meta.histogram
   if (edges.length !== counts.length + 1)
     throw new Error(`Histogram has ${counts.length} counts but ${edges.length} edges`)
+  if (
+    !counts.length ||
+    !counts.every((n) => Number.isFinite(n) && n >= 0) ||
+    !edges.every((e, i) => Number.isFinite(e) && (i === 0 || e > edges[i - 1]!))
+  )
+    throw new Error('Invalid histogram counts or boundaries')
+  if (
+    !Array.isArray(meta.neighbours) ||
+    !meta.neighbours.every(
+      (pair) => Array.isArray(pair) && index.byId.has(pair[0]) && Number.isFinite(pair[1]),
+    )
+  )
+    throw new Error('Invalid composite neighbours')
   return {
     composite,
     meta,

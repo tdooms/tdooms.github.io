@@ -19,7 +19,7 @@
   const withDensity = (id: number, label: string) => ({
     id,
     label,
-    value: data.byId.get(id)?.density,
+    value: data.byId.get(id)!.density,
   })
 
   // Search query lives in the URL (?q=…), set by the navbar input. Empty → the
@@ -44,7 +44,7 @@
     if (!query) {
       return data.clustered
         .filter((id) => labels[id])
-        .sort((a, b) => (data.byId.get(b)?.importance ?? 0) - (data.byId.get(a)?.importance ?? 0))
+        .sort((a, b) => data.byId.get(b)!.importance - data.byId.get(a)!.importance)
         .slice(0, 20)
         .map((id) => withDensity(id, labels[id]!))
     }

@@ -9,7 +9,7 @@
     label,
     tip,
   }: {
-    items: { id: number; label: string; value: number | undefined }[]
+    items: { id: number; label: string; value: number }[]
     title: string
     label: string
     tip: Snippet
@@ -45,14 +45,12 @@
           >
             {c.label}
           </span>
-          {#if c.value !== undefined}
-            <span
-              class="shrink-0 font-mono text-xs tabular-nums
+          <span
+            class="shrink-0 font-mono text-xs tabular-nums
                          {c.value < 0 ? 'text-secondary/85' : 'text-base-content/70'}"
-            >
-              {c.value >= 0 ? c.value.toFixed(2) : `−${(-c.value).toFixed(2)}`}
-            </span>
-          {/if}
+          >
+            {c.value >= 0 ? c.value.toFixed(2) : `−${(-c.value).toFixed(2)}`}
+          </span>
         </a>
       </li>
     {:else}

@@ -195,7 +195,8 @@
 .journal section:focus {
   outline: none;
 }
-.journal a {
+.journal a,
+.voyage .tooltip > button {
   scroll-margin-top: var(--start);
 }
 .journal section:last-of-type {
@@ -256,35 +257,12 @@
   color: color-mix(in srgb, var(--color-base-content) 85%, transparent);
   text-wrap: pretty;
 }
-#gaming p {
-  position: relative;
-}
-#gaming .tooltip {
-  position: static;
-  anchor-name: --snapshots;
-}
-#gaming .hl {
-  text-decoration: underline dotted;
-  text-underline-offset: 0.2em;
-}
-@supports (position-area: bottom) {
-  #gaming .tooltip:is(:hover, :focus-within) #tip-snapshots {
-    position: fixed;
-    inset: auto;
-    position-anchor: --snapshots;
-    position-area: bottom span-all;
-    justify-self: anchor-center;
-    position-try-fallbacks: flip-block;
-    translate: none;
-    margin: 0 0.75rem;
-  }
-}
 .snapshots {
   display: flex;
   gap: 0.4rem;
 }
 .snapshots img {
-  width: min(40vw, 9rem);
+  width: min(40vw, 9rem, 45dvh - 3rem);
   aspect-ratio: 1.12;
   object-fit: cover;
   border-radius: var(--radius-art);
@@ -313,22 +291,16 @@
   }
   .masthead {
     padding: 0 1rem;
+    background: var(--color-base-100);
+    mask: none;
   }
   .voyage .terrain {
     border-radius: 0.5rem;
   }
   .sidecar {
     top: var(--header);
-    margin: 0;
-    padding: 0;
     height: var(--side-height);
-    background: var(--color-base-100);
-  }
-  .masthead {
-    background: var(--color-base-100);
-    mask: none;
-  }
-  .sidecar {
+    margin: 0;
     padding: 0.4rem 0;
     overflow: clip;
     background:
@@ -337,8 +309,6 @@
   }
   .voyage .sea .island span {
     min-height: 24px;
-  }
-  .voyage .sea .island span {
     top: 60%;
     transform: translateY(-50%);
     font-size: clamp(0.71rem, 3vw, 0.86rem);
@@ -413,9 +383,6 @@
 }
 .biography p + p {
   margin-top: 0.65rem;
-}
-.biography .tooltip {
-  position: static;
 }
 .journal p a {
   white-space: nowrap;

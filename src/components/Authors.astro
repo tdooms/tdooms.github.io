@@ -8,7 +8,7 @@ interface Props {
 const { authors } = Astro.props
 ---
 
-<p class="relative text-base-content/75 text-[.96rem] leading-relaxed text-balance">
+<p class="text-base-content/75 text-[.96rem] leading-relaxed text-balance">
   {authors.map((author, i) => {
     const mark = author.match(/[*†]$/)?.[0]
     const name = mark ? author.slice(0, -1) : author
@@ -22,7 +22,7 @@ const { authors } = Astro.props
         >
           {name}
           {mark && (
-            <Tooltip id={`contribution-${i}`} below>
+            <Tooltip id={`contribution-${i}`}>
               <sup slot="trigger" class="text-primary">
                 {mark}
               </sup>

@@ -192,7 +192,7 @@ html[data-theme='dark'] {
   }
 }
 
-.biography .tooltip .hl {
+.tooltip .hl {
   text-decoration: underline dotted var(--color-secondary);
   text-underline-offset: 0.2em;
 }

@@ -50,11 +50,7 @@ const root = section ? '/' : ''
   .collections a:hover {
     color: var(--color-primary);
   }
-  .collections [aria-current],
-  :global(.voyage:not(:has(.archive:target))) .collections a:nth-child(2),
-  :global(.voyage:has(#blog:target)) .collections [href='#blog'],
-  :global(.voyage:has(#papers:target)) .collections [href='#papers'],
-  :global(.voyage:has(#news:target)) .collections [href='#news'] {
+  .collections [aria-current] {
     color: var(--color-primary);
     text-decoration: underline;
     text-underline-offset: 0.35em;

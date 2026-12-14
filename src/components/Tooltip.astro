@@ -1,27 +1,65 @@
 ---
 interface Props {
   id: string
-  below?: boolean
 }
-const { id, below = false } = Astro.props
+const { id } = Astro.props
 ---
 
-<span class="tooltip group inline-block cursor-help xl:relative">
-  <span
-    tabindex="0"
+<span class="tooltip inline-block cursor-help" style={`--anchor: --${id}`}>
+  <button
+    type="button"
+    popovertarget={id}
+    popovertargetaction="show"
     aria-describedby={id}
-    class="rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    class="cursor-help rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
   >
     <slot name="trigger" />
-  </span>
+  </button>
   <span
     {id}
     role="tooltip"
-    class:list={[
-      'not-prose absolute left-1/2 z-10 hidden w-max max-w-[min(20rem,100vw_-_2rem)] -translate-x-1/2 rounded border border-base-300 bg-base-100 p-2 text-center text-sm font-normal leading-tight text-base-content shadow-lg group-hover:block group-focus-within:block',
-      below ? 'top-full' : 'bottom-full',
-    ]}
+    popover="auto"
+    class="not-prose w-max max-w-[min(20rem,100vw_-_2rem)] rounded border border-base-300 bg-base-100 p-2 text-center text-sm font-normal leading-tight text-base-content shadow-lg"
   >
     <slot />
   </span>
 </span>
+
+<style>
+  .tooltip {
+    anchor-name: var(--anchor);
+  }
+  [popover] {
+    position: static;
+  }
+  :popover-open {
+    position: fixed;
+    margin: auto;
+  }
+  @supports (position-area: bottom) {
+    [popover] {
+      inset: auto;
+      position-anchor: var(--anchor);
+      position-area: bottom span-all;
+      justify-self: anchor-center;
+      position-try-fallbacks: flip-block;
+      position-visibility: anchors-visible;
+      margin: 0 0.75rem;
+    }
+  }
+</style>
+
+<script>
+  // Let the browser handle Escape and outside taps, including over the sticky map.
+  for (const tip of document.querySelectorAll<HTMLElement>('.tooltip')) {
+    const card = tip.querySelector<HTMLElement>('[popover]')!
+    tip.addEventListener('focusin', () => card.showPopover())
+    tip.addEventListener('focusout', () => card.hidePopover())
+    tip.onpointerenter = (event) => {
+      if (event.pointerType !== 'touch') card.showPopover()
+    }
+    tip.onpointerleave = (event) => {
+      if (event.pointerType !== 'touch' && !tip.matches(':focus-within')) card.hidePopover()
+    }
+  }
+</script>

@@ -81,7 +81,7 @@ test('photo tooltips do not widen a phone page', async ({ page }) => {
   const skiing = page
     .locator('.tooltip')
     .filter({ has: page.getByText('in shorts', { exact: true }) })
-  await skiing.locator('[tabindex="0"]').focus()
+  await skiing.getByRole('button').focus()
   const photos = skiing.locator('img')
   await expect(photos).toHaveCount(1)
   for (const photo of await photos.all()) {
@@ -129,4 +129,35 @@ test('pages expose their heading hierarchy and language names', async ({ page })
       }
     }
   }
+})
+
+test('inline previews fit short windows and dismiss without losing keyboard focus', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 860, height: 400 })
+  await page.goto('/')
+  for (const id of ['tip-combination', 'tip-snapshots']) {
+    const trigger = page.locator(`[aria-describedby="${id}"]`)
+    const card = page.locator('#' + id)
+    await trigger.evaluate((el) => el.scrollIntoView({ block: 'end' }))
+    await trigger.focus()
+    await expect(card).toBeInViewport({ ratio: 0.99 })
+    await page.keyboard.press('Escape')
+    await expect(card).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
+})
+
+test.describe('touch previews', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+
+  test('one tap shows a photo and an outside tap dismisses it', async ({ page }) => {
+    await page.goto('/')
+    const trigger = page.getByRole('button', { name: 'in shorts' })
+    await trigger.tap()
+    const photo = page.locator('#tip-combination')
+    await expect(photo).toBeInViewport({ ratio: 0.99 })
+    await page.touchscreen.tap(5, 5)
+    await expect(photo).toBeHidden()
+  })
 })

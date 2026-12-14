@@ -125,3 +125,16 @@ test('changing the theme preserves the reading position', async ({ page }) => {
     }
   }
 })
+
+test('open articles follow theme changes in another tab', async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const article = await context.newPage()
+  await article.goto('/tokenized')
+  const cover = article.locator('article header img')
+  await page.locator('label[aria-label="Toggle dark mode"]').click()
+  await expect(article.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(cover).toHaveAttribute('src', (await cover.getAttribute('data-dark'))!)
+  await expect(article.locator('.theme-controller')).toBeChecked()
+  await article.close()
+})

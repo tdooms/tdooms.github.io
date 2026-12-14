@@ -111,6 +111,9 @@ const ogImage = new URL(profileImg.src, Astro.site).toString()
         apply()
         document.addEventListener('DOMContentLoaded', apply, { once: true })
         window.addEventListener('pageshow', apply)
+        window.addEventListener('storage', (event) => {
+          if (event.key === 'theme' || event.key === null) apply()
+        })
         document.addEventListener('change', (e) => {
           const el = e.target
           if (!(el instanceof HTMLInputElement) || !el.classList.contains('theme-controller'))

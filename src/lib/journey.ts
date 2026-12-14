@@ -40,10 +40,24 @@ let frame = 0
 let current = -1
 let starts: number[] = []
 const archives = Array.from(page.querySelectorAll<HTMLElement>('.archive'))
-// A scroll frame can run before hashchange when following a native link.
 const skip = document.querySelector<HTMLAnchorElement>('a[href="#main-content"]')!
+const title = document.title
+const tabs = page.querySelectorAll<HTMLAnchorElement>('.collections a:not(.signature)')
+
 function activeArchive() {
   return archives.find((section) => section.matches(':target'))
+}
+
+function syncNavigation() {
+  // On direct entry the URL is available before the browser sets :target.
+  const archive = archives.find((section) => '#' + section.id === location.hash)
+  skip.href = '#' + (archive?.id ?? 'main-content')
+  for (const tab of tabs) {
+    if (tab.hash === '#' + (archive?.id ?? 'top')) {
+      tab.setAttribute('aria-current', 'location')
+      document.title = archive ? tab.textContent.trim() + ' — ' + title : title
+    } else tab.removeAttribute('aria-current')
+  }
 }
 
 function activate(index: number) {
@@ -63,10 +77,7 @@ function measure() {
   frame = 0
   // Publication dates don't follow the route. Keep the last scene exactly
   // where it was, or the original harbour on a direct visit to an index.
-  const archive = activeArchive()
-  // Keep native keyboard navigation in the current view. The fragment selects the archive.
-  skip.hash = archive?.id ?? 'main-content'
-  if (archive) {
+  if (activeArchive()) {
     cancelTrip()
     if (current !== -1) activate(-1)
     return
@@ -317,6 +328,7 @@ window.addEventListener(
   { passive: true },
 )
 window.addEventListener('pageshow', (event) => {
+  if (event.persisted) syncNavigation()
   measure()
   // WebKit can restore the top of the page after a reload of a pushed
   // fragment. Respect a restored reading position whenever one exists.
@@ -333,7 +345,20 @@ window.addEventListener('pageshow', (event) => {
     }),
   )
 })
-window.addEventListener('hashchange', measure)
+// Some browsers jump to the fragment again on Back between archive views.
+// Remember each visit separately, without changing history.state or handling page loads.
+const positions = new Map<string, number>()
+window.navigation?.addEventListener('navigate', (event) => {
+  const entry = navigation.currentEntry
+  if (entry && event.destination.sameDocument) positions.set(entry.key, window.scrollY)
+})
+window.addEventListener('hashchange', () => {
+  syncNavigation()
+  const entry = window.navigation?.currentEntry
+  const y = entry && positions.get(entry.key)
+  if (y && window.scrollY === 0) window.scrollTo(0, y)
+  measure()
+})
 window.addEventListener('resize', measure)
 reduce.addEventListener('change', schedule)
 const observer = new ResizeObserver(measure)
@@ -341,4 +366,5 @@ observer.observe(page.querySelector('.reading')!)
 observer.observe(sea)
 observer.observe(map)
 sections.forEach((s) => observer.observe(s))
+syncNavigation()
 measure()

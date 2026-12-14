@@ -46,7 +46,7 @@ const { topics, archives, news } = await loadJournal()
                   typeof part === 'string' ? (
                     part
                   ) : 'photos' in part ? (
-                    <Tooltip below id="tip-snapshots">
+                    <Tooltip id="tip-snapshots">
                       <span slot="trigger" class="hl">
                         {part.photos}
                       </span>

@@ -73,7 +73,7 @@ const contactLinks = [
       </div>
     </div>
   </div>
-  <div class="biography text-base-content/85 [&>p]:relative">
+  <div class="biography text-base-content/85">
     <p>
       I work on interpretability at{' '}
       <a
@@ -94,14 +94,14 @@ const contactLinks = [
     <p>
       I’m from Antwerp, Belgium. I like long bike rides, gaming with friends and skiing,
       occasionally{' '}
-      <Tooltip below id="tip-combination">
+      <Tooltip id="tip-combination">
         <span slot="trigger" class="hl">
           in shorts
         </span>
         <Image
           src={skiImg}
           alt=""
-          class="aspect-square w-48 rounded-md object-cover"
+          class="aspect-square w-[min(12rem,45dvh_-_3rem)] rounded-md object-cover"
           width={320}
           height={320}
           loading="lazy"

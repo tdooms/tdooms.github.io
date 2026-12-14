@@ -62,7 +62,12 @@ export default defineConfig({
               },
             },
           },
-          { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+          {
+            name: 'webkit',
+            // Two WebKit processes on one runner can starve animation frames.
+            ...(process.env.CI ? { workers: 1 } : {}),
+            use: { ...devices['Desktop Safari'] },
+          },
         ]
       : []),
   ],

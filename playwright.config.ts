@@ -15,9 +15,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  // Pin to one worker in CI; locally omit the key so Playwright auto-scales.
-  // (Under exactOptionalPropertyTypes an explicit `undefined` is rejected.)
-  ...(process.env.CI ? { workers: 1 } : {}),
+  // Each browser gets its own runner. Leave CPU time for software WebGL.
+  ...(process.env.CI ? { workers: 2 } : {}),
   webServer: {
     // Keep the server in the foreground and independent of any local preview.
     command: `${process.env.PLAYWRIGHT_SKIP_BUILD === '1' ? '' : 'bun run build && '}bun run preview --ignore-lock --host 127.0.0.1 --port ${previewPort}`,

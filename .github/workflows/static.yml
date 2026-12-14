@@ -14,6 +14,10 @@ permissions:
 
 jobs:
   build:
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     permissions:
       contents: read
     runs-on: ubuntu-latest
@@ -34,11 +38,18 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      # Only Chromium runs the shared checks and prepares the Pages artifact.
+      # The other browsers build in parallel so they can start testing immediately.
       - name: Run build checks
+        if: matrix.browser == 'chromium'
         run: bun run check:build
 
-      - name: Install Playwright browsers
-        run: bunx playwright install --with-deps chromium firefox webkit
+      - name: Build the site for testing
+        if: matrix.browser != 'chromium'
+        run: bun run build
+
+      - name: Install Playwright browser
+        run: bunx playwright install --with-deps ${{ matrix.browser }}
 
       - name: Run Playwright tests
         env:
@@ -50,7 +61,7 @@ jobs:
         run: |
           set -o pipefail
           command -v xvfb-run >/dev/null || sudo apt-get install -y -qq xvfb
-          xvfb-run --auto-servernum bun run test 2>&1 | tee pw.log
+          xvfb-run --auto-servernum bun run test --project=${{ matrix.browser }} 2>&1 | tee pw.log
 
       # Annotations are readable via the public API even when raw step logs
       # require admin auth — surface the failure tail where it can be seen.
@@ -67,7 +78,7 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: dist/
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: matrix.browser == 'chromium' && github.event_name == 'push' && github.ref == 'refs/heads/main'
 
   deploy:
     needs: build

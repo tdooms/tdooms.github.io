@@ -43,7 +43,7 @@
     "svelte": "^5.61.0",
     "tailwindcss": "^4.3.5",
     "three": "~0.187.0",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
